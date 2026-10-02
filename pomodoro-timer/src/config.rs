@@ -166,7 +166,7 @@ fn load_with(
             source: config_error,
         }),
         Err(source) if source.kind() == io::ErrorKind::NotFound => {
-            // read_to_string segue i link: NotFound può indicare un link pendente,
+            // read_to_string segue i link: NotFound puo' indicare un link pendente,
             // che e' una configurazione presente ma illeggibile, non un file assente.
             // controlliamo se il percorso esiste senza seguire i link, per distinguere i casi.
             match fs::symlink_metadata(path) {

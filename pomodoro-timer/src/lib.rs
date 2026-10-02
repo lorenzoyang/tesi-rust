@@ -7,5 +7,5 @@ pub mod tui;
 pub mod ui;
 
 // conserva il percorso pubblico `crate::update` separando l'API dalla posizione
-// del modulo, che è figlio di `model` per poter accedere ai suoi campi privati.
+// del modulo, che e' figlio di `model` per poter accedere ai suoi campi privati.
 pub use timer::update;

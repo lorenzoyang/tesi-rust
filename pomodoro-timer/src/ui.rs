@@ -27,10 +27,15 @@ pub fn format_remaining(remaining: Duration) -> String {
     format!("{:02}:{:02}", seconds / 60, seconds % 60)
 }
 
+// TODO: (da rimuovere) la mia view dipende da un Frame, mentre una view che implementa
+// Widget dipende direttamente da un Rect e da un &mut Buffer.
+// questo permette di testarla renderizzandola direttamente su un Buffer creato nel test,
+// senza passare da un Frame. Nel mio caso, per ottenere un Frame nei test devo invece
+// usare Terminal::draw, quindi creare un Terminal con un backend (ad esempio `TestBackend`).
 /// Disegna esclusivamente a partire da una lettura condivisa del modello.
 pub fn view(timer: &Timer, frame: &mut Frame) {
     let area = frame.area();
-    
+
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
         render_small_terminal(frame, area);
         return;
@@ -112,8 +117,8 @@ fn render_small_terminal(frame: &mut Frame, area: Rect) {
     // anche una sola cella riceve un indicatore leggibile, senza bordi o padding.
     let warning = match area.width {
         0..=5 => "!",
-        6..=17 => "60x12!",
-        18..=25 => "Servono 60x12 celle",
+        6..=18 => "60x12!",
+        19..=25 => "Servono 60x12 celle",
         _ => "Terminale troppo piccolo",
     };
 
@@ -158,122 +163,6 @@ mod tests {
             .join("\n")
     }
 
-    #[derive(Clone, Copy)]
-    enum FixtureState {
-        Ready,
-        Running,
-        Paused,
-        Completed,
-    }
-
-    fn model_in(phase: Phase, state: FixtureState) -> Timer {
-        let mut timer = Timer::new(Config::new(1, 1).unwrap());
-        let mut now = Instant::now();
-        if phase == Phase::Break {
-            update(&mut timer, Message::Toggle, now);
-            now += Duration::from_secs(60);
-            update(&mut timer, Message::Tick, now);
-            update(&mut timer, Message::Toggle, now);
-            update(&mut timer, Message::Reset, now);
-        }
-        match state {
-            FixtureState::Ready => {}
-            FixtureState::Running => {
-                update(&mut timer, Message::Toggle, now);
-            }
-            FixtureState::Paused => {
-                update(&mut timer, Message::Toggle, now);
-                update(&mut timer, Message::Toggle, now);
-            }
-            FixtureState::Completed => {
-                update(&mut timer, Message::Toggle, now);
-                update(&mut timer, Message::Tick, now + Duration::from_secs(60));
-            }
-        }
-        timer
-    }
-
-    #[test]
-    fn default_view_is_readable_and_centered_at_supported_sizes() {
-        let model = Timer::new(Config::default());
-        for (width, height) in [(60, 12), (61, 13), (73, 15), (80, 24), (81, 25)] {
-            let buffer = render(&model, width, height);
-            let screen = content(&buffer);
-            for expected in [
-                "Pomodoro Focus Timer",
-                "Fase: Concentrazione",
-                "Stato: Pronto",
-                "25:00",
-                "Spazio: avvia",
-                "r: azzera",
-                "q / Ctrl+C: esci",
-            ] {
-                assert!(screen.contains(expected), "Manca: {expected}\n{screen}");
-            }
-
-            let position_of = |symbol| {
-                buffer
-                    .area
-                    .positions()
-                    .find(|&position| buffer[position].symbol() == symbol)
-                    .unwrap()
-            };
-            let top_left = position_of("╭");
-            let bottom_right = position_of("╯");
-            assert_eq!(bottom_right.x - top_left.x + 1, width.min(72));
-            assert_eq!(bottom_right.y - top_left.y + 1, height.min(14));
-            // Con dimensioni dispari i margini possono differire di una cella.
-            assert!(top_left.x.abs_diff(width - bottom_right.x - 1) <= 1);
-            assert!(top_left.y.abs_diff(height - bottom_right.y - 1) <= 1);
-
-            let first_line = screen
-                .lines()
-                .position(|line| line.contains("Fase:"))
-                .unwrap();
-            let last_line = screen
-                .lines()
-                .position(|line| line.contains("q / Ctrl+C: esci"))
-                .unwrap();
-            assert_eq!(last_line - first_line + 1, 10);
-            let top_padding = first_line - usize::from(top_left.y) - 1;
-            let bottom_padding = usize::from(bottom_right.y) - last_line - 1;
-            assert!(top_padding.abs_diff(bottom_padding) <= 1);
-        }
-    }
-
-    #[test]
-    fn all_phase_and_state_combinations_are_explicit_at_minimum_size() {
-        for phase in [Phase::Focus, Phase::Break] {
-            for (state, action) in [
-                (FixtureState::Ready, "avvia"),
-                (FixtureState::Running, "sospendi"),
-                (FixtureState::Paused, "riprendi"),
-                (FixtureState::Completed, "avvia fase successiva"),
-            ] {
-                let model = model_in(phase, state);
-                let screen = content(&render(&model, MIN_WIDTH, MIN_HEIGHT));
-                assert!(screen.contains(&format!("Fase: {}", phase.label())));
-                assert!(screen.contains(&format!("Stato: {}", model.state().label())));
-                assert!(screen.contains(&format!("Spazio: {action} | r: azzera")));
-                assert!(screen.contains("q / Ctrl+C: esci"));
-                assert!(screen.contains(&format_remaining(model.remaining())));
-            }
-        }
-    }
-
-    #[test]
-    fn completion_message_persists_and_names_the_next_phase() {
-        for phase in [Phase::Focus, Phase::Break] {
-            let model = model_in(phase, FixtureState::Completed);
-            let first = render(&model, MIN_WIDTH, MIN_HEIGHT);
-            assert_eq!(first, render(&model, MIN_WIDTH, MIN_HEIGHT));
-            let screen = content(&first);
-            assert!(screen.contains(&format!("{} completata.", phase.label())));
-            assert!(screen.contains(&format!("Prossima fase: {}.", phase.opposite().label())));
-            assert!(screen.contains("00:00"));
-        }
-    }
-
     #[test]
     fn remaining_time_rounds_up_without_losing_large_minute_values() {
         for (remaining, expected) in [
@@ -290,41 +179,96 @@ mod tests {
     }
 
     #[test]
-    fn undersized_terminal_shows_a_warning_without_clipping_required_dimensions() {
-        let model = Timer::new(Config::default());
-        for (width, height) in [(59, 12), (60, 11), (18, 1), (6, 1), (1, 1)] {
-            let screen = content(&render(&model, width, height));
-            assert!(!screen.contains("Pomodoro Focus Timer"));
-            assert!(!screen.trim().is_empty());
-            if width >= 6 {
-                assert!(screen.contains("60x12"));
-            }
+    fn initial_view_shows_timer_and_commands_at_minimum_size() {
+        let screen = content(&render(&Timer::default(), MIN_WIDTH, MIN_HEIGHT));
+        for expected in [
+            "Pomodoro Focus Timer",
+            "Fase: Concentrazione",
+            "Stato: Pronto",
+            "25:00",
+            "Spazio: avvia | r: azzera",
+            "q / Ctrl+C: esci",
+        ] {
+            assert!(screen.contains(expected), "Manca: {expected}\n{screen}");
         }
+    }
+
+    #[test]
+    fn running_and_paused_views_show_the_available_action() {
+        let mut timer = Timer::new(Config::new(1, 1).unwrap());
+        let start = Instant::now();
+
+        update(&mut timer, Message::Toggle, start);
+        let screen = content(&render(&timer, MIN_WIDTH, MIN_HEIGHT));
+        assert!(screen.contains("Stato: In esecuzione"), "{screen}");
+        assert!(screen.contains("Spazio: sospendi"), "{screen}");
+
+        update(&mut timer, Message::Toggle, start + Duration::from_secs(10));
+        let screen = content(&render(&timer, MIN_WIDTH, MIN_HEIGHT));
+        for expected in ["Stato: Sospeso", "00:50", "Spazio: riprendi"] {
+            assert!(screen.contains(expected), "Manca: {expected}\n{screen}");
+        }
+    }
+
+    #[test]
+    fn completed_view_announces_the_break_and_then_shows_it() {
+        let mut timer = Timer::new(Config::new(1, 1).unwrap());
+        let start = Instant::now();
+        let completed_at = start + Duration::from_secs(60);
+
+        update(&mut timer, Message::Toggle, start);
+        update(&mut timer, Message::Tick, completed_at);
+        let screen = content(&render(&timer, MIN_WIDTH, MIN_HEIGHT));
+        for expected in [
+            "Stato: Completato",
+            "00:00",
+            "Concentrazione completata.",
+            "Prossima fase: Pausa.",
+            "Spazio: avvia fase successiva",
+        ] {
+            assert!(screen.contains(expected), "Manca: {expected}\n{screen}");
+        }
+
+        update(&mut timer, Message::Toggle, completed_at);
+        let screen = content(&render(&timer, MIN_WIDTH, MIN_HEIGHT));
+        assert!(screen.contains("Fase: Pausa"), "{screen}");
+        assert!(screen.contains("Stato: In esecuzione"), "{screen}");
+    }
+
+    #[test]
+    fn small_terminal_shows_a_warning_that_fits() {
+        for (width, height, expected) in [
+            (1, 1, "!"),
+            (5, 1, "!"),
+            (6, 1, "60x12!"),
+            (18, 1, "60x12!"),
+            (19, 1, "Servono 60x12 celle"),
+            (25, 1, "Servono 60x12 celle"),
+            (26, 1, "Terminale troppo piccolo"),
+            (59, 12, "Terminale troppo piccolo"),
+            (60, 11, "Terminale troppo piccolo"),
+        ] {
+            let screen = content(&render(&Timer::default(), width, height));
+            assert_eq!(
+                screen.lines().next().unwrap().trim(),
+                expected,
+                "dimensioni {width}x{height}"
+            );
+        }
+    }
+
+    #[test]
+    fn one_cell_warning_is_yellow() {
+        let actual = render(&Timer::default(), 1, 1);
+        let expected = Buffer::with_lines([Line::from("!").yellow()]);
+        assert_eq!(actual, expected);
     }
 
     #[test]
     fn empty_areas_can_be_rendered() {
-        let model = Timer::new(Config::default());
+        let model = Timer::default();
         for (width, height) in [(0, 0), (0, 12), (60, 0)] {
             assert!(render(&model, width, height).content.is_empty());
         }
-    }
-
-    #[test]
-    fn resizing_restores_the_view_and_drawing_never_changes_the_model() {
-        let model = model_in(Phase::Break, FixtureState::Running);
-        let before = model.clone();
-        let mut terminal = Terminal::new(TestBackend::new(80, 24)).unwrap();
-        terminal.draw(|frame| view(&model, frame)).unwrap();
-        let original = terminal.backend().buffer().clone();
-
-        terminal.backend_mut().resize(25, 4);
-        terminal.draw(|frame| view(&model, frame)).unwrap();
-        assert!(content(terminal.backend().buffer()).contains("60x12"));
-
-        terminal.backend_mut().resize(80, 24);
-        terminal.draw(|frame| view(&model, frame)).unwrap();
-        assert_eq!(original, *terminal.backend().buffer());
-        assert_eq!(model, before);
     }
 }

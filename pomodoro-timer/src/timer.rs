@@ -1,6 +1,6 @@
 //! Dati del timer. Soltanto il modulo `update` applica le transizioni.
 
-// un sottomodulo può accedere ai campi privati del modulo padre.
+// un sottomodulo puo' accedere ai campi privati del modulo padre.
 // gli altri moduli della crate devono passare dall'API di aggiornamento.
 pub mod update;
 
@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use crate::config::Config;
 
-/// Fase corrente; la sospensione non è una fase distinta.
+/// Fase corrente; la sospensione non e' una fase distinta.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
     Focus,

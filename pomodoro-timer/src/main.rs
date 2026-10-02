@@ -16,7 +16,7 @@ fn main() -> ExitCode {
     match tui::run(&mut timer) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            // Ratatui ha già tentato il ripristino prima della diagnostica.
+            // Ratatui ha gia' tentato il ripristino prima della diagnostica.
             eprintln!("Errore del terminale: {error}");
             ExitCode::FAILURE
         }

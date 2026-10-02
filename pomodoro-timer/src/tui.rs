@@ -17,7 +17,7 @@ use crate::{
 const POLL_INTERVAL: Duration = Duration::from_millis(100);
 
 /// Affida a Ratatui l'apertura e il ripristino del terminale, anche in caso di panic.
-/// La configurazione deve essere già stata caricata dal chiamante.
+/// La configurazione deve essere gia' stata caricata dal chiamante.
 ///
 /// Gli errori di input e rendering vengono restituiti al chiamante; Ratatui
 /// stampa gli errori di ripristino e genera un panic se l'inizializzazione fallisce.
@@ -38,7 +38,7 @@ fn next_event() -> io::Result<Option<Event>> {
 }
 
 // le tre funzioni sostituibili permettono di verificare il ciclo senza terminale
-// né attese. In produzione restano normali chiamate sincrone sullo stesso thread.
+// ne' attese. In produzione restano normali chiamate sincrone sullo stesso thread.
 fn run_loop(
     timer: &mut Timer,
     mut read_event: impl FnMut() -> io::Result<Option<Event>>,
@@ -48,12 +48,16 @@ fn run_loop(
     draw(timer)?;
     while !timer.should_quit() {
         let event = read_event()?;
+
         // campionare dopo l'attesa conserva anche il tempo trascorso nel poll.
         let now = now();
+
         let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
-        // la segnalazione persistente è nella vista di Completed; qui non sono
-        // previsti suoni o notifiche a cui inoltrare l'evento di completamento.
-        let _completed = update(timer, message, now);
+
+        // la segnalazione persistente è nella vista di Completed
+        // qui non sono previsti suoni o notifiche a cui inoltrare l'evento di completamento.
+        let _ = update(timer, message, now);
+        
         if !timer.should_quit() {
             draw(timer)?;
         }
