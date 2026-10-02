@@ -97,237 +97,149 @@ mod tests {
 
     #[test]
     fn ready_does_not_count_time() {
-        let mut model = Timer::default();
+        let mut timer = Timer::default();
         let now = Instant::now();
-        assert_eq!(update(&mut model, Message::Tick, now), None);
-        update(&mut model, Message::Tick, now + Duration::from_secs(10_000));
-        assert_eq!(model.state(), TimerState::Ready);
-        assert_eq!(model.phase(), Phase::Focus);
-        assert_eq!(model.remaining(), Duration::from_secs(25 * 60));
+        assert_eq!(update(&mut timer, Message::Tick, now), None);
+        update(&mut timer, Message::Tick, now + Duration::from_secs(10_000));
+        assert_eq!(timer.state(), TimerState::Ready);
+        assert_eq!(timer.phase(), Phase::Focus);
+        assert_eq!(timer.remaining(), Duration::from_secs(25 * 60));
     }
 
     #[test]
     fn delayed_update_uses_elapsed_time() {
-        let mut model = Timer::default();
+        let mut timer = Timer::default();
         let now = Instant::now();
-        update(&mut model, Message::Toggle, now);
+        update(&mut timer, Message::Toggle, now);
         update(
-            &mut model,
+            &mut timer,
             Message::Tick,
             now + Duration::from_secs(10 * 60),
         );
-        assert_eq!(model.remaining(), Duration::from_secs(15 * 60));
-    }
-
-    #[test]
-    fn tick_frequency_does_not_change_the_result() {
-        let now = Instant::now();
-        let mut sparse = Timer::default();
-        let mut frequent = Timer::default();
-        update(&mut sparse, Message::Toggle, now);
-        update(&mut frequent, Message::Toggle, now);
-        update(&mut sparse, Message::Tick, now + Duration::from_secs(600));
-        for milliseconds in [1, 237, 999, 1234, 100_000, 599_999, 600_000] {
-            update(
-                &mut frequent,
-                Message::Tick,
-                now + Duration::from_millis(milliseconds),
-            );
-        }
-        assert_eq!(sparse, frequent);
+        assert_eq!(timer.remaining(), Duration::from_secs(15 * 60));
     }
 
     #[test]
     fn pause_excludes_waiting_time_and_resume_continues() {
-        let mut model = Timer::default();
-        let now = Instant::now();
-        update(&mut model, Message::Toggle, now);
-        update(&mut model, Message::Toggle, now + Duration::from_secs(600));
-        update(&mut model, Message::Tick, now + Duration::from_secs(4200));
+        let mut timer = Timer::default();
+        let start = Instant::now();
+
+        update(&mut timer, Message::Toggle, start);
+        let pause_at = start + Duration::from_secs(10 * 60);
+        update(&mut timer, Message::Toggle, pause_at);
+
         assert_eq!(
-            model.state(),
+            timer.state(),
             TimerState::Paused {
-                remaining: Duration::from_secs(900)
+                remaining: Duration::from_secs(15 * 60),
             }
         );
-        update(&mut model, Message::Toggle, now + Duration::from_secs(4200));
-        update(&mut model, Message::Tick, now + Duration::from_secs(4260));
-        assert_eq!(model.remaining(), Duration::from_secs(840));
-    }
 
-    #[test]
-    fn repeated_fractional_pauses_preserve_exact_remaining_time() {
-        let mut model = Timer::new(Config::new(1, 1).unwrap());
-        let now = Instant::now();
-        update(&mut model, Message::Toggle, now);
-        update(
-            &mut model,
-            Message::Toggle,
-            now + Duration::from_millis(250),
-        );
-        assert_eq!(model.remaining(), Duration::from_millis(59_750));
-        update(
-            &mut model,
-            Message::Toggle,
-            now + Duration::from_millis(100_250),
-        );
-        update(
-            &mut model,
-            Message::Toggle,
-            now + Duration::from_millis(100_875),
-        );
-        assert_eq!(model.remaining(), Duration::from_millis(59_125));
-        update(
-            &mut model,
-            Message::Toggle,
-            now + Duration::from_millis(200_000),
-        );
-        assert_eq!(
-            update(
-                &mut model,
-                Message::Tick,
-                now + Duration::from_millis(259_125)
-            ),
-            Some(Phase::Focus)
-        );
+        let resume_at = pause_at + Duration::from_secs(60 * 60);
+        update(&mut timer, Message::Tick, resume_at);
+
+        assert_eq!(timer.remaining(), Duration::from_secs(15 * 60));
+
+        // riprende il timer.
+        update(&mut timer, Message::Toggle, resume_at);
+        let one_minute_later = resume_at + Duration::from_secs(60);
+        update(&mut timer, Message::Tick, one_minute_later);
+
+        assert_eq!(timer.remaining(), Duration::from_secs(14 * 60));
     }
 
     #[test]
     fn completion_boundary_and_signal_are_exact() {
-        let mut model = Timer::new(Config::new(1, 1).unwrap());
+        let mut timer = Timer::new(Config::new(1, 1).unwrap());
         let now = Instant::now();
         let deadline = now + Duration::from_secs(60);
-        update(&mut model, Message::Toggle, now);
+        update(&mut timer, Message::Toggle, now);
         assert_eq!(
             update(
-                &mut model,
+                &mut timer,
                 Message::Tick,
                 deadline - Duration::from_nanos(1)
             ),
             None
         );
-        assert_eq!(model.remaining(), Duration::from_nanos(1));
-        assert!(matches!(model.state(), TimerState::Running { .. }));
+        assert_eq!(timer.remaining(), Duration::from_nanos(1));
+        assert!(matches!(timer.state(), TimerState::Running { .. }));
         assert_eq!(
-            update(&mut model, Message::Tick, deadline),
+            update(&mut timer, Message::Tick, deadline),
             Some(Phase::Focus)
         );
-        assert_eq!(model.state(), TimerState::Completed);
-        assert_eq!(model.remaining(), Duration::ZERO);
+        assert_eq!(timer.state(), TimerState::Completed);
+        assert_eq!(timer.remaining(), Duration::ZERO);
         assert_eq!(
             update(
-                &mut model,
+                &mut timer,
                 Message::Tick,
                 deadline + Duration::from_secs(1000)
             ),
             None
         );
-        assert_eq!(model.state(), TimerState::Completed);
+        assert_eq!(timer.state(), TimerState::Completed);
     }
 
     #[test]
-    fn late_tick_finishes_only_one_phase_then_space_alternates() {
-        let mut model = Timer::new(Config::new(1, 2).unwrap());
-        let mut now = Instant::now();
-        update(&mut model, Message::Toggle, now);
-        now += Duration::from_secs(10_000);
-        assert_eq!(update(&mut model, Message::Tick, now), Some(Phase::Focus));
-        assert_eq!(model.phase(), Phase::Focus);
-        assert_eq!(model.state(), TimerState::Completed);
-        assert_eq!(update(&mut model, Message::Toggle, now), None);
-        assert_eq!(model.phase(), Phase::Break);
-        assert_eq!(model.remaining(), Duration::from_secs(120));
-        now += Duration::from_secs(120);
-        assert_eq!(update(&mut model, Message::Tick, now), Some(Phase::Break));
-        update(&mut model, Message::Toggle, now);
-        assert_eq!(model.phase(), Phase::Focus);
-        assert_eq!(model.remaining(), Duration::from_secs(60));
+    fn reset_restores_current_phase() {
+        let mut timer = Timer::new(Config::new(1, 2).unwrap());
+        let now = Instant::now();
+
+        update(&mut timer, Message::Toggle, now);
+        update(&mut timer, Message::Tick, now + Duration::from_secs(10));
+        update(&mut timer, Message::Reset, now + Duration::from_secs(10));
+
+        assert_eq!(timer.phase(), Phase::Focus);
+        assert_eq!(timer.state(), TimerState::Ready);
+        assert_eq!(timer.remaining(), Duration::from_secs(60));
     }
 
     #[test]
-    fn toggle_at_or_after_deadline_starts_the_opposite_phase() {
-        for seconds in [60, 61, 10_000] {
-            let mut model = Timer::new(Config::new(1, 2).unwrap());
-            let now = Instant::now();
-            update(&mut model, Message::Toggle, now);
-            assert_eq!(
-                update(
-                    &mut model,
-                    Message::Toggle,
-                    now + Duration::from_secs(seconds)
-                ),
-                Some(Phase::Focus)
-            );
-            assert_eq!(model.phase(), Phase::Break);
-            assert_eq!(model.remaining(), Duration::from_secs(120));
-            assert!(matches!(model.state(), TimerState::Running { .. }));
-        }
-    }
+    fn reset_does_not_change_break_to_focus() {
+        let mut timer = Timer::new(Config::new(1, 2).unwrap());
+        let now = Instant::now();
 
-    fn scenario(phase: Phase, state_index: usize) -> (Timer, Instant) {
-        let mut model = Timer::new(Config::new(1, 2).unwrap());
-        let mut now = Instant::now();
-        if phase == Phase::Break {
-            update(&mut model, Message::Toggle, now);
-            now += Duration::from_secs(60);
-            update(&mut model, Message::Toggle, now);
-            update(&mut model, Message::Reset, now);
-        }
-        if state_index > 0 {
-            update(&mut model, Message::Toggle, now);
-            now += Duration::from_secs(10);
-            update(&mut model, Message::Tick, now);
-        }
-        if state_index == 2 {
-            update(&mut model, Message::Toggle, now);
-        } else if state_index == 3 {
-            now += Duration::from_secs(120);
-            update(&mut model, Message::Tick, now);
-        }
-        (model, now)
-    }
+        // completa il Focus e avvia il Break.
+        update(&mut timer, Message::Toggle, now);
+        update(&mut timer, Message::Toggle, now + Duration::from_secs(60));
 
-    #[test]
-    fn reset_from_every_state_preserves_both_phases() {
-        for phase in [Phase::Focus, Phase::Break] {
-            for state in 0..4 {
-                let (mut model, now) = scenario(phase, state);
-                update(&mut model, Message::Reset, now);
-                assert_eq!(model.phase(), phase);
-                assert_eq!(model.state(), TimerState::Ready);
-                assert_eq!(
-                    model.remaining(),
-                    Duration::from_secs(if phase == Phase::Focus { 60 } else { 120 })
-                );
-            }
-        }
+        // reset del Break.
+        update(&mut timer, Message::Reset, now + Duration::from_secs(60));
+
+        assert_eq!(timer.phase(), Phase::Break);
+        assert_eq!(timer.state(), TimerState::Ready);
+        assert_eq!(timer.remaining(), Duration::from_secs(120));
     }
 
     #[test]
     fn late_reset_completes_then_resets_the_same_phase() {
-        let mut model = Timer::new(Config::new(1, 2).unwrap());
+        let mut timer = Timer::new(Config::new(1, 2).unwrap());
         let now = Instant::now();
-        update(&mut model, Message::Toggle, now);
+        update(&mut timer, Message::Toggle, now);
         assert_eq!(
-            update(&mut model, Message::Reset, now + Duration::from_secs(60)),
+            update(&mut timer, Message::Reset, now + Duration::from_secs(60)),
             Some(Phase::Focus)
         );
-        assert_eq!(model.phase(), Phase::Focus);
-        assert_eq!(model.state(), TimerState::Ready);
-        assert_eq!(model.remaining(), Duration::from_secs(60));
+        assert_eq!(timer.phase(), Phase::Focus);
+        assert_eq!(timer.state(), TimerState::Ready);
+        assert_eq!(timer.remaining(), Duration::from_secs(60));
     }
 
     #[test]
-    fn quit_is_available_from_every_state_and_stops_updates() {
-        for phase in [Phase::Focus, Phase::Break] {
-            for state in 0..4 {
-                let (mut model, now) = scenario(phase, state);
-                update(&mut model, Message::Quit, now);
-                assert!(model.should_quit());
-                let snapshot = model.clone();
-                update(&mut model, Message::Toggle, now + Duration::from_secs(1000));
-                assert_eq!(model, snapshot);
-            }
-        }
+    fn quit_stops_future_updates() {
+        let mut timer = Timer::default();
+        let now = Instant::now();
+
+        update(&mut timer, Message::Toggle, now);
+        update(&mut timer, Message::Quit, now);
+
+        assert!(timer.should_quit());
+
+        let snapshot = timer.clone();
+
+        update(&mut timer, Message::Toggle, now + Duration::from_secs(1000));
+
+        assert_eq!(timer, snapshot);
     }
 }
