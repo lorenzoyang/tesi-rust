@@ -197,6 +197,40 @@ fn load_with(
 mod tests {
     use super::*;
 
+    fn assert_durations(config: Config, focus_minutes: u64, break_minutes: u64) {
+        assert_eq!(
+            config.focus_duration(),
+            Duration::from_secs(focus_minutes * 60)
+        );
+        assert_eq!(
+            config.break_duration(),
+            Duration::from_secs(break_minutes * 60)
+        );
+    }
+
+    #[test]
+    fn new_accepts_valid_values() {
+        let config = Config::new(25, 5).unwrap();
+
+        assert_durations(config, 25, 5);
+    }
+
+    #[test]
+    fn default_uses_standard_pomodoro_durations() {
+        let config = Config::default();
+
+        assert_durations(config, 25, 5);
+    }
+
+    #[test]
+    fn new_accepts_boundary_values() {
+        let minimum = Config::new(1, 1).unwrap();
+        assert_durations(minimum, 1, 1);
+
+        let maximum = Config::new(180, 180).unwrap();
+        assert_durations(maximum, 180, 180);
+    }
+
     #[test]
     fn read_permission_denied_is_not_replaced_with_defaults() {
         let path = Path::new("focus.toml");
@@ -235,5 +269,3 @@ mod tests {
         ));
     }
 }
-
-
