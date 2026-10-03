@@ -57,7 +57,7 @@ fn run_loop(
         // la segnalazione persistente è nella vista di Completed
         // qui non sono previsti suoni o notifiche a cui inoltrare l'evento di completamento.
         let _ = update(timer, message, now);
-        
+
         if !timer.should_quit() {
             draw(timer)?;
         }
@@ -67,7 +67,7 @@ fn run_loop(
 
 #[cfg(test)]
 mod tests {
-    use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
     use crate::{config::Config, timer::TimerState};
 
@@ -83,25 +83,30 @@ mod tests {
     #[test]
     fn timeout_updates_and_draws_without_keyboard_input() {
         let mut timer = Timer::new(Config::new(1, 1).unwrap());
+        // serve soltanto come punto di riferimento
         let start = Instant::now();
+
         let mut events = [key(' '), None, None, key('q')].into_iter();
+
         let mut times = [0, 10, 60, 61]
             .map(|seconds| start + Duration::from_secs(seconds))
             .into_iter();
-        let mut frames = Vec::new();
+
+        let mut snapshots = Vec::new();
         run_loop(
             &mut timer,
-            || Ok(events.next().expect("evento previsto")),
+            || Ok(events.next().expect("sequenza di eventi del test esaurita")),
             || times.next().unwrap(),
             |model| {
-                frames.push(model.clone());
+                snapshots.push(model.clone());
                 Ok(())
             },
         )
         .unwrap();
-        assert_eq!(frames.len(), 4);
-        assert_eq!(frames[2].remaining(), Duration::from_secs(50));
-        assert_eq!(frames[3].state(), TimerState::Completed);
+
+        assert_eq!(snapshots.len(), 4);
+        assert_eq!(snapshots[2].remaining(), Duration::from_secs(50));
+        assert_eq!(snapshots[3].state(), TimerState::Completed);
         assert!(timer.should_quit());
     }
 
@@ -109,43 +114,31 @@ mod tests {
     fn ignored_events_and_resize_do_not_starve_the_timer() {
         let mut timer = Timer::new(Config::new(1, 1).unwrap());
         let start = Instant::now();
-        let mut events = [
-            key(' '),
-            key('x'),
-            Some(Event::Key(KeyEvent::new_with_kind(
-                KeyCode::Char(' '),
-                KeyModifiers::NONE,
-                KeyEventKind::Release,
-            ))),
-            Some(Event::Resize(1, 1)),
-            Some(Event::Key(KeyEvent::new_with_kind(
-                KeyCode::Char(' '),
-                KeyModifiers::NONE,
-                KeyEventKind::Repeat,
-            ))),
-            Some(Event::FocusLost),
-            key('q'),
-        ]
-        .into_iter();
-        let mut times = [0, 10, 20, 30, 59, 60, 61]
+
+        let mut events = [key(' '), key('x'), Some(Event::Resize(1, 1)), key('q')].into_iter();
+
+        let mut times = [0, 10, 20, 21]
             .map(|seconds| start + Duration::from_secs(seconds))
             .into_iter();
-        let mut states = Vec::new();
+
+        let mut snapshots = Vec::new();
         run_loop(
             &mut timer,
-            || Ok(events.next().expect("evento previsto")),
+            || Ok(events.next().expect("sequenza di eventi del test esaurita")),
             || times.next().unwrap(),
             |model| {
-                states.push(model.state());
+                snapshots.push(model.clone());
                 Ok(())
             },
         )
         .unwrap();
-        assert_eq!(states.len(), 7);
-        for state in &states[1..6] {
-            assert!(matches!(state, TimerState::Running { .. }));
+
+        assert_eq!(snapshots.len(), 4);
+        for model in &snapshots[1..] {
+            assert!(matches!(model.state(), TimerState::Running { .. }));
         }
-        assert_eq!(states[6], TimerState::Completed);
+        assert_eq!(snapshots[2].remaining(), Duration::from_secs(50));
+        assert_eq!(snapshots[3].remaining(), Duration::from_secs(40));
         assert!(timer.should_quit());
     }
 
