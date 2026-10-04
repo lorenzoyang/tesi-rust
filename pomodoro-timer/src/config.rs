@@ -153,12 +153,17 @@ impl Error for LoadError {
 
 /// Legge una sola volta il file; usa 25/5 soltanto se il percorso e' assente.
 pub fn load(path: &Path) -> Result<Config, LoadError> {
-    load_with(path, |path| fs::read_to_string(path))
+    load_with(
+        path,
+        |path| fs::read_to_string(path),
+        |path| fs::symlink_metadata(path).map(|_| ()),
+    )
 }
 
 fn load_with(
     path: &Path,
     read: impl FnOnce(&Path) -> io::Result<String>,
+    check_entry: impl FnOnce(&Path) -> io::Result<()>,
 ) -> Result<Config, LoadError> {
     match read(path) {
         Ok(content) => Config::parse(&content).map_err(|config_error| LoadError::Invalid {
@@ -169,7 +174,7 @@ fn load_with(
             // read_to_string segue i link: NotFound puo' indicare un link pendente,
             // che e' una configurazione presente ma illeggibile, non un file assente.
             // controlliamo se il percorso esiste senza seguire i link, per distinguere i casi.
-            match fs::symlink_metadata(path) {
+            match check_entry(path) {
                 Err(metadata_error) if metadata_error.kind() == io::ErrorKind::NotFound => {
                     Ok(Config::default())
                 }
@@ -232,14 +237,116 @@ mod tests {
     }
 
     #[test]
+    fn new_rejects_out_of_range_values() {
+        for (focus, rest, expected_field, expected_value) in [
+            (-1, 5, "focus_minutes", -1),
+            (0, 5, "focus_minutes", 0),
+            (181, 5, "focus_minutes", 181),
+            (25, -1, "break_minutes", -1),
+            (25, 0, "break_minutes", 0),
+            (25, 181, "break_minutes", 181),
+        ] {
+            assert!(
+                matches!(
+                    Config::new(focus, rest),
+                    Err(ConfigError::OutOfRange { field, value })
+                        if field == expected_field && value == expected_value
+                ),
+                "focus={focus}, break={rest}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_accepts_custom_durations() {
+        let config = Config::parse("focus_minutes = 50\nbreak_minutes = 10").unwrap();
+
+        assert_durations(config, 50, 10);
+    }
+
+    #[test]
+    fn parse_rejects_missing_fields() {
+        for (source, expected_field) in [
+            ("break_minutes = 5", "focus_minutes"),
+            ("focus_minutes = 25", "break_minutes"),
+        ] {
+            assert!(
+                matches!(
+                    Config::parse(source),
+                    Err(ConfigError::MissingField(field)) if field == expected_field
+                ),
+                "source={source:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_rejects_unknown_fields() {
+        let source = "focus_minutes = 25\nbreak_minutes = 5\nextra_minutes = 10";
+
+        assert!(matches!(
+            Config::parse(source),
+            Err(ConfigError::UnknownField(field)) if field == "extra_minutes"
+        ));
+    }
+
+    #[test]
+    fn parse_rejects_non_integer_values() {
+        for (source, expected_field) in [
+            ("focus_minutes = '25'\nbreak_minutes = 5", "focus_minutes"),
+            ("focus_minutes = 25\nbreak_minutes = 5.0", "break_minutes"),
+        ] {
+            assert!(
+                matches!(
+                    Config::parse(source),
+                    Err(ConfigError::InvalidType(field)) if field == expected_field
+                ),
+                "source={source:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_rejects_out_of_range_values() {
+        for (source, expected_field, expected_value) in [
+            ("focus_minutes = 0\nbreak_minutes = 5", "focus_minutes", 0),
+            (
+                "focus_minutes = 25\nbreak_minutes = 181",
+                "break_minutes",
+                181,
+            ),
+        ] {
+            assert!(
+                matches!(
+                    Config::parse(source),
+                    Err(ConfigError::OutOfRange { field, value })
+                        if field == expected_field && value == expected_value
+                ),
+                "source={source:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_rejects_invalid_toml_syntax() {
+        let source = "focus_minutes = [\nbreak_minutes = 5";
+
+        assert!(matches!(Config::parse(source), Err(ConfigError::Syntax(_))));
+    }
+
+    #[test]
     fn read_permission_denied_is_not_replaced_with_defaults() {
         let path = Path::new("focus.toml");
-        let error = load_with(path, |_| {
-            Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "accesso negato simulato",
-            ))
-        })
+        let error = load_with(
+            path,
+            |_| {
+                Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "accesso negato simulato",
+                ))
+            },
+            |_| panic!("Il controllo dei metadati non deve essere chiamato"),
+        )
         .unwrap_err();
 
         assert!(matches!(
@@ -253,14 +360,18 @@ mod tests {
 
     #[test]
     fn not_found_for_an_existing_entry_is_not_replaced_with_defaults() {
-        // simula il risultato di lettura di un link pendente senza richiedere
-        let path = std::env::current_exe().unwrap();
-        let error = load_with(&path, |_| {
-            Err(io::Error::new(
-                io::ErrorKind::NotFound,
-                "destinazione assente simulata",
-            ))
-        })
+        let path = Path::new("focus.toml");
+
+        let error = load_with(
+            path,
+            |_| {
+                Err(io::Error::new(
+                    io::ErrorKind::NotFound,
+                    "destinazione assente simulata",
+                ))
+            },
+            |_| Ok(()),
+        )
         .unwrap_err();
 
         assert!(matches!(
