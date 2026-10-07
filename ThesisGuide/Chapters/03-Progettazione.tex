@@ -59,8 +59,8 @@ Rust permette di costruire nuovi tipi combinando tipi già esistenti, primitivi 
 Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u8}: il primo rappresenta un valore booleano, il secondo un intero senza segno a 8 bit. Possiamo combinarli in un tipo prodotto attraverso una \code{struct}:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 struct MyType {
     a: bool,
     b: u8,
@@ -73,8 +73,8 @@ Si parla di prodotto perché ogni valore del nuovo tipo contiene contemporaneame
 In un esempio indipendente dal precedente, gli stessi tipi possono essere combinati in un tipo somma attraverso un \code{enum}:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 enum MyType {
     Flag(bool),
     Numero(u8),
@@ -91,8 +91,8 @@ Il concetto di \emph{sum type} descrive questa scelta sul piano dei valori rappr
 Per comprendere meglio la differenza tra tipi prodotto e tipi somma, possiamo rappresentare concettualmente come vengono organizzati i loro dati in memoria. Consideriamo i tipi seguenti:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 struct ProductType {
     a: bool,
     b: u32,
@@ -108,19 +108,19 @@ enum SumType {
 In \code{ProductType}, entrambi i campi sono presenti contemporaneamente: occorre spazio sia per il valore booleano sia per l'intero. Possiamo quindi immaginare la loro disposizione come in figura~\ref{fig:product-type}:
 
 \begin{figure}[tbp]
-\centering
-\input{Figures/product-type}
-\caption{Rappresentazione concettuale dei campi di \code{ProductType}.}
-\label{fig:product-type}
+    \centering
+    \input{Figures/product-type}
+    \caption{Rappresentazione concettuale dei campi di \code{ProductType}.}
+    \label{fig:product-type}
 \end{figure}
 
 In \code{SumType}, invece, è presente una sola variante alla volta. Una rappresentazione concettuale come tagged union prevede un discriminante, che identifica la variante attiva, e uno spazio per i dati associati, detto \emph{payload}, come in figura~\ref{fig:sum-type}:
 
 \begin{figure}[tbp]
-\centering
-\input{Figures/sum-type}
-\caption{Rappresentazione concettuale di \code{SumType} con discriminante separato dal payload.}
-\label{fig:sum-type}
+    \centering
+    \input{Figures/sum-type}
+    \caption{Rappresentazione concettuale di \code{SumType} con discriminante separato dal payload.}
+    \label{fig:sum-type}
 \end{figure}
 
 Il significato del payload dipende dalla variante indicata dal discriminante. Nel caso di \code{SumType::A}, il payload contiene un valore booleano: nello schema, un byte rappresenta il valore e i tre restanti non sono utilizzati per quel dato. Nel caso di \code{SumType::B}, contiene invece un \code{u32}, che occupa tutti e quattro i byte. Poiché le due varianti sono alternative, lo spazio del payload può essere condiviso e deve essere sufficiente a contenere i dati della variante più grande.
@@ -147,22 +147,22 @@ Come discusso nella sezione~\ref{sec:2-2-1}, questa separazione permette ai test
 All'interno del library crate, i moduli descritti nel capitolo si dividono le responsabilità come riassunto nella tabella~\ref{tab:responsabilita-moduli}:
 
 \begin{table}[tbp]
-\centering
-\small
-\caption{Responsabilità principali dei moduli del library crate.}
-\label{tab:responsabilita-moduli}
-\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{File} & \textbf{Responsabilità principale} \\
-\midrule
-\code{config.rs} & Rappresentare e gestire la configurazione del timer. \\
-\code{timer.rs} & Definire il modello e le operazioni di consultazione del suo stato. \\
-\code{timer/update.rs} & Aggiornare il modello in risposta ai messaggi applicativi. \\
-\code{input.rs} & Tradurre gli eventi del terminale in messaggi applicativi. \\
-\code{ui.rs} & Costruire la rappresentazione del modello attraverso Ratatui. \\
-\code{tui.rs} & Coordinare lettura degli eventi, rilevazione del tempo, aggiornamento e disegno. \\
-\bottomrule
-\end{tabularx}
+    \centering
+    \small
+    \caption{Responsabilità principali dei moduli del library crate.}
+    \label{tab:responsabilita-moduli}
+    \begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{File}          & \textbf{Responsabilità principale}                                               \\
+        \midrule
+        \code{config.rs}       & Rappresentare e gestire la configurazione del timer.                             \\
+        \code{timer.rs}        & Definire il modello e le operazioni di consultazione del suo stato.              \\
+        \code{timer/update.rs} & Aggiornare il modello in risposta ai messaggi applicativi.                       \\
+        \code{input.rs}        & Tradurre gli eventi del terminale in messaggi applicativi.                       \\
+        \code{ui.rs}           & Costruire la rappresentazione del modello attraverso Ratatui.                    \\
+        \code{tui.rs}          & Coordinare lettura degli eventi, rilevazione del tempo, aggiornamento e disegno. \\
+        \bottomrule
+    \end{tabularx}
 \end{table}
 
 Il modulo \code{input} traduce gli eventi acquisiti dal ciclo applicativo in messaggi destinati alla logica del timer. La funzione \code{message\_from\_event} restituisce un valore di tipo \code{Option\textless{}Message\textgreater{}}: \code{Some(...)} quando riconosce un comando previsto dall'applicazione e \code{None} per gli eventi da ignorare. Questa separazione permette alla funzione \code{update} di operare sui messaggi applicativi senza dipendere dai dettagli degli eventi del terminale.
@@ -225,8 +225,8 @@ Per un'applicazione con un solo modello principale e un insieme contenuto di mes
 La funzione \code{run} del modulo \code{tui} costituisce il punto di ingresso della TUI. All'interno della closure passata a \code{ratatui::run}, avvia il ciclo applicativo fornendogli il modello e le operazioni concrete per acquisire gli eventi, ottenere l'istante corrente e disegnare l'interfaccia:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 pub fn run(timer: &mut Timer) -> io::Result<()> {
     ratatui::run(|terminal| {
         run_loop(timer, next_event, Instant::now, |model| {
@@ -278,8 +278,8 @@ La chiamata iniziale a \code{draw(timer)} visualizza il modello prima di qualsia
 Ogni iterazione comincia con l'acquisizione di un eventuale evento tramite \code{read\_event}. Nell'esecuzione dell'applicazione questa operazione corrisponde a \code{next\_event}, che utilizza \code{POLL\_INTERVAL} come timeout, impostato nel progetto a 100 millisecondi:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 fn next_event() -> io::Result<Option<Event>> {
     if event::poll(POLL_INTERVAL)? {
         event::read().map(Some)
@@ -299,8 +299,8 @@ Terminata l'attesa, il coordinatore acquisisce l'istante corrente tramite la fun
 Il passaggio successivo consiste nel tradurre l'eventuale evento in un messaggio applicativo:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+    \vspace*{3mm}
+    \begin{lstlisting}[language=Rust]
 let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
 \end{lstlisting}
 \end{minipage}
@@ -392,23 +392,23 @@ Questo aggiornamento precede l'elaborazione di qualsiasi messaggio. Se il timer 
 Le azioni dei comandi possono essere riassunte nella tabella~\ref{tab:messaggi-timer}. Lo stato di partenza è quello risultante \textbf{dopo} la chiamata a \code{advance\_time}, e si assume che non sia già stata richiesta l'uscita.
 
 \begin{table}[tbp]
-\centering
-\small
-\caption{Effetto dei messaggi applicativi dopo l’aggiornamento temporale.}
-\label{tab:messaggi-timer}
-\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Messaggio} & \textbf{Stato di partenza} & \textbf{Effetto del comando} \\
-\midrule
-\code{Toggle} & \code{Ready} & Avvia il conto alla rovescia per la durata della fase corrente. \\
-\code{Toggle} & \code{Running} & Sospende il timer conservando il residuo aggiornato. \\
-\code{Toggle} & \code{Paused} & Riprende il timer e imposta un nuovo riferimento temporale. \\
-\code{Toggle} & \code{Completed} & Passa alla fase opposta e ne avvia il conto alla rovescia. \\
-\code{Reset} & Qualsiasi stato & Imposta \code{Ready}, mantenendo la fase corrente. \\
-\code{Quit} & Qualsiasi stato & Imposta la richiesta di uscita. \\
-\code{Tick} & Qualsiasi stato & Non esegue altre operazioni dopo l'aggiornamento temporale. \\
-\bottomrule
-\end{tabularx}
+    \centering
+    \small
+    \caption{Effetto dei messaggi applicativi dopo l’aggiornamento temporale.}
+    \label{tab:messaggi-timer}
+    \begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Messaggio} & \textbf{Stato di partenza} & \textbf{Effetto del comando}                                    \\
+        \midrule
+        \code{Toggle}      & \code{Ready}               & Avvia il conto alla rovescia per la durata della fase corrente. \\
+        \code{Toggle}      & \code{Running}             & Sospende il timer conservando il residuo aggiornato.            \\
+        \code{Toggle}      & \code{Paused}              & Riprende il timer e imposta un nuovo riferimento temporale.     \\
+        \code{Toggle}      & \code{Completed}           & Passa alla fase opposta e ne avvia il conto alla rovescia.      \\
+        \code{Reset}       & Qualsiasi stato            & Imposta \code{Ready}, mantenendo la fase corrente.              \\
+        \code{Quit}        & Qualsiasi stato            & Imposta la richiesta di uscita.                                 \\
+        \code{Tick}        & Qualsiasi stato            & Non esegue altre operazioni dopo l'aggiornamento temporale.     \\
+        \bottomrule
+    \end{tabularx}
 \end{table}
 
 L'ordine delle operazioni rende preciso anche il comportamento al confine della scadenza. Se arriva un \code{Toggle} quando la fase è già terminata, \code{advance\_time} porta prima il timer a \code{Completed}; il comando avvia quindi la fase opposta. Senza questa precedenza, il timer rischierebbe di entrare in \code{Paused} quando il conto alla rovescia dovrebbe già essere concluso. Questo caso costituisce un comportamento specifico da verificare nei test.
@@ -462,8 +462,8 @@ La rappresentazione intermedia offre anche un punto di osservazione per i test. 
 Il diagramma in figura~\ref{fig:ciclo-applicativo} riassume il flusso del coordinatore, omettendo i percorsi di propagazione degli errori:
 
 \begin{figure}[tbp]
-\centering
-\input{Figures/ciclo-applicativo}
-\caption{Flusso del Pomodoro Timer ricavato dal codice del coordinatore, secondo la separazione delle responsabilità proposta dalla Elm Architecture.}
-\label{fig:ciclo-applicativo}
+    \centering
+    \input{Figures/ciclo-applicativo}
+    \caption{Flusso del Pomodoro Timer ricavato dal codice del coordinatore, secondo la separazione delle responsabilità proposta dalla Elm Architecture.}
+    \label{fig:ciclo-applicativo}
 \end{figure}
