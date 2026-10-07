@@ -1,0 +1,24 @@
+% Le transizioni riproducono il diagramma Mermaid del capitolo originale.
+\begin{tikzpicture}[
+  >=Stealth,
+  statebox/.style={draw,rounded corners=3pt,minimum width=2.55cm,minimum height=0.75cm,align=center,fill=black!3},
+  every node/.style={font=\small},
+  transition/.style={->,semithick},
+  note/.style={font=\scriptsize,align=center,fill=white,inner sep=2pt}
+]
+\node[statebox] (ready) at (0,0) {Pronto};
+\node[statebox] (running) at (0,-2.5) {In esecuzione};
+\node[statebox] (paused) at (4.2,-2.5) {Sospeso};
+\node[statebox] (completed) at (0,-5) {Completato};
+\node[circle,fill=black,inner sep=2.5pt] (start) at (0,1.45) {};
+\draw[transition] (start) -- node[note,right] {Fase iniziale = concentrazione} (ready);
+\draw[transition] (ready) -- node[note,right] {Spazio} (running);
+\draw[transition] (running) to[bend left=20] node[note,above] {Spazio} (paused);
+\draw[transition] (paused) to[bend left=20] node[note,below] {Spazio} (running);
+\draw[transition] (running) -- node[note,left] {Tempo esaurito} (completed);
+\draw[transition] (completed.east) to[out=0,in=-35] node[note,right,pos=.52] {Spazio /\ cambio di fase} (running.south east);
+\draw[transition] ([yshift=2mm]ready.west) to[out=155,in=205,looseness=6] node[note,left] {r / ripristino\\della durata} ([yshift=-1mm]ready.west);
+\draw[transition] (running.west) to[out=150,in=-150] node[note,left,pos=.5] {r / ripristino\\della durata} (ready.south west);
+\draw[transition] (paused.north) to[out=90,in=0] node[note,right,pos=.5] {r / ripristino\\della durata} (ready.east);
+\draw[transition] (completed.west) -- (-4.1,-5) -- node[note,rotate=90,above] {r / ripristino della durata} (-4.1,0.95) -- (-1.7,0.95) -- (ready.north west);
+\end{tikzpicture}

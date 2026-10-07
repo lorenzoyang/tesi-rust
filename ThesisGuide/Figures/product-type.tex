@@ -1,0 +1,7 @@
+% Rappresentazione concettuale: non indica il layout effettivo di Rust.
+\begin{tikzpicture}[font=\small\sffamily]
+  \node[draw, fill=black!4, minimum height=12mm, minimum width=50mm, inner sep=3mm] (a)
+    {\code{a: bool} (1 byte)};
+  \node[draw, fill=black!4, minimum height=12mm, minimum width=50mm, inner sep=3mm, anchor=west]
+    at (a.east) {\code{b: u32} (4 byte)};
+\end{tikzpicture}

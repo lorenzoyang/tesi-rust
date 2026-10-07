@@ -1,0 +1,7 @@
+% Rappresentazione concettuale con discriminante separato dal payload.
+\begin{tikzpicture}[font=\small\sffamily]
+  \node[draw, fill=black!4, minimum height=16mm, text width=46mm, align=center, inner sep=3mm] (tag)
+    {Discriminante:\\ A oppure B};
+  \node[draw, fill=black!4, minimum height=16mm, text width=46mm, align=center, inner sep=3mm, anchor=west]
+    at (tag.east) {Payload:\\ spazio di 4 byte};
+\end{tikzpicture}

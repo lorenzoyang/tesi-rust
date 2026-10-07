@@ -1,0 +1,55 @@
+% !TEX root = Thesis.tex
+% Impostazioni condivise per testo tecnico, listati e tabelle.
+\DeclareRobustCommand{\code}[1]{{\upshape\ttfamily #1}}
+\pdfstringdefDisableCommands{\def\code#1{#1}\def\xspace{}}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+% I listati brevi sono minipage; quelli lunghi devono iniziare con almeno
+% alcune righe e possono poi proseguire sulla pagina successiva.
+\BeforeBeginEnvironment{lstlisting}{\ifinner\else\Needspace{5\baselineskip}\fi}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ClassicThesis/titlesec crea l'ancora del capitolo prima del salto alla
+% pagina destra. Anticipare il salto evita collegamenti alla pagina bianca.
+% I capitoli non numerati hanno bisogno di una propria ancora per l'indice.
+\let\thesisOriginalChapter\chapter
+\RenewDocumentCommand{\chapter}{s o m}{%
+  \cleardoublepage
+  \IfBooleanTF{#1}{%
+    \thesisOriginalChapter*{#3}\phantomsection
+  }{%
+    \IfNoValueTF{#2}{\thesisOriginalChapter{#3}}{\thesisOriginalChapter[#2]{#3}}%
+  }%
+}
+
+\lstdefinelanguage{Rust}{
+  sensitive=true,
+  morekeywords={as,async,await,break,const,continue,crate,dyn,else,enum,extern,
+    false,fn,for,if,impl,in,let,loop,match,mod,move,mut,pub,ref,return,self,Self,
+    static,struct,super,trait,true,type,unsafe,use,where,while},
+  morekeywords=[2]{bool,u8,u32,u64,usize,Option,Some,None,Result,Ok,Err},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+\lstset{
+  frame=tb,
+  aboveskip=3mm,belowskip=3mm,
+  showstringspaces=false,
+  columns=fullflexible,keepspaces=true,
+  basicstyle=\small\ttfamily,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!65},
+  stringstyle=\color{black!80},
+  numbers=none,
+  breaklines=true,breakatwhitespace=false,
+  breakindent=1em,
+  tabsize=4,upquote=true,
+  literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1
+    {ò}{{\`o}}1 {ù}{{\`u}}1 {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1
+    {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+    {├}{{\textSFviii}}1 {└}{{\textSFii}}1 {│}{{\textSFxi}}1 {─}{{\textSFx}}1
+}
+\addto\captionsitalian{\renewcommand{\lstlistingname}{Listato}}

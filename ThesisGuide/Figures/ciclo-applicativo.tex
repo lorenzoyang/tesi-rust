@@ -1,0 +1,27 @@
+% Tutte le transizioni del diagramma Mermaid originale sono conservate.
+\begin{tikzpicture}[
+  font=\small\sffamily,
+  >=Stealth,
+  process/.style={draw, rounded corners=1mm, fill=black!3, text width=49mm, minimum height=10mm, align=center, inner sep=2mm},
+  decision/.style={draw, diamond, aspect=3, fill=black!3, text width=28mm, align=center, inner sep=1mm},
+  flow/.style={->, semithick},
+  answer/.style={font=\small, fill=white, inner sep=1pt}
+]
+  \node[process] (start) at (0,0) {Disegno iniziale};
+  \node[decision] (check) at (0,-1.6) {Uscita richiesta?};
+  \node[process] (input) at (0,-3.4) {Lettura evento o timeout};
+  \node[process] (message) at (0,-4.8) {Rilevazione del tempo e creazione di \code{Message}};
+  \node[process] (update) at (0,-6.2) {Update: tempo e comando};
+  \node[decision] (quit) at (0,-7.8) {Uscita richiesta?};
+  \node[process] (view) at (0,-9.6) {View del modello aggiornato};
+  \node[process, text width=23mm] (end) at (5.0,-1.6) {Termine del ciclo};
+  \draw[flow] (start) -- (check);
+  \draw[flow] (check.east) -- node[answer,above] {Sì} (end.west);
+  \draw[flow] (check) -- node[answer,right=3pt] {No} (input);
+  \draw[flow] (input) -- (message);
+  \draw[flow] (message) -- (update);
+  \draw[flow] (update) -- (quit);
+  \draw[flow] (quit.east) -- node[answer,above] {Sì} (5.0,-7.8) -- (end.south);
+  \draw[flow] (quit) -- node[answer,right=3pt] {No} (view);
+  \draw[flow] (view.west) -- (-3.8,-9.6) |- (check.west);
+\end{tikzpicture}

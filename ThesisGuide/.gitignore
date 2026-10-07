@@ -1,0 +1,12 @@
+# File ausiliari prodotti da LaTeX/latexmk. Il PDF finale rimane visibile a Git.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
