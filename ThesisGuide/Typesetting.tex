@@ -24,16 +24,29 @@
   }%
 }
 
-\lstdefinelanguage{Rust}{
-  sensitive=true,
-  morekeywords={as,async,await,break,const,continue,crate,dyn,else,enum,extern,
-    false,fn,for,if,impl,in,let,loop,match,mod,move,mut,pub,ref,return,self,Self,
-    static,struct,super,trait,true,type,unsafe,use,where,while},
-  morekeywords=[2]{bool,u8,u32,u64,usize,Option,Some,None,Result,Ok,Err},
-  morecomment=[l]{//},
-  morecomment=[s]{/*}{*/},
-  morestring=[b]"
+% Solo i listati Rust usano il lexer Pygments di minted.
+% Carattere, dimensione, cornici e rientri riprendono lo stile dei listati.
+\BeforeBeginEnvironment{minted}{\ifinner\else\Needspace{5\baselineskip}\fi}
+\setminted[rust]{
+  style=default,
+  fontsize=\small,
+  fontfamily=tt,
+  frame=lines,
+  framerule=0.4pt,
+  framesep=3pt,
+  rulecolor=\color{black},
+  vspace=3mm,
+  linenos=false,
+  tabsize=4,
+  breaklines=true,
+  breakanywhere=true,
+  breakautoindent=false,
+  breakindent=1em,
+  breaksymbolleft={},
+  breaksymbolright={}
 }
+
+% Bash e alberi delle directory mantengono la configurazione originale.
 \lstset{
   frame=tb,
   aboveskip=3mm,belowskip=3mm,

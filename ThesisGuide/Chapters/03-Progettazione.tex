@@ -15,7 +15,7 @@ Il modello comprende inoltre la configurazione delle durate e un indicatore dell
 
 Le definizioni seguenti riuniscono i tipi principali, provenienti dai rispettivi moduli. Nei frammenti del capitolo sono omessi gli import e gli elementi non rilevanti per la discussione.
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 pub enum Phase {
     Focus,
     Break,
@@ -44,7 +44,7 @@ pub struct Timer {
     state: TimerState,
     should_quit: bool,
 }
-\end{lstlisting}
+\end{minted}
 
 Nello stato \code{Running}, il campo \code{remaining} conserva la durata residua calcolata all'ultimo aggiornamento, mentre \code{last\_update} indica l'istante di tale aggiornamento e permette di determinare quanto tempo sottrarre al passaggio successivo. Rispetto a una rappresentazione basata sul solo istante di scadenza (\emph{deadline}), questa scelta rende il tempo residuo direttamente disponibile alla vista, che può visualizzarlo senza dover rilevare nuovamente l'istante corrente o ricalcolare il residuo.
 
@@ -59,12 +59,12 @@ Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u8}: il primo ra
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 struct MyType {
     a: bool,
     b: u8,
 }
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 Si parla di prodotto perché ogni valore del nuovo tipo contiene contemporaneamente un valore per ciascun campo. Il campo \code{a} può assumere due valori, \code{true} e \code{false}, mentre \code{b} può assumerne 256, da 0 a 255. Le combinazioni possibili sono quindi $2 \times 256 = 512$. La \code{struct} rappresenta il prodotto delle possibilità offerte dai suoi campi.
@@ -73,12 +73,12 @@ In un esempio indipendente dal precedente, gli stessi tipi possono essere combin
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 enum MyType {
     Flag(bool),
     Numero(u8),
 }
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 Un valore di questo tipo appartiene a una sola variante: può essere \code{Flag}, con un valore booleano, oppure \code{Numero}, con un valore di tipo \code{u8}. Le possibilità sono pertanto $2 + 256 = 258$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{Flag(false)} e \code{Numero(0)} sono valori diversi.
@@ -91,7 +91,7 @@ Per comprendere meglio la differenza tra tipi prodotto e tipi somma, possiamo ra
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 struct ProductType {
     a: bool,
     b: u32,
@@ -101,7 +101,7 @@ enum SumType {
     A(bool),
     B(u32),
 }
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 In \code{ProductType}, entrambi i campi sono presenti contemporaneamente: occorre spazio sia per il valore booleano sia per l'intero. Possiamo quindi immaginare la loro disposizione come in figura~\ref{fig:product-type}:
@@ -166,7 +166,7 @@ All'interno del library crate, i moduli descritti nel capitolo si dividono le re
 
 Il modulo \code{input} traduce gli eventi acquisiti dal ciclo applicativo in messaggi destinati alla logica del timer. La funzione \code{message\_from\_event} restituisce un valore di tipo \code{Option\textless{}Message\textgreater{}}: \code{Some(...)} quando riconosce un comando previsto dall'applicazione e \code{None} per gli eventi da ignorare. Questa separazione permette alla funzione \code{update} di operare sui messaggi applicativi senza dipendere dai dettagli degli eventi del terminale.
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 pub fn message_from_event(event: Event) -> Option<Message> {
     let Event::Key(key) = event else {
         return None;
@@ -184,7 +184,7 @@ pub fn message_from_event(event: Event) -> Option<Message> {
         _ => None,
     }
 }
-\end{lstlisting}
+\end{minted}
 
 La funzione considera soltanto gli eventi di tastiera classificati come \code{KeyEventKind::Press}; scarta quelli classificati come \code{Repeat} o \code{Release} e le combinazioni di tasti non previste.~\cite{crossterm-key-kind}
 
@@ -222,7 +222,7 @@ La funzione \code{run} del modulo \code{tui} costituisce il punto di ingresso de
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 pub fn run(timer: &mut Timer) -> io::Result<()> {
     ratatui::run(|terminal| {
         run_loop(timer, next_event, Instant::now, |model| {
@@ -230,14 +230,14 @@ pub fn run(timer: &mut Timer) -> io::Result<()> {
         })
     })
 }
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 L'acquisizione degli eventi è affidata a \code{next\_\allowbreak event}, mentre \code{Instant::\allowbreak now} fornisce l'istante corrente. La closure dedicata al disegno richiama \code{terminal.draw}, che mette a disposizione il \code{Frame} utilizzato da \code{view} per rappresentare il modello. Il funzionamento del rendering verrà approfondito nella sezione~\ref{sec:3-3-3}, dedicata alla vista.
 
 Il coordinamento di queste operazioni è definito nella funzione \code{run\_loop}:
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 fn run_loop(
     timer: &mut Timer,
     mut read_event: impl FnMut() -> io::Result<Option<Event>>,
@@ -265,7 +265,7 @@ fn run_loop(
 
     Ok(())
 }
-\end{lstlisting}
+\end{minted}
 
 La funzione riceve tre operazioni come parametri: \code{read\_event}, per la lettura degli eventi, \code{now}, per ottenere l'istante corrente, e \code{draw}, per il disegno dell'interfaccia. Le operazioni concrete che interagiscono con il terminale e con l'orologio possono così essere sostituite nei test. Il ciclo continua a coordinarle, ma non dipende direttamente dalla loro implementazione. Questa forma di iniezione delle dipendenze verrà ripresa nel capitolo~\ref{cap:testing}.
 
@@ -275,7 +275,7 @@ Ogni iterazione comincia con l'acquisizione di un eventuale evento tramite \code
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 fn next_event() -> io::Result<Option<Event>> {
     if event::poll(POLL_INTERVAL)? {
         event::read().map(Some)
@@ -283,7 +283,7 @@ fn next_event() -> io::Result<Option<Event>> {
         Ok(None)
     }
 }
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 \code{event::poll} verifica la disponibilità di un evento, attendendo fino al timeout richiesto. Se restituisce \code{Ok(true)}, la successiva chiamata a \code{event::read} può acquisire l'evento senza un'ulteriore attesa bloccante. Se restituisce \code{Ok(false)} al termine del timeout, \code{next\_event} restituisce \code{Ok(None)}. Gli eventuali errori vengono propagati al chiamante.~\cite{crossterm-poll}
@@ -296,9 +296,9 @@ Il passaggio successivo consiste nel tradurre l'eventuale evento in un messaggio
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-    \begin{lstlisting}[language=Rust]
+    \begin{minted}{rust}
 let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 Se l'evento corrisponde a un comando riconosciuto, viene utilizzato il messaggio restituito da \code{message\_from\_event}. Per esempio, la pressione di Spazio viene tradotta in \code{Message::Toggle}. Se manca un evento, oppure se quello ricevuto non corrisponde a un comando, viene utilizzato \code{Message::Tick}.
@@ -314,7 +314,7 @@ La scelta è adeguata alle dimensioni del Pomodoro Timer, che possiede un unico 
 
 Il coordinatore passa quindi il modello, il messaggio e l'istante acquisito alla funzione \code{update}. La decisione sulla transizione appartiene alla logica applicativa: il modulo \code{tui} stabilisce quando richiedere un aggiornamento, mentre \code{update} stabilisce come cambia il modello.
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase> {
     if timer.should_quit {
         return None;
@@ -352,11 +352,11 @@ pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase
 
     completed
 }
-\end{lstlisting}
+\end{minted}
 
 Se l'uscita è già stata richiesta, \code{update} termina immediatamente. Negli altri casi esegue due operazioni in sequenza: prima aggiorna il conto alla rovescia attraverso \code{advance\_time}, poi elabora il messaggio ricevuto. La funzione \code{advance\_time} riceve un riferimento mutabile al modello e l'istante precedentemente acquisito dal coordinatore:
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 fn advance_time(timer: &mut Timer, now: Instant) -> Option<Phase> {
     if let TimerState::Running {
         remaining,
@@ -375,7 +375,7 @@ fn advance_time(timer: &mut Timer, now: Instant) -> Option<Phase> {
     }
     None
 }
-\end{lstlisting}
+\end{minted}
 
 La funzione interviene soltanto quando il timer si trova nello stato \code{Running}. Attraverso il costrutto \code{if let}, il pattern estrae il tempo residuo e l'istante dell'ultimo aggiornamento. L'espressione \code{now.duration\_since(last\_update)} calcola l'intervallo trascorso dall'ultimo aggiornamento all'istante ricevuto dal coordinatore.~\cite{rust-instant}
 
@@ -422,7 +422,7 @@ La coerenza tra modello e rappresentazione dipende dall'ordine delle operazioni 
 
 Il frammento seguente mostra soltanto le parti della vista rilevanti per la discussione; la costruzione di \code{lines} e \code{inner} è omessa:
 
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 pub fn view(timer: &Timer, frame: &mut Frame) {
     let area = frame.area();
 
@@ -440,7 +440,7 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
         inner.centered_vertically(Constraint::Length(10)),
     );
 }
-\end{lstlisting}
+\end{minted}
 
 La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, e ne legge le informazioni necessarie per costruire l'interfaccia. Non modifica lo stato del timer e non rileva nuovamente l'istante corrente: il tempo visualizzato è quello determinato dall'ultimo aggiornamento. Anche le indicazioni sullo stato e sulla fase corrente derivano dal modello.
 

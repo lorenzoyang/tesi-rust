@@ -12,3 +12,7 @@
 *.synctex.gz
 
 /Thesis.pdf
+# Cache generata da minted/Pygments.
+_minted/
+_minted-*/
+*.minted

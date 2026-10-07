@@ -131,9 +131,9 @@ Per esempio, la seguente dichiarazione in \code{src/main.rs} introduce il modulo
 
 \noindent\begin{minipage}{\linewidth}
 \vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 mod timer;
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 Secondo le regole predefinite di Rust, il compilatore ne cerca il contenuto nel file \code{src/timer.rs} oppure nel file \code{src/timer/mod.rs}. Il nome nella dichiarazione è quello del modulo, senza l'estensione \code{.rs}. Un modulo può anche essere definito direttamente nel file che lo dichiara, mediante \code{mod timer \{ ... \}}, senza utilizzare un file separato.~\cite{modules,module-files}
@@ -142,9 +142,9 @@ I moduli possono a loro volta dichiarare sottomoduli. Se \code{src/timer.rs} con
 
 \noindent\begin{minipage}{\linewidth}
 \vspace*{3mm}
-\begin{lstlisting}[language=Rust]
+\begin{minted}{rust}
 pub mod update;
-\end{lstlisting}
+\end{minted}
 \end{minipage}
 
 La posizione della dichiarazione stabilisce quindi la collocazione del modulo nell'albero e, secondo queste convenzioni, il percorso del file che ne contiene il codice.~\cite{module-files}

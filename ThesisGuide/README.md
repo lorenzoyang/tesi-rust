@@ -10,7 +10,7 @@ Da questa cartella, con una distribuzione LaTeX completa (verificato con TeX Liv
 latexmk -pdf -interaction=nonstopmode -halt-on-error Thesis.tex
 ```
 
-Il risultato è `Thesis.pdf`. `latexmk` esegue automaticamente pdfLaTeX, BibTeX e le passate necessarie per indice, bibliografia e riferimenti. Non servono shell escape, Pandoc o Mermaid per compilare la tesi.
+Il risultato è `Thesis.pdf`. `latexmk` esegue automaticamente pdfLaTeX, BibTeX e le passate necessarie per indice, bibliografia e riferimenti. I soli listati Rust usano `minted` con il tema `default`; Bash e alberi delle directory restano in `listings`. TeX Live 2026 esegue `latexminted` tramite la shell ristretta predefinita: il comando sopra non richiede `-shell-escape`. Occorrono il pacchetto `minted` e il suo eseguibile `latexminted`, già presenti nell’installazione verificata. Non servono Pandoc o Mermaid.
 
 In alternativa, eseguire `pdflatex Thesis.tex`, `bibtex Thesis`, poi altre due volte `pdflatex Thesis.tex`.
 
@@ -26,7 +26,7 @@ Gli ausiliari sono esclusi da Git tramite `.gitignore`; `Thesis.pdf` non è escl
 
 - `Thesis.tex`: titolo italiano e inglese provvisori, autore, relatore, anno accademico e ordine dei capitoli. Gli stessi dati alimentano il frontespizio e i metadati del PDF.
 - `Chapters/`: un file per capitolo, con numerazione automatica. Per completare i capitoli ancora vuoti, scrivere dopo la rispettiva etichetta.
-- `Typesetting.tex`: stile dei listati Rust, Bash e testo, caratteri degli alberi delle directory e macro `\code{...}` per il codice nel testo.
+- `Typesetting.tex`: colorazione Rust in `\setminted[rust]` (tema `default`), stile dei listati Bash e testo, caratteri degli alberi delle directory e macro `\code{...}` per il codice nel testo.
 - `Figures/`: copie delle cinque immagini usate nei Markdown e sorgenti TikZ dei quattro diagrammi.
 - `Bibliography.bib`: 36 fonti, deduplicate per documento, richiamate con `\cite{chiave}`. Le precisazioni su sezioni e metodi restano nei richiami. I campi `key` servono all'ordinamento delle fonti senza autore; non attribuiscono la paternità delle pagine.
 - `FrontMatter/TitlePage.tex`, `classicthesis.sty` e `logo/`: frontespizio, stile e logo del template universitario.
