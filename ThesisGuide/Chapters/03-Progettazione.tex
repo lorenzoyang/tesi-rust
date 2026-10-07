@@ -16,7 +16,6 @@ Il modello comprende inoltre la configurazione delle durate e un indicatore dell
 Le definizioni seguenti riuniscono i tipi principali, provenienti dai rispettivi moduli. Nei frammenti del capitolo sono omessi gli import e gli elementi non rilevanti per la discussione.
 
 \begin{lstlisting}[language=Rust]
-#[derive(Clone, Copy)]
 pub enum Phase {
     Focus,
     Break,
@@ -168,13 +167,10 @@ All'interno del library crate, i moduli descritti nel capitolo si dividono le re
 Il modulo \code{input} traduce gli eventi acquisiti dal ciclo applicativo in messaggi destinati alla logica del timer. La funzione \code{message\_from\_event} restituisce un valore di tipo \code{Option\textless{}Message\textgreater{}}: \code{Some(...)} quando riconosce un comando previsto dall'applicazione e \code{None} per gli eventi da ignorare. Questa separazione permette alla funzione \code{update} di operare sui messaggi applicativi senza dipendere dai dettagli degli eventi del terminale.
 
 \begin{lstlisting}[language=Rust]
-/// Riconosce i comandi previsti negli eventi di tipo Press.
-/// Gli eventi ignorati non sono comandi; il ciclo esegue comunque un Tick.
 pub fn message_from_event(event: Event) -> Option<Message> {
     let Event::Key(key) = event else {
         return None;
     };
-
     if key.kind != KeyEventKind::Press {
         return None;
     }
@@ -182,7 +178,7 @@ pub fn message_from_event(event: Event) -> Option<Message> {
     match (key.code, key.modifiers) {
         (KeyCode::Char(' '), KeyModifiers::NONE) => Some(Message::Toggle),
         (KeyCode::Char('r'), KeyModifiers::NONE) => Some(Message::Reset),
-        // Per Ctrl+C vengono riconosciute entrambe le forme del carattere.
+        // su Windows Caps Lock può produrre 'C' anche senza il modificatore Shift.
         (KeyCode::Char('q'), KeyModifiers::NONE)
         | (KeyCode::Char('c' | 'C'), KeyModifiers::CONTROL) => Some(Message::Quit),
         _ => None,
@@ -253,13 +249,13 @@ fn run_loop(
     while !timer.should_quit() {
         let event = read_event()?;
 
-        // Rilevare il tempo dopo l'attesa include anche il tempo trascorso nel poll.
+        // campionare dopo l'attesa conserva anche il tempo trascorso nel poll.
         let now = now();
 
         let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
 
-        // La vista mostra Completed finché il modello rimane in tale stato.
-        // Il ciclo non utilizza il valore restituito per suoni o notifiche.
+        // la segnalazione persistente è nella vista di Completed
+        // qui non sono previsti suoni o notifiche a cui inoltrare l'evento di completamento.
         let _ = update(timer, message, now);
 
         if !timer.should_quit() {
@@ -324,8 +320,8 @@ pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase
         return None;
     }
 
-    // La scadenza ha precedenza anche su Spazio: un comando arrivato tardi
-    // deve agire su Completed, non sospendere un timer già terminato.
+    // la scadenza ha precedenza anche su Spazio: un comando arrivato tardi
+    // deve agire su Completato, non sospendere un timer già terminato.
     let completed = advance_time(timer, now);
 
     match message {
@@ -427,7 +423,6 @@ La coerenza tra modello e rappresentazione dipende dall'ordine delle operazioni 
 Il frammento seguente mostra soltanto le parti della vista rilevanti per la discussione; la costruzione di \code{lines} e \code{inner} è omessa:
 
 \begin{lstlisting}[language=Rust]
-/// Disegna l'interfaccia consultando il modello tramite un riferimento condiviso.
 pub fn view(timer: &Timer, frame: &mut Frame) {
     let area = frame.area();
 
@@ -438,7 +433,7 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
 
     // ... codice omesso: costruzione di lines e inner a partire dal modello ...
 
-    // Disegna il paragrafo centrato orizzontalmente in un'area alta 10 righe,
+    // disegna il paragrafo centrato orizzontalmente in un'area alta 10 righe,
     // centrata verticalmente dentro inner.
     frame.render_widget(
         Paragraph::new(lines).centered(),
