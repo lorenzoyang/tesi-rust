@@ -1,7 +1,7 @@
 % !TEX root = ../Thesis.tex
 % Revisione del contenuto LaTeX; i listati del progetto seguono i sorgenti Rust.
 
-\chapter{Testing e strumenti di verifica in Rust}
+\chapter{Testing automatico in Rust}
 \label{cap:testing}
 
 Rust previene diverse categorie di errori: nel codice \emph{safe} garantisce la sicurezza della memoria e l'assenza di \emph{data race}, purché l'eventuale codice \code{unsafe} sottostante rispetti i requisiti di sicurezza del linguaggio.~\cite[requisiti delle astrazioni sicure costruite mediante codice \code{unsafe}]{rust-undefined-behavior} Il sistema dei tipi permette inoltre di escludere alcune rappresentazioni non valide dello stato, come illustrato per \code{Timer} nel capitolo~\ref{cap:progettazione}. Queste garanzie non assicurano però la correttezza rispetto alla logica di dominio, né escludono errori durante l'esecuzione, come \emph{panic} e \emph{deadlock}.
