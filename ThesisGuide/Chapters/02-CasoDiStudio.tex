@@ -1,5 +1,5 @@
 % !TEX root = ../Thesis.tex
-% Conversione del capitolo 2; il testo Markdown rimane la fonte originale.
+% Caso di studio e strumenti del progetto.
 \chapter{Caso di studio e strumenti}
 \label{cap:caso-studio}
 
@@ -10,9 +10,9 @@ Il Pomodoro Timer è una semplice applicazione eseguita nel terminale e dotata d
 
 L'applicazione mette a disposizione un conto alla rovescia che alterna due fasi: \textbf{concentrazione} e \textbf{pausa}. Indipendentemente dalla fase corrente, il timer può trovarsi in uno dei quattro stati di esecuzione: \textbf{pronto}, \textbf{in esecuzione}, \textbf{sospeso} e \textbf{completato}. All'avvio, la fase selezionata è quella di concentrazione e il timer si trova nello stato pronto.
 
-Il tasto Spazio permette di avviare il timer, sospenderlo o riprenderlo, a seconda dello stato corrente. Quando il tempo disponibile si esaurisce, il timer passa automaticamente allo stato completato. Il passaggio alla fase successiva richiede un'ulteriore pressione del tasto Spazio: questa operazione cambia la fase e ne avvia il conto alla rovescia. La concentrazione è quindi seguita dalla pausa e viceversa.
+Le durate predefinite sono di 25 minuti per la concentrazione e 5 minuti per la pausa e vengono utilizzate quando il file opzionale \code{focus.toml}, cercato nella directory di lavoro corrente, è assente. Se presente, il file deve contenere esattamente le chiavi \code{focus\_minutes} e \code{break\_minutes}, con valori interi da 1 a 180 minuti; una configurazione non valida interrompe l'avvio con un messaggio diagnostico prima dell'apertura della TUI.
 
-Il tasto \code{r} ripristina la durata prevista per la fase corrente e riporta il timer nello stato pronto, senza cambiare fase. Infine, i comandi \code{q} e \code{Ctrl+C} richiedono l'uscita dal programma. La tabella~\ref{tab:comandi-timer} riassume i comandi disponibili e i relativi effetti.
+Quando il tempo disponibile si esaurisce, il timer passa automaticamente allo stato completato; il passaggio alla fase successiva richiede invece una pressione del tasto Spazio. La tabella~\ref{tab:comandi-timer} riassume i comandi disponibili e i relativi effetti.
 
 \begin{table}[tbp]
 \centering
@@ -44,37 +44,28 @@ Gli effetti dei comandi dipendono dallo stato risultante dopo l'aggiornamento de
 \label{fig:stati-timer}
 \end{figure}
 
-Il diagramma descrive le transizioni tra i quattro stati di esecuzione. La fase corrente e il tempo residuo costituiscono ulteriori informazioni del modello e non sono rappresentati come stati distinti. Da qualsiasi stato, i comandi \code{q} e \code{Ctrl+C} richiedono la terminazione dell'applicazione.
+La fase corrente e il tempo residuo costituiscono ulteriori informazioni del modello e non sono rappresentati nel diagramma come stati distinti.
 
-Le figure~\ref{fig:tui-concentrazione}, \ref{fig:tui-pausa} e~\ref{fig:tui-warning} mostrano la TUI del Pomodoro Timer durante una sessione di concentrazione, nella fase di pausa e in presenza di un messaggio di avviso.
+Le figure~\ref{fig:tui-concentrazione} e~\ref{fig:tui-warning} mostrano la TUI all'avvio e l'avviso visualizzato quando il terminale ha meno di 60 colonne o di 12 righe.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{pt-tui-concentrazione.png}
-\caption{Pomodoro Timer durante una sessione di concentrazione}
+\caption{Pomodoro Timer all'avvio, nella fase di concentrazione.}
 \label{fig:tui-concentrazione}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\textwidth]{pt-tui-pausa.png}
-\caption{Pomodoro Timer nella fase di pausa}
-\label{fig:tui-pausa}
-\end{figure}
-
-\begin{figure}[tbp]
-\centering
 \includegraphics[width=0.90\textwidth]{pt-tui-warning.png}
-\caption{Pomodoro Timer con un messaggio di avviso}
+\caption{Avviso per dimensioni insufficienti del terminale.}
 \label{fig:tui-warning}
 \end{figure}
 
 \section{Cargo e organizzazione del progetto Rust}
 \label{sec:2-2}
 
-Un'organizzazione chiara del codice sorgente facilita la comprensione del progetto e la sua manutenzione nel tempo. La struttura dovrebbe rendere agevole la navigazione tra i file, la gestione delle dipendenze e lo svolgimento di attività ricorrenti, come la compilazione e l'esecuzione dei test. L'adozione di convenzioni condivise riduce inoltre il tempo necessario per orientarsi in un progetto sconosciuto e facilita la collaborazione tra sviluppatori.
-
-Cargo, il sistema di build e gestore di pacchetti ufficiale di Rust, contribuisce a soddisfare queste esigenze. Si occupa della risoluzione e del download delle dipendenze e coordina la compilazione, l'esecuzione, i test, la generazione della documentazione e la pubblicazione dei pacchetti. Insieme a \href{https://crates.io/}{crates.io}, il registro pubblico predefinito utilizzato per distribuire pacchetti Rust, costituisce uno degli strumenti fondamentali dell'ecosistema.~\cite{cargo}
+Cargo è il sistema di build e gestore di pacchetti ufficiale di Rust. Si occupa della risoluzione e del download delle dipendenze e coordina la compilazione, l'esecuzione, i test, la generazione della documentazione e la pubblicazione dei pacchetti. Il registro pubblico predefinito per la loro distribuzione è \href{https://crates.io/}{crates.io}.~\cite{cargo}
 
 Cargo adotta convenzioni per la disposizione dei file: il manifest \code{Cargo.toml} si trova nella directory radice del package, i sorgenti in \code{src/} e i test di integrazione in \code{tests/}. Queste convenzioni consentono di riconoscere automaticamente i principali elementi del progetto; quando necessario, è possibile configurare percorsi differenti nel manifest.~\cite{layout,targets}
 
@@ -89,56 +80,38 @@ Un package può contenere più binary crate e al massimo un library crate; deve 
 
 Per convenzione, \code{src/main.rs} è il crate root del binario principale e \code{src/lib.rs} è quello della libreria. Si tratta di percorsi predefiniti, non di nomi obbligatori: possono essere modificati mediante la configurazione dei target in \code{Cargo.toml}. Un target identifica, in questo contesto, un elemento che Cargo può compilare, come una libreria, un eseguibile o un test di integrazione.~\cite{targets}
 
-Una possibile struttura di un package è la seguente:~\cite{layout}
+Il Pomodoro Timer contiene entrambi i crate: la libreria raccoglie le funzionalità dell'applicazione, mentre il binario ne gestisce l'avvio. Ogni crate ha un proprio albero dei moduli: la libreria non è un sottomodulo dell'eseguibile, ma un crate separato di cui quest'ultimo utilizza l'API pubblica.~\cite{targets}
 
-\begin{lstlisting}[language={}]
-Cargo.toml
-Cargo.lock
-src/
-├── main.rs
-├── lib.rs
-├── module1.rs
-├── module2.rs
-└── bin/
-    ├── binary1.rs
-    └── binary2/
-        ├── main.rs
-        └── module.rs
+La figura~\ref{fig:struttura-con-lib} mostra la disposizione dei file e delle cartelle del progetto, con i sorgenti in \code{src/} e i test di integrazione in \code{tests/}.
 
-tests/
-├── common/
-│   └── mod.rs
-├── integration_test1.rs
-└── integration_test2.rs
-\end{lstlisting}
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.45\textwidth,height=0.60\textheight,keepaspectratio]{pt-final-project-structure-with-lib.png}
+\caption{Struttura dei file del Pomodoro Timer, con binary crate e library crate.}
+\label{fig:struttura-con-lib}
+\end{figure}
 
-Con la configurazione predefinita di Cargo, questo esempio comprende un library crate e tre binary crate: il binario principale, con radice in \code{src/main.rs}, e due binari aggiuntivi, con radici rispettivamente in \code{src/bin/binary1.rs} e \code{src/bin/binary2/main.rs}. La sottocartella \code{binary2/} permette di raggruppare il crate root e gli ulteriori file di quel binario. Il file \code{module.rs} deve essere incluso tramite una dichiarazione di modulo, come illustrato nella sottosezione~\ref{sec:2-2-2}.
-
-Ogni crate ha un proprio albero dei moduli. Quando un package contiene sia \code{src/lib.rs} sia \code{src/main.rs}, Cargo riconosce due crate distinti: una libreria e un eseguibile, con radici rispettivamente in questi due file. La libreria non è quindi un sottomodulo dell'eseguibile, ma un crate separato di cui l'eseguibile può utilizzare l'API pubblica.~\cite{targets}
-
-La directory \code{tests/} ospita i test di integrazione. Nell'esempio, \code{integration\_test1.rs} e \code{integration\_test2.rs} vengono compilati come crate distinti. Quando importano la libreria del package, possono accedere soltanto alla sua API pubblica, verificandone il comportamento dal punto di vista di un utilizzatore esterno. Il file \code{tests/common/mod.rs} può contenere codice di supporto condiviso, incluso nei singoli crate di test mediante \code{mod common;}, senza diventare a sua volta un target di test autonomo.~\cite{tests}
-
-Questa modalità richiede che il codice da importare sia esposto da un library crate: le funzioni di un binary crate non possono essere importate allo stesso modo. È comunque possibile verificare un eseguibile avviandolo come processo e osservandone il comportamento. Per testare direttamente la logica dell'applicazione attraverso un'API pubblica, una soluzione comune consiste nel collocarla in una libreria e lasciare al binario il compito di avviare il programma. Questi aspetti saranno approfonditi nel capitolo~\ref{cap:testing}, dedicato ai test.~\cite{tests}
+Questa organizzazione permette ai test di integrazione di importare l'API della libreria e verificarne il comportamento come utilizzatori esterni. L'eseguibile può invece essere verificato avviandolo come processo, come illustrato nel capitolo~\ref{cap:testing}.~\cite{tests}
 
 \subsection{Moduli e organizzazione dei sorgenti}
 \label{sec:2-2-2}
 
-All'interno di un crate, i moduli permettono di organizzare gli elementi del programma e di controllarne la visibilità. Per comprendere questo meccanismo, soprattutto provenendo da Java e dalle dichiarazioni \code{package} e \code{import}, è utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}.~\cite{modules}
+All'interno di un crate, i moduli permettono di organizzare gli elementi del programma e di controllarne la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}.~\cite{modules}
 
-La compilazione di ciascun crate parte dal suo crate root. Consideriamo inizialmente una configurazione del Pomodoro Timer con un solo binary crate, la cui radice è \code{src/main.rs}. La semplice presenza di altri file Rust nella directory \code{src/}, come \code{timer.rs} e \code{config.rs}, non li include automaticamente in quel crate: i moduli corrispondenti devono essere collegati al suo albero dei moduli.
+La compilazione di ciascun crate parte dal suo crate root. La semplice presenza di altri file Rust nella directory \code{src/}, come \code{timer.rs} e \code{config.rs}, non li include automaticamente nel crate: i moduli corrispondenti devono essere collegati al suo albero dei moduli.
 
-Per esempio, la seguente dichiarazione in \code{src/main.rs} introduce il modulo \code{timer}:
+Nel Pomodoro Timer, la seguente dichiarazione in \code{src/lib.rs} introduce il modulo pubblico \code{timer}:
 
 \noindent\begin{minipage}{\linewidth}
 \vspace*{3mm}
 \begin{minted}{rust}
-mod timer;
+pub mod timer;
 \end{minted}
 \end{minipage}
 
 Secondo le regole predefinite di Rust, il compilatore ne cerca il contenuto nel file \code{src/timer.rs} oppure nel file \code{src/timer/mod.rs}. Il nome nella dichiarazione è quello del modulo, senza l'estensione \code{.rs}. Un modulo può anche essere definito direttamente nel file che lo dichiara, mediante \code{mod timer \{ ... \}}, senza utilizzare un file separato.~\cite{modules,module-files}
 
-I moduli possono a loro volta dichiarare sottomoduli. Se \code{src/timer.rs} contiene la dichiarazione \code{mod update;}, il compilatore cerca il relativo sorgente in \code{src/timer/update.rs} oppure in \code{src/timer/update/mod.rs}. Per dichiarare pubblico il sottomodulo si utilizza invece:
+I moduli possono a loro volta dichiarare sottomoduli con la stessa sintassi. Nel progetto, \code{src/timer.rs} contiene:
 
 \noindent\begin{minipage}{\linewidth}
 \vspace*{3mm}
@@ -147,31 +120,12 @@ pub mod update;
 \end{minted}
 \end{minipage}
 
-La posizione della dichiarazione stabilisce quindi la collocazione del modulo nell'albero e, secondo queste convenzioni, il percorso del file che ne contiene il codice.~\cite{module-files}
+Questa dichiarazione introduce \code{update} come sottomodulo di \code{timer}; il compilatore ne cerca il contenuto in \code{src/timer/update.rs} oppure in \code{src/timer/update/mod.rs}. La gerarchia dipende quindi dal modulo in cui compare la dichiarazione, mentre \code{pub} ne specifica la visibilità.~\cite{module-files,visibility}
 
 La parola chiave \code{use} svolge un ruolo diverso: consente di riferirsi a un elemento attraverso un nome più breve nello scope corrente, rispettando le regole di visibilità. Non sostituisce la dichiarazione \code{mod} necessaria a includere un modulo locale definito in un altro file.~\cite{modules}
 
-La figura~\ref{fig:struttura-con-lib} mostra la struttura finale del Pomodoro Timer: un unico package che comprende un binary crate e un library crate, con radici rispettivamente in \code{src/main.rs} e \code{src/lib.rs}.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth,height=0.60\textheight,keepaspectratio]{pt-final-project-structure-with-lib.png}
-\caption{Struttura finale del progetto con library crate}
-\label{fig:struttura-con-lib}
-\end{figure}
-
-\Needspace{6\baselineskip}
-L'albero dei moduli del binary crate, ottenuto nascondendo funzioni, tipi e trait, è il seguente:
-
-\noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language={}]
-crate pomodoro_timer
-\end{lstlisting}
-\end{minipage}
-
 \Needspace{12\baselineskip}
-Quello del library crate è invece:
+L'albero dei moduli del library crate del Pomodoro Timer è il seguente. La rappresentazione è ottenuta con lo strumento \code{cargo-modules}, nascondendo funzioni, tipi e trait.~\cite{cargo-modules}
 
 \noindent\begin{minipage}{\linewidth}
 \vspace*{3mm}
@@ -188,76 +142,9 @@ crate pomodoro_timer
 
 I moduli applicativi mostrati sono dichiarati nella libreria e appartengono quindi al suo albero dei moduli, la cui radice corrisponde al contenuto di \code{src/lib.rs}. Il binary crate possiede invece soltanto il modulo radice, senza sottomoduli applicativi. La funzione \code{main}, definita in \code{src/main.rs}, avvia l'applicazione utilizzando l'API pubblica della libreria.
 
-Il nome \code{pomodoro\_timer}, comune ai due alberi, non implica quindi che si tratti dello stesso crate.
-
-Per confrontare le due organizzazioni, consideriamo ora una configurazione alternativa del Pomodoro Timer costituita da un solo binary crate. In questa configurazione, le dichiarazioni dei moduli applicativi sono collocate in \code{src/main.rs} e i riferimenti agli elementi del programma sono adattati di conseguenza (figura~\ref{fig:struttura-senza-lib}).
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth,height=0.55\textheight,keepaspectratio]{pt-final-project-structure-no-lib.png}
-\caption{Configurazione del progetto con un solo binary crate}
-\label{fig:struttura-senza-lib}
-\end{figure}
-
-\Needspace{12\baselineskip}
-L'albero dei moduli del binary crate assume quindi la seguente struttura:
-
-\noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language={}]
-crate pomodoro_timer
-├── mod config: pub(crate)
-├── mod input: pub(crate)
-├── mod timer: pub(crate)
-│   └── mod update: pub
-├── mod tui: pub(crate)
-└── mod ui: pub(crate)
-\end{lstlisting}
-\end{minipage}
-
-In questo caso, i moduli appartengono direttamente al crate dell'eseguibile. L'assenza del library crate impedisce di utilizzare senza modifiche i test di integrazione che importano l'API della libreria \code{pomodoro\_timer}. Non esclude però ogni forma di test di integrazione: rimane possibile, per esempio, avviare l'eseguibile come processo e verificarne il comportamento.~\cite{tests}
-
-Le rappresentazioni degli alberi dei moduli si ottengono con \code{cargo-modules}, uno strumento di terze parti che permette di visualizzare e analizzare la struttura interna di un crate. L'installazione si effettua con il comando:
-
-\noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=bash,breakatwhitespace=true]
-cargo install cargo-modules
-\end{lstlisting}
-\end{minipage}
-
-Eseguendo il comando seguente nella directory del package, si visualizza la struttura del binary crate \code{pomodoro-timer}, nascondendo funzioni, tipi e trait:
-
-\noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=bash,breakatwhitespace=true]
-cargo modules structure --bin pomodoro-timer --no-fns --no-types --no-traits
-\end{lstlisting}
-\end{minipage}
-
-Per visualizzare la struttura del library crate dello stesso package, con gli stessi filtri, si utilizza invece:
-
-\noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language=bash,breakatwhitespace=true]
-cargo modules structure --lib --no-fns --no-types --no-traits
-\end{lstlisting}
-\end{minipage}
-
-L'opzione \code{--bin} seleziona il binario da analizzare, specificandone il nome, mentre \code{--lib} seleziona la libreria del package. Poiché un package può contenere al massimo un library crate, quest'ultima opzione non richiede il nome della libreria. Le opzioni \code{--no-fns}, \code{--no-types} e \code{--no-traits} nascondono rispettivamente funzioni, tipi e trait, permettendo di concentrare la rappresentazione sulla struttura dei moduli.~\cite[sezione «cargo modules structure»]{cargo-modules}
-
-La possibilità di richiamare lo strumento con \code{cargo modules} deriva dal meccanismo di estensione di Cargo: un eseguibile denominato \code{cargo-\textless{}nome\textgreater{}}, disponibile in una directory inclusa nella variabile d'ambiente \code{PATH} o nella directory \code{bin} di \code{CARGO\_HOME}, può essere invocato come \code{cargo \textless{}nome\textgreater{}}.~\cite[sezione «Custom subcommands»]{external-tools}
-
-Negli alberi mostrati non compaiono moduli denominati \code{main} o \code{lib}: i file \code{main.rs} e \code{lib.rs} contengono direttamente i moduli radice dei rispettivi crate. I nomi di questi file non introducono quindi ulteriori livelli nell'albero dei moduli.~\cite{modules}
+I file \code{main.rs} e \code{lib.rs} contengono direttamente i moduli radice dei rispettivi crate: i nomi dei file non introducono ulteriori livelli nell'albero.~\cite{modules}
 
 Le annotazioni di visibilità devono essere interpretate considerando anche la posizione degli elementi nell'albero. In generale, un elemento dichiarato \code{pub} all'interno di un modulo non accessibile dall'esterno non diventa automaticamente raggiungibile dall'esterno attraverso quel percorso. Inoltre, rendere pubblico un modulo non rende automaticamente pubblici tutti gli elementi che contiene: ciascun elemento mantiene la propria visibilità.~\cite{visibility}
-
-\subsection{Cenni sui workspace}
-\label{sec:2-2-3}
-
-Un \emph{workspace} raggruppa uno o più package gestiti insieme. È definito mediante la sezione \code{[workspace]} di un file \code{Cargo.toml} posto nella directory radice del workspace. Ogni package possiede un proprio manifest \code{Cargo.toml}.~\cite{workspaces}
-
-La directory radice può limitarsi a contenere il manifest del workspace e le sottocartelle dei package. In alternativa, può ospitare direttamente anche i sorgenti di uno dei package, normalmente in una propria cartella \code{src/}. In questo secondo caso, il \code{Cargo.toml} alla radice contiene sia la sezione \code{[workspace]}, che definisce il workspace, sia la sezione \code{[package]}, che descrive il package collocato nella stessa directory. Nel Pomodoro Timer, tuttavia, non è stato necessario suddividere il progetto in più package.
 
 \section{Ratatui e l'interazione con il terminale}
 \label{sec:2-3}
@@ -270,9 +157,7 @@ L'applicazione può quindi scegliere tra diversi backend supportati da Ratatui, 
 
 Occorre distinguere il backend di Ratatui dalla libreria sulla quale esso si basa. Oltre alle operazioni utilizzate da \code{CrosstermBackend} per la visualizzazione, Crossterm offre funzioni per acquisire gli eventi di tastiera, mouse e ridimensionamento. La lettura degli eventi non fa parte dell'interfaccia definita dal trait \code{Backend}: nel progetto viene effettuata dal codice applicativo mediante \code{crossterm::event::poll} e \code{crossterm::event::read}.~\cite{ratatui-backend-trait,ratatui-event-handling}
 
-Nel progetto, \code{crossterm} è dichiarato come dipendenza diretta in \code{Cargo.toml}, così da poter importare le sue API tramite il percorso \code{crossterm::event}. In alternativa, con il supporto Crossterm abilitato, Ratatui riesporta la libreria attraverso \code{ratatui::crossterm}: utilizzando questo percorso negli import, non sarebbe necessario dichiarare anche \code{crossterm} come dipendenza diretta.~\cite{ratatui-reexport} In entrambi i casi si utilizzano le API di Crossterm; il coordinamento tra acquisizione degli eventi, aggiornamento dello stato e rendering rimane una responsabilità dell'applicazione.
-
-Nel Pomodoro Timer, la logica del timer è mantenuta indipendente dai dettagli del terminale attraverso la separazione tra eventi del terminale e messaggi applicativi, descritta nel capitolo~\ref{cap:progettazione}. I moduli che acquisiscono e interpretano gli eventi utilizzano invece i tipi di Crossterm: un eventuale cambiamento della libreria per il terminale richiederebbe di adattare anche questa parte del codice. La separazione limita quindi la dipendenza da Crossterm alle parti dell'applicazione che interagiscono con il terminale.
+Nel progetto, \code{crossterm} è dichiarato come dipendenza diretta in \code{Cargo.toml}. Il coordinamento tra acquisizione degli eventi, aggiornamento dello stato e rendering rimane responsabilità dell'applicazione. La separazione tra eventi del terminale e messaggi applicativi mantiene la logica del timer indipendente da Crossterm, come descritto nel capitolo~\ref{cap:progettazione}.
 
 Per l'esecuzione della TUI il terminale viene predisposto in \emph{raw mode}, che permette di ricevere i tasti senza attendere Invio e disabilita elaborazioni automatiche come l'eco dei caratteri. In questa modalità, \code{Ctrl+C} non interrompe automaticamente il programma: l'applicazione lo interpreta esplicitamente come comando di uscita. Viene inoltre utilizzato l'\emph{alternate screen}, una schermata distinta da quella principale della shell: abbandonandola, torna visibile il contenuto precedente.~\cite{ratatui-raw-mode,ratatui-alternate-screen}
 

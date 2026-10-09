@@ -1,15 +1,14 @@
 % !TEX root = ../Thesis.tex
-% Capitolo convertito da markdown/3.capitolo-3.md.
-% Il contenuto dei listati è conservato senza modifiche.
+% Revisione del testo LaTeX; i listati principali seguono l'implementazione Rust.
 
 \chapter{Progettazione e sviluppo in Rust}
 \label{cap:progettazione}
 
 La realizzazione del Pomodoro Timer, presentato nel capitolo~\ref{cap:caso-studio}, permette di esaminare come Rust influenzi le scelte progettuali e come alcune caratteristiche del linguaggio aiutino a prevenire determinate categorie di errori. I vincoli imposti dal compilatore possono richiedere un maggiore impegno iniziale, ma offrono strumenti per rendere più esplicite le responsabilità del codice e le condizioni necessarie al suo corretto funzionamento.
 
-Il dominio del Pomodoro Timer è semplice e ben delimitato, ma sufficientemente articolato da consentire l'applicazione di alcune delle caratteristiche principali di Rust. Il progetto si sviluppa intorno a un modello centrale, denominato \code{Timer}, che raccoglie le informazioni necessarie a rappresentare lo stato dell'applicazione.
+Il progetto si sviluppa intorno a un modello centrale, denominato \code{Timer}, che raccoglie le informazioni necessarie a rappresentare lo stato dell'applicazione.
 
-Per definire questo modello occorre individuare le informazioni da conservare durante l'esecuzione. Come descritto nella sezione~\ref{sec:2-1}, sono previste due fasi: concentrazione (\code{Focus}) e pausa (\code{Break}). Indipendentemente dalla fase, il timer può trovarsi in uno di quattro stati: pronto (\code{Ready}), in esecuzione (\code{Running}), sospeso (\code{Paused}) o completato (\code{Completed}). La fase \code{Break} indica quindi un intervallo dedicato alla pausa, mentre lo stato \code{Paused} indica la sospensione del conto alla rovescia, possibile in entrambe le fasi.
+Come descritto nella sezione~\ref{sec:2-1}, sono previste due fasi: concentrazione (\code{Focus}) e pausa (\code{Break}). Indipendentemente dalla fase, il timer può trovarsi in uno dei quattro stati: pronto (\code{Ready}), in esecuzione (\code{Running}), sospeso (\code{Paused}) o completato (\code{Completed}). La fase \code{Break} indica quindi un intervallo dedicato alla pausa, mentre lo stato \code{Paused} indica la sospensione del conto alla rovescia, possibile in entrambe le fasi.
 
 Il modello comprende inoltre la configurazione delle durate e un indicatore della richiesta di uscita dal programma. Quest'ultimo riguarda il controllo dell'applicazione: \code{Timer} raccoglie pertanto sia i dati del conto alla rovescia sia le informazioni necessarie a coordinare il ciclo applicativo.
 
@@ -55,39 +54,7 @@ Nello stato \code{Paused} è invece sufficiente conservare \code{remaining}, poi
 
 Rust permette di costruire nuovi tipi combinando tipi già esistenti, primitivi o definiti dal programmatore. Due forme fondamentali di combinazione sono il prodotto e la somma, da cui derivano i concetti di \emph{product type} e \emph{sum type}. I tipi costruiti mediante queste combinazioni sono detti tipi di dato algebrici (\emph{Algebraic Data Types}, ADT).
 
-Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u8}: il primo rappresenta un valore booleano, il secondo un intero senza segno a 8 bit. Possiamo combinarli in un tipo prodotto attraverso una \code{struct}:
-
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
-struct MyType {
-    a: bool,
-    b: u8,
-}
-\end{minted}
-\end{minipage}
-
-Si parla di prodotto perché ogni valore del nuovo tipo contiene contemporaneamente un valore per ciascun campo. Il campo \code{a} può assumere due valori, \code{true} e \code{false}, mentre \code{b} può assumerne 256, da 0 a 255. Le combinazioni possibili sono quindi $2 \times 256 = 512$. La \code{struct} rappresenta il prodotto delle possibilità offerte dai suoi campi.
-
-In un esempio indipendente dal precedente, gli stessi tipi possono essere combinati in un tipo somma attraverso un \code{enum}:
-
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
-enum MyType {
-    Flag(bool),
-    Numero(u8),
-}
-\end{minted}
-\end{minipage}
-
-Un valore di questo tipo appartiene a una sola variante: può essere \code{Flag}, con un valore booleano, oppure \code{Numero}, con un valore di tipo \code{u8}. Le possibilità sono pertanto $2 + 256 = 258$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{Flag(false)} e \code{Numero(0)} sono valori diversi.
-
-Gli \code{enum} di Rust consentono dunque di esprimere una scelta tra alternative, ciascuna delle quali può contenere dati propri. Una variante può anche contenere più campi, come \code{TimerState::Running}: in questo caso, il tipo somma comprende un'alternativa che è a sua volta un tipo prodotto.
-
-Il concetto di \emph{sum type} descrive questa scelta sul piano dei valori rappresentabili. I termini \emph{discriminated union} e \emph{tagged union} sottolineano invece la presenza di un'informazione che distingue le alternative. In Rust ogni valore di un \code{enum} ha un discriminante logico che identifica la variante attiva; ciò non implica necessariamente la presenza di un campo separato in memoria, perché il compilatore può adottare rappresentazioni ottimizzate.~\cite[sezione Discriminants]{rust-enums}
-
-Per comprendere meglio la differenza tra tipi prodotto e tipi somma, possiamo rappresentare concettualmente come vengono organizzati i loro dati in memoria. Consideriamo i tipi seguenti:
+Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u32}: il primo rappresenta un valore booleano, il secondo un intero senza segno a 32 bit. Possiamo combinarli in un tipo prodotto attraverso una \code{struct}:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -96,7 +63,23 @@ struct ProductType {
     a: bool,
     b: u32,
 }
+\end{minted}
+\end{minipage}
 
+Si parla di prodotto perché ogni valore contiene contemporaneamente un valore per ciascun campo. Poiché \code{bool} ammette due valori e \code{u32} ne ammette $2^{32}$, le combinazioni possibili sono $2 \times 2^{32} = 2^{33}$. Occorre quindi spazio per entrambi i campi, come illustrato nella figura~\ref{fig:product-type}.
+
+\begin{figure}[htbp]
+    \centering
+    \input{Figures/product-type}
+    \caption{Rappresentazione concettuale dei campi di \code{ProductType}.}
+    \label{fig:product-type}
+\end{figure}
+
+Gli stessi tipi possono essere combinati in un tipo somma attraverso un \code{enum}:
+
+\noindent\begin{minipage}{\linewidth}
+    \vspace*{3mm}
+    \begin{minted}{rust}
 enum SumType {
     A(bool),
     B(u32),
@@ -104,27 +87,20 @@ enum SumType {
 \end{minted}
 \end{minipage}
 
-In \code{ProductType}, entrambi i campi sono presenti contemporaneamente: occorre spazio sia per il valore booleano sia per l'intero. Possiamo quindi immaginare la loro disposizione come in figura~\ref{fig:product-type}:
+Un valore di \code{SumType} appartiene a una sola variante: \code{A}, con un valore booleano, oppure \code{B}, con un valore di tipo \code{u32}. Le possibilità sono pertanto $2 + 2^{32}$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{SumType::A(false)} e \code{SumType::B(0)} sono valori diversi.
 
-\begin{figure}[tbp]
-    \centering
-    \input{Figures/product-type}
-    \caption{Rappresentazione concettuale dei campi di \code{ProductType}.}
-    \label{fig:product-type}
-\end{figure}
+Questa scelta può essere rappresentata concettualmente come una \emph{tagged union}, detta anche \emph{discriminated union}, come nella figura~\ref{fig:sum-type}. Un discriminante identifica la variante attiva, mentre il \emph{payload} contiene i dati associati. Nello schema, lo spazio del payload è condiviso tra le alternative ed è sufficiente a contenere il dato più grande, cioè un \code{u32} di quattro byte.
 
-In \code{SumType}, invece, è presente una sola variante alla volta. Una rappresentazione concettuale come tagged union prevede un discriminante, che identifica la variante attiva, e uno spazio per i dati associati, detto \emph{payload}, come in figura~\ref{fig:sum-type}:
-
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
     \input{Figures/sum-type}
     \caption{Rappresentazione concettuale di \code{SumType} con discriminante separato dal payload.}
     \label{fig:sum-type}
 \end{figure}
 
-Il significato del payload dipende dalla variante indicata dal discriminante. Nel caso di \code{SumType::A}, il payload contiene un valore booleano: nello schema, un byte rappresenta il valore e i tre restanti non sono utilizzati per quel dato. Nel caso di \code{SumType::B}, contiene invece un \code{u32}, che occupa tutti e quattro i byte. Poiché le due varianti sono alternative, lo spazio del payload può essere condiviso e deve essere sufficiente a contenere i dati della variante più grande.
+Gli schemi omettono gli eventuali byte di riempimento (\emph{padding}) necessari per l'allineamento e non indicano la dimensione complessiva dei tipi. Con la rappresentazione predefinita di Rust, l'ordine dei campi e la codifica del discriminante possono differire da quelli illustrati: il discriminante è un'informazione logica che non richiede necessariamente uno spazio separato in memoria.~\cite{rust-enums,rust-layout}
 
-Gli schemi sono semplificati: omettono i byte di riempimento (\emph{padding}) eventualmente necessari per l'allineamento. Con la rappresentazione predefinita di Rust, il layout effettivo può inoltre differire, per esempio per l'ordine dei campi o per le ottimizzazioni nella rappresentazione del discriminante. Gli schemi non indicano quindi la dimensione complessiva effettiva dei due tipi.~\cite[sezioni Primitive data layout e The Rust representation]{rust-layout}
+La variante \code{TimerState::Running} contiene più campi: è quindi un tipo prodotto all'interno del tipo somma.
 
 Nel Pomodoro Timer, la scelta di rappresentare lo stato mediante un \code{enum} deriva direttamente dai vincoli del dominio. Gli stati sono alternativi e richiedono informazioni differenti: \code{Running} necessita del tempo residuo e dell'istante dell'ultimo aggiornamento, mentre \code{Paused} conserva soltanto il residuo. Le varianti \code{Ready} e \code{Completed} non richiedono dati temporali propri; la fase e la configurazione rimangono disponibili negli altri campi del modello.
 
@@ -137,15 +113,11 @@ Questa scelta si integra con l'impiego delle \code{struct}: configurazione, fase
 \section{Responsabilità, crate e visibilità dei moduli}
 \label{sec:3-2}
 
-Una volta definito il modello, le altre funzionalità vengono organizzate intorno a questo nucleo. La separazione delle responsabilità aiuta a contenere la complessità e a rendere il programma più facile da modificare e verificare. In Rust tale organizzazione si esprime attraverso i crate, i moduli e le regole di visibilità.
+Nella struttura presentata nella sezione~\ref{sec:2-2}, la logica applicativa è raccolta nel library crate, mentre il binary crate avvia l'applicazione e ne gestisce l'esito, restituendo il codice di uscita e stampando la diagnostica in caso di errore. Questa separazione rende la logica accessibile ai test attraverso l'API pubblica della libreria, come approfondito nel capitolo~\ref{cap:testing}.
 
-Una prima decisione riguarda la distinzione tra l'avvio del programma e le funzionalità dell'applicazione. Nella struttura presentata nella sezione~\ref{sec:2-2}, la logica applicativa viene raccolta nel library crate, mentre il binary crate contiene il codice necessario per avviare l'applicazione e gestirne l'esito: se l'applicazione restituisce un errore, stampa un messaggio diagnostico e restituisce \code{ExitCode::FAILURE}, mentre in caso di terminazione regolare restituisce \code{ExitCode::SUCCESS}.
+All'interno del library crate, le responsabilità sono ripartite tra i moduli come riassunto nella tabella~\ref{tab:responsabilita-moduli}:
 
-Come discusso nella sezione~\ref{sec:2-2-1}, questa separazione permette ai test di integrazione di verificare direttamente la logica attraverso l'API pubblica della libreria.~\cite{tests} Per i test che avviano invece l'eseguibile come processo, Cargo rende disponibile il percorso del binario tramite la variabile d'ambiente \code{CARGO\_BIN\_EXE\_\textless{}nome\textgreater{}}.~\cite[sezione Integration tests]{targets}
-
-All'interno del library crate, i moduli descritti nel capitolo si dividono le responsabilità come riassunto nella tabella~\ref{tab:responsabilita-moduli}:
-
-\begin{table}[tbp]
+\begin{table}[htbp]
     \centering
     \small
     \caption{Responsabilità principali dei moduli del library crate.}
@@ -188,11 +160,7 @@ pub fn message_from_event(event: Event) -> Option<Message> {
 
 La funzione considera soltanto gli eventi di tastiera classificati come \code{KeyEventKind::Press}; scarta quelli classificati come \code{Repeat} o \code{Release} e le combinazioni di tasti non previste.~\cite{crossterm-key-kind}
 
-Il modulo \code{timer::update} deve conoscere soltanto i messaggi applicativi. Per esempio, \code{Message::Quit} può derivare dalla pressione di \code{q} oppure di \code{Ctrl+C}, ma la funzione di aggiornamento non deve distinguere questi casi: deve impostare \code{should\_quit} a \code{true}.
-
-Un'altra interazione può quindi essere associata alla richiesta di uscita aggiungendo la relativa conversione nel modulo \code{input}, senza modificare la logica che gestisce \code{Message::Quit}.
-
-Gli eventi non riconosciuti producono invece \code{None}. Questo valore rappresenta l'assenza di un comando applicativo, non un errore. Il coordinatore nel modulo \code{tui} lo sostituisce con \code{Message::Tick}, che richiede l'aggiornamento temporale senza aggiungere un comando dell'utente. Anche un \code{Tick} può causare una transizione di stato, se il tempo residuo si esaurisce.
+Per esempio, \code{Message::Quit} può derivare dalla pressione di \code{q} oppure di \code{Ctrl+C}: \code{update} gestisce la richiesta di uscita senza distinguere i tasti. Un nuovo comando può essere associato allo stesso messaggio modificando soltanto \code{input}. Il valore \code{None} indica invece l'assenza di un comando applicativo, non un errore.
 
 La separazione dei moduli richiede inoltre di stabilire chi possa modificare il modello. Rendere pubblici i campi di \code{Timer}, oppure esporre setter generici per ciascun campo, permetterebbe ad altri moduli di aggirare la logica delle transizioni.
 
@@ -200,11 +168,9 @@ Per mantenere privati i campi, il modulo \code{update} viene collocato come sott
 
 Questo meccanismo non riserva però l'accesso esclusivamente a \code{update}: anche il modulo \code{timer} e i suoi eventuali altri discendenti possono accedere ai medesimi campi. Concentrare le transizioni in \code{update} rimane quindi una scelta architetturale, sostenuta dalla visibilità ma non imposta integralmente dal compilatore.
 
-Nell'organizzazione mostrata nella sezione~\ref{sec:2-2-2}, il sottomodulo viene dichiarato in \code{timer.rs} attraverso \code{pub mod update;} e il relativo codice si trova in \code{timer/update.rs}. La sola collocazione nella sottocartella non è sufficiente a dichiarare il modulo.~\cite[sezione Module source filenames]{module-files} La funzione \code{update}, anch'essa dichiarata \code{pub}, è così raggiungibile dal coordinatore attraverso il percorso \code{crate::timer::update::update}.
+Come mostrato nella sezione~\ref{sec:2-2-2}, \code{timer.rs} dichiara \code{pub mod update;}, il cui codice si trova in \code{timer/update.rs}. In \code{lib.rs}, la dichiarazione \code{pub use timer::update;} riesporta pubblicamente il modulo \code{update} alla radice della libreria, rendendolo accessibile anche come \code{crate::update}. La funzione omonima è quindi raggiungibile tramite \code{crate::update::update}. Il percorso pubblico è così separato dalla collocazione del modulo, che resta figlio di \code{timer} e mantiene l'accesso ai campi privati di \code{Timer}.~\cite{visibility}
 
-La stessa regola di visibilità spiega perché i test unitari collocati in un sottomodulo possano verificare anche elementi privati, mentre i test di integrazione, essendo crate esterni, utilizzino l'API pubblica della libreria.~\cite{tests}
-
-Infine, il modulo \code{ui} traduce lo stato corrente in elementi dell'interfaccia. La vista può consultare il modello attraverso le operazioni esposte da \code{Timer}, senza conoscere come siano stati acquisiti gli eventi o come siano state calcolate le transizioni. Questa divisione permette di verificare separatamente l'evoluzione dello stato e la sua rappresentazione.
+Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}.~\cite{tests}
 
 \section{Un adattamento della Elm Architecture}
 \label{sec:3-3}
@@ -212,8 +178,6 @@ Infine, il modulo \code{ui} traduce lo stato corrente in elementi dell'interfacc
 L'organizzazione del progetto si ispira alla Elm Architecture, spesso abbreviata in TEA. Il suo nucleo distingue tre responsabilità: un modello che rappresenta lo stato, una funzione di aggiornamento che reagisce ai messaggi e una vista che rappresenta il modello. Nel progetto questi ruoli corrispondono rispettivamente a \code{Timer}, alla funzione \code{update} e alla funzione \code{view}. Il modulo \code{tui} coordina l'interazione con l'ambiente.~\cite{elm-architecture}
 
 Si tratta di un adattamento: in Elm l'aggiornamento produce un nuovo modello secondo un approccio immutabile, mentre nel progetto \code{update} modifica quello esistente attraverso \code{\&mut Timer}. Anche la documentazione di Ratatui presenta questa possibilità per un'applicazione in Rust. Rimane centrale la separazione tra stato, transizioni e rappresentazione.~\cite{ratatui-tea}
-
-Per un'applicazione con un solo modello principale e un insieme contenuto di messaggi, questa organizzazione permette di seguire facilmente il percorso di ogni interazione.
 
 \subsection{Ciclo applicativo e gestione degli eventi}
 \label{sec:3-3-1}
@@ -233,9 +197,7 @@ pub fn run(timer: &mut Timer) -> io::Result<()> {
 \end{minted}
 \end{minipage}
 
-L'acquisizione degli eventi è affidata a \code{next\_\allowbreak event}, mentre \code{Instant::\allowbreak now} fornisce l'istante corrente. La closure dedicata al disegno richiama \code{terminal.draw}, che mette a disposizione il \code{Frame} utilizzato da \code{view} per rappresentare il modello. Il funzionamento del rendering verrà approfondito nella sezione~\ref{sec:3-3-3}, dedicata alla vista.
-
-Il coordinamento di queste operazioni è definito nella funzione \code{run\_loop}:
+L'acquisizione degli eventi è affidata a \code{next\_\allowbreak event}, mentre \code{Instant::\allowbreak now} fornisce l'istante corrente. La closure di disegno richiama \code{terminal.draw} e \code{view}. Il coordinamento è definito in \code{run\_loop}:
 
 \begin{minted}{rust}
 fn run_loop(
@@ -267,7 +229,7 @@ fn run_loop(
 }
 \end{minted}
 
-La funzione riceve tre operazioni come parametri: \code{read\_event}, per la lettura degli eventi, \code{now}, per ottenere l'istante corrente, e \code{draw}, per il disegno dell'interfaccia. Le operazioni concrete che interagiscono con il terminale e con l'orologio possono così essere sostituite nei test. Il ciclo continua a coordinarle, ma non dipende direttamente dalla loro implementazione. Questa forma di iniezione delle dipendenze verrà ripresa nel capitolo~\ref{cap:testing}.
+Le operazioni \code{read\_event}, \code{now} e \code{draw}, ricevute come parametri, possono essere sostituite nei test per verificare il ciclo senza un terminale interattivo né attese reali. Questa forma di iniezione delle dipendenze verrà ripresa nel capitolo~\ref{cap:testing}.
 
 La chiamata iniziale a \code{draw(timer)} visualizza il modello prima di qualsiasi interazione. Il programma entra poi nel ciclo, che prosegue finché \code{should\_quit()} non segnala una richiesta di uscita.
 
@@ -290,29 +252,19 @@ fn next_event() -> io::Result<Option<Event>> {
 
 L'attesa limitata consente al ciclo di proseguire anche quando l'utente non preme alcun tasto. I 100 millisecondi rappresentano il timeout del polling, non una durata fissa da sottrarre al timer né una garanzia sulla durata esatta di ogni iterazione.
 
+\Needspace{3\baselineskip}
 Terminata l'attesa, il coordinatore acquisisce l'istante corrente tramite la funzione \code{now}. Questo valore verrà utilizzato per aggiornare il conto alla rovescia, includendo nel calcolo anche il tempo trascorso in attesa dell'evento.
 
-Il passaggio successivo consiste nel tradurre l'eventuale evento in un messaggio applicativo:
-
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
-let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
-\end{minted}
-\end{minipage}
-
-Se l'evento corrisponde a un comando riconosciuto, viene utilizzato il messaggio restituito da \code{message\_from\_event}. Per esempio, la pressione di Spazio viene tradotta in \code{Message::Toggle}. Se manca un evento, oppure se quello ricevuto non corrisponde a un comando, viene utilizzato \code{Message::Tick}.
+Se l'evento corrisponde a un comando riconosciuto, viene utilizzato il messaggio restituito da \code{message\_from\_event}. Se manca un evento, oppure se quello ricevuto non corrisponde a un comando, viene utilizzato \code{Message::Tick}, che richiede il solo aggiornamento temporale.
 
 Il messaggio viene quindi passato a \code{update} insieme al modello e all'istante rilevato. Dopo l'aggiornamento, se non è stata richiesta l'uscita, il ciclo richiama \code{draw} per rappresentare il nuovo stato del modello.
 
-Questa organizzazione realizza un'acquisizione centralizzata degli eventi con traduzione in messaggi applicativi. Nella classificazione proposta dalla documentazione di Ratatui, corrisponde all'approccio \emph{Centralized catching, message passing}: gli eventi vengono acquisiti in un punto e inoltrati alle funzioni responsabili della loro interpretazione e gestione. Il passaggio di messaggi può avvenire mediante normali chiamate a funzione, come in questo progetto, senza introdurre thread o canali.~\cite[sezione Centralized catching, message passing]{ratatui-event-handling}
-
-La scelta è adeguata alle dimensioni del Pomodoro Timer, che possiede un unico modello principale, pochi comandi e operazioni di aggiornamento brevi. Lettura, aggiornamento e disegno avvengono sullo stesso thread, secondo un ordine esplicito. Questo coordinamento richiede che le operazioni del ciclo terminino rapidamente: un'elaborazione lunga ritarderebbe anche la lettura degli eventi successivi e l'aggiornamento della vista.
+Nella classificazione della documentazione di Ratatui, questa organizzazione corrisponde all'approccio \emph{Centralized catching, message passing}: gli eventi vengono acquisiti in un punto e tradotti in messaggi applicativi, trasmessi qui mediante normali chiamate a funzione.~\cite[sezione Centralized catching, message passing]{ratatui-event-handling} Lettura, aggiornamento e disegno avvengono sullo stesso thread; le operazioni devono quindi terminare rapidamente, per non ritardare la lettura degli eventi successivi e l'aggiornamento della vista.
 
 \subsection{Aggiornamento del modello}
 \label{sec:3-3-2}
 
-Il coordinatore passa quindi il modello, il messaggio e l'istante acquisito alla funzione \code{update}. La decisione sulla transizione appartiene alla logica applicativa: il modulo \code{tui} stabilisce quando richiedere un aggiornamento, mentre \code{update} stabilisce come cambia il modello.
+La funzione \code{update} determina la transizione a partire dal modello, dal messaggio e dall'istante ricevuti. Il chiamante deve fornire istanti in ordine non decrescente, come previsto dal contratto della funzione:
 
 \begin{minted}{rust}
 pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase> {
@@ -385,28 +337,6 @@ Se il residuo è nullo, la funzione imposta \code{Completed} e restituisce \code
 
 Questo aggiornamento precede l'elaborazione di qualsiasi messaggio. Se il timer è ancora in esecuzione quando viene elaborata la richiesta di sospensione, il residuo aggiornato viene conservato nello stato \code{Paused}. Il messaggio \code{Tick} segue lo stesso percorso, ma non richiede un'azione successiva all'aggiornamento temporale: non rappresenta una quantità fissa di tempo da sottrarre.
 
-Le azioni dei comandi possono essere riassunte nella tabella~\ref{tab:messaggi-timer}. Lo stato di partenza è quello risultante \textbf{dopo} la chiamata a \code{advance\_time}, e si assume che non sia già stata richiesta l'uscita.
-
-\begin{table}[tbp]
-    \centering
-    \small
-    \caption{Effetto dei messaggi applicativi dopo l’aggiornamento temporale.}
-    \label{tab:messaggi-timer}
-    \begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
-        \toprule
-        \textbf{Messaggio} & \textbf{Stato di partenza} & \textbf{Effetto del comando}                                    \\
-        \midrule
-        \code{Toggle}      & \code{Ready}               & Avvia il conto alla rovescia per la durata della fase corrente. \\
-        \code{Toggle}      & \code{Running}             & Sospende il timer conservando il residuo aggiornato.            \\
-        \code{Toggle}      & \code{Paused}              & Riprende il timer e imposta un nuovo riferimento temporale.     \\
-        \code{Toggle}      & \code{Completed}           & Passa alla fase opposta e ne avvia il conto alla rovescia.      \\
-        \code{Reset}       & Qualsiasi stato            & Imposta \code{Ready}, mantenendo la fase corrente.              \\
-        \code{Quit}        & Qualsiasi stato            & Imposta la richiesta di uscita.                                 \\
-        \code{Tick}        & Qualsiasi stato            & Non esegue altre operazioni dopo l'aggiornamento temporale.     \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
 L'ordine delle operazioni rende preciso anche il comportamento al confine della scadenza. Se arriva un \code{Toggle} quando la fase è già terminata, \code{advance\_time} porta prima il timer a \code{Completed}; il comando avvia quindi la fase opposta. Senza questa precedenza, il timer rischierebbe di entrare in \code{Paused} quando il conto alla rovescia dovrebbe già essere concluso. Questo caso costituisce un comportamento specifico da verificare nei test.
 
 Il valore restituito da \code{update}, di tipo \code{Option\textless{}Phase\textgreater{}}, segnala l'eventuale completamento rilevato dall'aggiornamento temporale. Nel ciclo mostrato viene ignorato esplicitamente con \code{let \_ = ...}, perché non sono previsti suoni o notifiche associati a tale evento. La vista rappresenta invece lo stato finale del modello: se il comando ricevuto ha già avviato un'altra fase o ripristinato il timer, \code{Completed} può non essere visualizzato.
@@ -414,11 +344,9 @@ Il valore restituito da \code{update}, di tipo \code{Option\textless{}Phase\text
 \subsection{Vista e rendering immediate mode}
 \label{sec:3-3-3}
 
-Dopo l'elaborazione del messaggio, il ciclo controlla nuovamente \code{should\_quit()}. Se è stata richiesta l'uscita, non esegue un ulteriore disegno e termina. Altrimenti, \code{draw(timer)} rappresenta il modello aggiornato. Nell'esecuzione dell'applicazione, questa operazione utilizza \code{terminal.draw} per richiamare \code{view}, passando il modello e il frame sul quale disegnare.
-
 Ratatui adotta il paradigma \emph{immediate mode rendering}: a ogni chiamata di disegno l'applicazione descrive nuovamente l'interfaccia desiderata a partire dallo stato corrente. Nei sistemi \emph{retained mode}, invece, il framework mantiene una rappresentazione persistente degli elementi dell'interfaccia, sui quali si interviene aggiornandone le proprietà. Nel Pomodoro Timer i widget vengono costruiti durante l'esecuzione di \code{view}, che ricava dal modello i testi, i colori e le indicazioni dei comandi.~\cite{ratatui-rendering}
 
-La coerenza tra modello e rappresentazione dipende dall'ordine delle operazioni del ciclo: \code{update} modifica il timer e la successiva chiamata a \code{view} ne consulta lo stato aggiornato. Ratatui non osserva autonomamente le modifiche al modello; è il coordinatore a richiedere il disegno. Nel ciclo mostrato ciò avviene dopo ogni aggiornamento, salvo la richiesta di uscita o un errore, anche quando lo stato visibile è rimasto invariato.
+Ratatui non osserva autonomamente le modifiche al modello: è il coordinatore a richiedere il disegno dopo ogni aggiornamento, salvo la richiesta di uscita o un errore, anche quando lo stato visibile è rimasto invariato.
 
 Il frammento seguente mostra soltanto le parti della vista rilevanti per la discussione; la costruzione di \code{lines} e \code{inner} è omessa:
 
@@ -431,10 +359,8 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
         return;
     }
 
-    // ... codice omesso: costruzione di lines e inner a partire dal modello ...
-
-    // disegna il paragrafo centrato orizzontalmente in un'area alta 10 righe,
-    // centrata verticalmente dentro inner.
+    // ... codice omesso: costruzione di lines e inner ...
+    // centra il paragrafo in un'area alta 10 righe.
     frame.render_widget(
         Paragraph::new(lines).centered(),
         inner.centered_vertically(Constraint::Length(10)),
@@ -442,15 +368,15 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
 }
 \end{minted}
 
-La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, e ne legge le informazioni necessarie per costruire l'interfaccia. Non modifica lo stato del timer e non rileva nuovamente l'istante corrente: il tempo visualizzato è quello determinato dall'ultimo aggiornamento. Anche le indicazioni sullo stato e sulla fase corrente derivano dal modello.
+La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, senza modificarlo né rilevare nuovamente l'istante corrente: il tempo visualizzato è quello determinato dall'ultimo aggiornamento.
 
 La ricostruzione dell'interfaccia avviene inizialmente in memoria. La closure passata a \code{terminal.draw} riceve un \code{Frame}, attraverso il quale vengono renderizzati i widget. Il frame fornisce accesso all'area di disegno e a un buffer intermedio: \code{frame.render\_widget} fa scrivere il contenuto del widget in questo buffer, senza produrre immediatamente l'output sul terminale.~\cite[metodo \code{render\_widget}]{ratatui-frame}
 
 Il tipo \code{Buffer} rappresenta un'area rettangolare organizzata logicamente in righe e colonne di celle. Ogni \code{Cell} conserva un simbolo e informazioni di stile, come i colori di primo piano e di sfondo. Il buffer descrive quindi il contenuto desiderato della schermata, indipendentemente dai comandi necessari per visualizzarlo attraverso uno specifico backend.~\cite{ratatui-buffer} Questa rappresentazione in memoria è distinta dall'alternate screen introdotto nella sezione~\ref{sec:2-3}, che è una modalità di visualizzazione offerta dal terminale.
 
-Ratatui utilizza due buffer per conservare la rappresentazione precedente e costruire quella corrente. Terminata la closure di disegno, confronta i contenuti e invia al backend gli aggiornamenti necessari. Prima di scambiare i buffer, quello destinato al disegno successivo viene riportato a celle vuote con stile predefinito. Per questo motivo ogni chiamata a \code{draw} deve descrivere tutti gli elementi da visualizzare, anche se soltanto alcuni sono cambiati.~\cite{ratatui-rendering-internals}; \cite[metodo \code{swap\_buffers}]{ratatui-terminal}
+Ratatui utilizza due buffer per conservare la rappresentazione precedente e costruire quella corrente. Terminata la closure di disegno, confronta i contenuti e invia al backend gli aggiornamenti necessari.~\cite{ratatui-rendering-internals} Prima di scambiare i buffer, quello destinato al disegno successivo viene riportato a celle vuote con stile predefinito. Per questo motivo ogni chiamata a \code{draw} deve descrivere tutti gli elementi da visualizzare, anche se soltanto alcuni sono cambiati.~\cite[metodo \code{swap\_buffers}]{ratatui-terminal}
 
-Nel Pomodoro Timer, per esempio, una nuova chiamata a \code{view} ricostruisce anche il bordo e le indicazioni dei comandi, mentre il cambiamento visibile può riguardare soltanto le cifre del tempo residuo. Il confronto dei buffer permette di evitare la riscrittura integrale della schermata nel terminale. La costruzione della vista e il confronto richiedono comunque elaborazione: l'aggiornamento differenziale riduce le operazioni di output, senza eliminare il lavoro svolto a ogni disegno.
+Nel Pomodoro Timer, \code{view} ricostruisce anche il bordo e le indicazioni dei comandi quando cambiano soltanto le cifre del tempo residuo. Il confronto dei buffer riduce le operazioni di output sul terminale, senza eliminare il lavoro di costruzione della vista a ogni disegno.
 
 La rappresentazione intermedia offre anche un punto di osservazione per i test. Nel capitolo~\ref{cap:testing} verrà mostrato come eseguire la stessa funzione \code{view} con \code{Terminal\textless{}TestBackend\textgreater{}} e verificare il buffer risultante senza aprire un terminale interattivo.~\cite{ratatui-test-backend} Terminato il disegno, il coordinatore torna all'attesa dell'evento successivo.
 
