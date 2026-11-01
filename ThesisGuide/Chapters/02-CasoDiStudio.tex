@@ -6,7 +6,7 @@
 \section{Presentazione e requisiti del Pomodoro Timer}
 \label{sec:2-1}
 
-Il Pomodoro Timer è una semplice applicazione eseguita nel terminale e dotata di un'interfaccia utente testuale (\emph{Text User Interface}, TUI). Le funzionalità sono volutamente limitate e ben definite, poiché lo sviluppo dell'applicazione costituisce un caso di studio per approfondire le metodologie di sviluppo e il test automatico in Rust.
+Il Pomodoro Timer è una semplice applicazione eseguita nel terminale e dotata di un'interfaccia utente testuale (\emph{Text User Interface}, TUI). Il suo sviluppo costituisce un caso di studio attraverso cui applicare le conoscenze acquisite su Rust e approfondire le metodologie di sviluppo e di testing automatico. Le funzionalità sono volutamente limitate e ben definite, così da concentrare l'analisi sulle scelte progettuali, sull'implementazione e sulla verifica del comportamento dell'applicazione.
 
 L'applicazione mette a disposizione un conto alla rovescia che alterna due fasi: \textbf{concentrazione} e \textbf{pausa}. Indipendentemente dalla fase corrente, il timer può trovarsi in uno dei quattro stati di esecuzione: \textbf{pronto}, \textbf{in esecuzione}, \textbf{sospeso} e \textbf{completato}. All'avvio, la fase selezionata è quella di concentrazione e il timer si trova nello stato pronto.
 
@@ -65,7 +65,7 @@ Le figure~\ref{fig:tui-concentrazione} e~\ref{fig:tui-warning} mostrano la TUI a
 \section{Cargo e organizzazione del progetto Rust}
 \label{sec:2-2}
 
-Cargo è il sistema di build e gestore di pacchetti ufficiale di Rust. Si occupa della risoluzione e del download delle dipendenze e coordina la compilazione, l'esecuzione, i test, la generazione della documentazione e la pubblicazione dei pacchetti. Il registro pubblico predefinito per la loro distribuzione è \href{https://crates.io/}{crates.io}.~\cite{cargo}
+Definiti i requisiti dell'applicazione, si possono esaminare gli strumenti usati per svilupparla. Cargo è il sistema di build e gestore di pacchetti ufficiale di Rust: risolve e scarica le dipendenze e coordina la compilazione, l'esecuzione, i test, la generazione della documentazione e la pubblicazione dei pacchetti. Il registro pubblico predefinito è \href{https://crates.io/}{crates.io}.~\cite{cargo}
 
 Cargo adotta convenzioni per la disposizione dei file: il manifest \code{Cargo.toml} si trova nella directory radice del package, i sorgenti in \code{src/} e i test di integrazione in \code{tests/}. Queste convenzioni consentono di riconoscere automaticamente i principali elementi del progetto; quando necessario, è possibile configurare percorsi differenti nel manifest.~\cite{layout,targets}
 
@@ -74,13 +74,13 @@ Il file \code{Cargo.toml} contiene i metadati del package e le dichiarazioni del
 \subsection{Package e crate}
 \label{sec:2-2-1}
 
-Un \emph{package} è un insieme di uno o più crate descritto da un file \code{Cargo.toml}. Un \emph{crate} è un'unità di compilazione di Rust e può essere di due tipi: un \textbf{binary crate}, che produce un programma eseguibile, oppure un \textbf{library crate}, che fornisce funzionalità utilizzabili da altri crate.
+Il Pomodoro Timer è organizzato in un \emph{package}, descritto da un file \code{Cargo.toml} e composto da uno o più crate. Un \emph{crate} è un'unità di compilazione di Rust e può essere di due tipi: un \textbf{binary crate}, che produce un programma eseguibile, oppure un \textbf{library crate}, che fornisce funzionalità utilizzabili da altri crate.
 
 Un package può contenere più binary crate e al massimo un library crate; deve comunque contenere almeno un crate, binario o libreria. Ogni crate possiede un file sorgente iniziale, chiamato \emph{crate root}, dal quale il compilatore parte per costruire il relativo albero dei moduli.~\cite{crates}
 
 Per convenzione, \code{src/main.rs} è il crate root del binario principale e \code{src/lib.rs} è quello della libreria. Si tratta di percorsi predefiniti, non di nomi obbligatori: possono essere modificati mediante la configurazione dei target in \code{Cargo.toml}. Un target identifica, in questo contesto, un elemento che Cargo può compilare, come una libreria, un eseguibile o un test di integrazione.~\cite{targets}
 
-Il Pomodoro Timer contiene entrambi i crate: la libreria raccoglie le funzionalità dell'applicazione, mentre il binario ne gestisce l'avvio. Ogni crate ha un proprio albero dei moduli: la libreria non è un sottomodulo dell'eseguibile, ma un crate separato di cui quest'ultimo utilizza l'API pubblica.~\cite{targets}
+Il package del Pomodoro Timer contiene sia il binary crate principale sia un library crate: la libreria raccoglie le funzionalità dell'applicazione, mentre il binario ne gestisce l'avvio. Ogni crate ha un proprio albero dei moduli: la libreria non è un sottomodulo dell'eseguibile, ma un crate separato di cui quest'ultimo utilizza l'API pubblica.~\cite{targets}
 
 La figura~\ref{fig:struttura-con-lib} mostra la disposizione dei file e delle cartelle del progetto, con i sorgenti in \code{src/} e i test di integrazione in \code{tests/}.
 
@@ -93,10 +93,11 @@ La figura~\ref{fig:struttura-con-lib} mostra la disposizione dei file e delle ca
 
 Questa organizzazione permette ai test di integrazione di importare l'API della libreria e verificarne il comportamento come utilizzatori esterni. L'eseguibile può invece essere verificato avviandolo come processo, come illustrato nel capitolo~\ref{cap:testing}.~\cite{tests}
 
+\Needspace{6\baselineskip}
 \subsection{Moduli e organizzazione dei sorgenti}
 \label{sec:2-2-2}
 
-All'interno di un crate, i moduli permettono di organizzare gli elementi del programma e di controllarne la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}.~\cite{modules}
+All'interno di ciascun crate, i moduli organizzano gli elementi del programma e ne controllano la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}.~\cite{modules}
 
 La compilazione di ciascun crate parte dal suo crate root. La semplice presenza di altri file Rust nella directory \code{src/}, come \code{timer.rs} e \code{config.rs}, non li include automaticamente nel crate: i moduli corrispondenti devono essere collegati al suo albero dei moduli.
 
@@ -140,25 +141,30 @@ crate pomodoro_timer
 \end{lstlisting}
 \end{minipage}
 
-I moduli applicativi mostrati sono dichiarati nella libreria e appartengono quindi al suo albero dei moduli, la cui radice corrisponde al contenuto di \code{src/lib.rs}. Il binary crate possiede invece soltanto il modulo radice, senza sottomoduli applicativi. La funzione \code{main}, definita in \code{src/main.rs}, avvia l'applicazione utilizzando l'API pubblica della libreria.
+L'albero mostrato appartiene al library crate e ha come radice il contenuto di \code{src/lib.rs}. Il binary crate ha invece soltanto il modulo radice, definito in \code{src/main.rs}, da cui utilizza l'API pubblica della libreria. I nomi dei file \code{main.rs} e \code{lib.rs} non introducono ulteriori livelli nell'albero dei rispettivi crate.~\cite{modules}
 
-I file \code{main.rs} e \code{lib.rs} contengono direttamente i moduli radice dei rispettivi crate: i nomi dei file non introducono ulteriori livelli nell'albero.~\cite{modules}
-
-Le annotazioni di visibilità devono essere interpretate considerando anche la posizione degli elementi nell'albero. In generale, un elemento dichiarato \code{pub} all'interno di un modulo non accessibile dall'esterno non diventa automaticamente raggiungibile dall'esterno attraverso quel percorso. Inoltre, rendere pubblico un modulo non rende automaticamente pubblici tutti gli elementi che contiene: ciascun elemento mantiene la propria visibilità.~\cite{visibility}
+La visibilità di un elemento dipende anche dal percorso usato per raggiungerlo: un elemento \code{pub} in un modulo non accessibile dall'esterno non è raggiungibile dall'esterno attraverso quel modulo. Inoltre, rendere pubblico un modulo non rende automaticamente pubblici gli elementi che contiene.~\cite{visibility}
 
 \section{Ratatui e l'interazione con il terminale}
 \label{sec:2-3}
 
-L'interfaccia del Pomodoro Timer è realizzata con Ratatui, una libreria Rust per costruire interfacce utente testuali. La libreria mette a disposizione widget, strumenti per disporli nell'area disponibile e funzionalità per definire colori e stili. Nel progetto vengono utilizzati, per esempio, \code{Block} per il riquadro dell'interfaccia e \code{Paragraph} per il testo del timer e dei comandi. La loro composizione a partire dallo stato dell'applicazione sarà approfondita nel capitolo~\ref{cap:progettazione}.
+Per costruire l'interfaccia testuale del Pomodoro Timer viene utilizzata la libreria Rust Ratatui. La libreria offre widget, strumenti per disporli sullo schermo e opzioni per colori e stili. Nel progetto vengono usati \code{Block} per il riquadro dell'interfaccia e \code{Paragraph} per il testo del timer e dei comandi; la loro composizione sarà descritta nella sezione~\ref{sec:3-3-3}.
 
 Ratatui separa la costruzione dell'interfaccia dalle operazioni con cui questa viene visualizzata nel terminale. Il collegamento è affidato a un \emph{backend}, cioè un componente che realizza le operazioni sul terminale richieste dalla libreria. Il trait \code{Backend} definisce questa astrazione attraverso operazioni quali il disegno delle celle, la gestione del cursore e la rilevazione delle dimensioni del terminale. Il tipo \code{Terminal\textless{}B\textgreater{}}, parametrizzato sul backend, offre all'applicazione un'interfaccia di livello più alto per il disegno.~\cite{ratatui-backend-trait,ratatui-terminal}
 
 L'applicazione può quindi scegliere tra diversi backend supportati da Ratatui, come quelli basati su Crossterm, Termion e Termwiz, oppure utilizzare un'implementazione personalizzata del trait \code{Backend}. Nel Pomodoro Timer viene utilizzato \code{CrosstermBackend}, basato sulla libreria Crossterm e disponibile attraverso la feature \code{crossterm}, abilitata per impostazione predefinita.~\cite{ratatui-backends}
 
-Occorre distinguere il backend di Ratatui dalla libreria sulla quale esso si basa. Oltre alle operazioni utilizzate da \code{CrosstermBackend} per la visualizzazione, Crossterm offre funzioni per acquisire gli eventi di tastiera, mouse e ridimensionamento. La lettura degli eventi non fa parte dell'interfaccia definita dal trait \code{Backend}: nel progetto viene effettuata dal codice applicativo mediante \code{crossterm::event::poll} e \code{crossterm::event::read}.~\cite{ratatui-backend-trait,ratatui-event-handling}
+Le \emph{feature} di Cargo selezionano le funzionalità da includere in compilazione, anche attivando dipendenze opzionali. Per una libreria si configurano nella relativa dichiarazione in \code{Cargo.toml}, mediante le opzioni \code{features} e \code{default-features}. La dichiarazione \code{ratatui = "0.30.2"} usata nel progetto mantiene le feature predefinite, compreso il supporto a Crossterm.~\cite{cargo-features,ratatui-reexport}
 
-Nel progetto, \code{crossterm} è dichiarato come dipendenza diretta in \code{Cargo.toml}. Il coordinamento tra acquisizione degli eventi, aggiornamento dello stato e rendering rimane responsabilità dell'applicazione. La separazione tra eventi del terminale e messaggi applicativi mantiene la logica del timer indipendente da Crossterm, come descritto nel capitolo~\ref{cap:progettazione}.
+Oltre alle operazioni di visualizzazione usate dal backend, Crossterm offre funzioni per acquisire gli eventi di tastiera, mouse e ridimensionamento. Queste funzioni non fanno parte del trait \code{Backend}: il codice applicativo legge gli eventi tramite \code{crossterm::event::poll} e \code{crossterm::event::read}.~\cite{ratatui-backend-trait,ratatui-event-handling}
 
-Per l'esecuzione della TUI il terminale viene predisposto in \emph{raw mode}, che permette di ricevere i tasti senza attendere Invio e disabilita elaborazioni automatiche come l'eco dei caratteri. In questa modalità, \code{Ctrl+C} non interrompe automaticamente il programma: l'applicazione lo interpreta esplicitamente come comando di uscita. Viene inoltre utilizzato l'\emph{alternate screen}, una schermata distinta da quella principale della shell: abbandonandola, torna visibile il contenuto precedente.~\cite{ratatui-raw-mode,ratatui-alternate-screen}
+Nel progetto, \code{crossterm = "0.29.0"} è dichiarata come dipendenza diretta, rendendo esplicito l'uso della libreria. Ratatui 0.30.2 riesporta però Crossterm quando la feature corrispondente è attiva: sarebbe quindi possibile accedere alle stesse funzioni attraverso \code{ratatui::crossterm::event}, senza dichiarare una dipendenza diretta.~\cite{ratatui-reexport}
 
-Nel progetto queste operazioni sono affidate a \code{ratatui::run}, che inizializza il terminale mediante \code{init}, esegue la closure contenente il ciclo applicativo e, al suo ritorno, richiama \code{restore}. Il ripristino viene tentato anche quando la closure restituisce un errore e comprende la disattivazione della raw mode e l'uscita dall'alternate screen. L'inizializzazione installa inoltre un \emph{panic hook}, una funzione richiamata in caso di panic, che tenta il ripristino prima della relativa diagnostica.~\cite{ratatui-run,ratatui-init,ratatui-restore}
+Spetta all'applicazione stabilire come reagire agli eventi e quando ridisegnare l'interfaccia. Nel Pomodoro Timer se ne occupa il ciclo applicativo, descritto nel capitolo~\ref{cap:progettazione}.~\cite{ratatui-event-handling}
+
+\Needspace{4\baselineskip}
+Per ricevere direttamente i tasti, il terminale viene predisposto in \emph{raw~mode}. Questa modalità permette di leggere l'input senza attendere Invio e disabilita elaborazioni automatiche come l'eco, cioè la visualizzazione dei caratteri digitati. Anche \code{Ctrl+C} viene trattato come input da interpretare, anziché provocare automaticamente l'interruzione del programma. Nel Pomodoro Timer, il codice interpreta esplicitamente \code{Ctrl+C} come comando di uscita.~\cite{ratatui-raw-mode}
+
+La TUI utilizza inoltre l'\emph{alternate screen}, una schermata distinta da quella principale della shell. L'applicazione può ridisegnarla senza sovrascrivere il contenuto della schermata principale, che torna visibile all'uscita dalla TUI.~\cite{ratatui-alternate-screen}
+
+La funzione \code{ratatui::run} prepara il terminale tramite \code{init}, che crea un \code{CrosstermBackend} collegato allo standard output, abilita la raw mode ed entra nell'alternate screen. Esegue poi la closure del ciclo applicativo e, anche se questa restituisce un errore, chiama \code{restore} per disattivare la raw mode e uscire dall'alternate screen. Un \emph{panic hook} installato da \code{init} tenta lo stesso ripristino in caso di panic, prima della diagnostica.~\cite{ratatui-run,ratatui-init,ratatui-restore}
