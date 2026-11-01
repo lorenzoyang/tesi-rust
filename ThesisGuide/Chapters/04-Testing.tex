@@ -84,13 +84,13 @@ Il timer ha una durata di concentrazione di un minuto. I valori \code{None} simu
     \label{tab:sequenza-test-ciclo}
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}YY>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
         \toprule
-        \textbf{Passaggio} & \textbf{Istante rispetto a \code{start}} & \textbf{Effetto sul modello} & \textbf{Osservazione del disegno} \\
+        \textbf{Passaggio}    & \textbf{Istante rispetto a \code{start}} & \textbf{Effetto sul modello}                       & \textbf{Osservazione del disegno} \\
         \midrule
-        Disegno iniziale & Il ciclo non ha ancora letto il tempo. & Timer in \code{Ready}, con 60 secondi disponibili. & \code{snapshots[0]} \\
-        Pressione di Spazio & 0 secondi & Avvio del timer. & \code{snapshots[1]} \\
-        Nessun evento & 10 secondi & Aggiornamento a 50 secondi residui. & \code{snapshots[2]} \\
-        Nessun evento & 60 secondi & Passaggio a \code{Completed}. & \code{snapshots[3]} \\
-        Pressione di \code{q} & 61 secondi & Richiesta di uscita. & Nessun ulteriore disegno. \\
+        Disegno iniziale      & Il ciclo non ha ancora letto il tempo.   & Timer in \code{Ready}, con 60 secondi disponibili. & \code{snapshots[0]}               \\
+        Pressione di Spazio   & 0 secondi                                & Avvio del timer.                                   & \code{snapshots[1]}               \\
+        Nessun evento         & 10 secondi                               & Aggiornamento a 50 secondi residui.                & \code{snapshots[2]}               \\
+        Nessun evento         & 60 secondi                               & Passaggio a \code{Completed}.                      & \code{snapshots[3]}               \\
+        Pressione di \code{q} & 61 secondi                               & Richiesta di uscita.                               & Nessun ulteriore disegno.         \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -104,7 +104,7 @@ Il test seguente verifica che il tempo non venga consumato prima dell'avvio:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 #[test]
 fn ready_does_not_count_time() {
     let mut timer = Timer::default();
@@ -131,7 +131,7 @@ La funzione \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}. Per ri
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 fn render(timer: &Timer, width: u16, height: u16) -> Buffer {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal.draw(|frame| view(timer, frame)).unwrap();
@@ -147,7 +147,7 @@ Un primo test verifica il comportamento della vista quando lo spazio disponibile
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 #[test]
 fn one_cell_warning_is_yellow() {
     let actual = render(&Timer::default(), 1, 1);
@@ -164,7 +164,7 @@ Accanto ai casi limite, viene verificato il contenuto della schermata iniziale. 
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 #[test]
 fn initial_view_shows_timer_and_commands_at_minimum_size() {
     let screen = content(&render(&Timer::default(), MIN_WIDTH, MIN_HEIGHT));
@@ -195,7 +195,7 @@ I test della documentazione (\emph{doctest}) verificano gli esempi Rust nei comm
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 /// ... commenti di documentazione omessi
 ///
 /// ```
@@ -232,7 +232,7 @@ Il test esprime i comandi attraverso la funzione di supporto seguente:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 fn press(timer: &mut Timer, character: char, now: Instant) {
     let event = Event::Key(KeyEvent::new(KeyCode::Char(character), KeyModifiers::NONE));
     let message = message_from_event(event).expect("il tasto deve essere riconosciuto");
@@ -246,7 +246,7 @@ La funzione collega la conversione dell'evento all'aggiornamento del modello. La
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 press(&mut timer, ' ', start);
 assert!(matches!(timer.state(), TimerState::Running { .. }));
 assert_screen(
@@ -266,7 +266,7 @@ Il test completa la concentrazione, avvia la pausa e torna infine alla concentra
 Il test in \code{tests/startup.rs} verifica la terminazione e la diagnostica sul percorso di configurazione non valida, gestito da \code{main} prima dell'apertura della TUI. Prepara una directory temporanea con un file \code{focus.toml} contenente \code{focus\_minutes = 0} e avvia il programma in quella directory:
 
 \noindent\begin{minipage}{\linewidth}
-\begin{minted}{rust}
+    \begin{minted}{rust}
 let output = Command::new(env!("CARGO_BIN_EXE_pomodoro-timer"))
     .current_dir(directory.path())
     .stdin(Stdio::null())

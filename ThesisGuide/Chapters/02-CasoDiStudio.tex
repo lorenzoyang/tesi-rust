@@ -15,33 +15,33 @@ Le durate predefinite sono di 25 minuti per la concentrazione e 5 minuti per la 
 Quando il tempo disponibile si esaurisce, il timer passa automaticamente allo stato completato; il passaggio alla fase successiva richiede invece una pressione del tasto Spazio. La tabella~\ref{tab:comandi-timer} riassume i comandi disponibili e i relativi effetti.
 
 \begin{table}[tbp]
-\centering
-\caption{Comandi disponibili e relativi effetti.}
-\label{tab:comandi-timer}
-\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Comando} & \textbf{Condizione} & \textbf{Effetto previsto} \\
-\midrule
-Spazio & Timer pronto & Avvio della fase corrente \\
-Spazio & Timer in esecuzione & Sospensione con conservazione del tempo residuo \\
-Spazio & Timer sospeso & Ripresa dal tempo residuo conservato \\
-Spazio & Timer completato & Passaggio all'altra fase e avvio del relativo conto alla rovescia \\
-\code{r} & Applicazione attiva, in qualsiasi stato del timer & Ripristino della durata della fase corrente e ritorno allo stato pronto \\
-\code{q} oppure \code{Ctrl+C} & Applicazione attiva, in qualsiasi stato del timer & Richiesta di uscita dal programma \\
-\bottomrule
-\end{tabularx}
+    \centering
+    \caption{Comandi disponibili e relativi effetti.}
+    \label{tab:comandi-timer}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Comando}              & \textbf{Condizione}                               & \textbf{Effetto previsto}                                               \\
+        \midrule
+        Spazio                        & Timer pronto                                      & Avvio della fase corrente                                               \\
+        Spazio                        & Timer in esecuzione                               & Sospensione con conservazione del tempo residuo                         \\
+        Spazio                        & Timer sospeso                                     & Ripresa dal tempo residuo conservato                                    \\
+        Spazio                        & Timer completato                                  & Passaggio all'altra fase e avvio del relativo conto alla rovescia       \\
+        \code{r}                      & Applicazione attiva, in qualsiasi stato del timer & Ripristino della durata della fase corrente e ritorno allo stato pronto \\
+        \code{q} oppure \code{Ctrl+C} & Applicazione attiva, in qualsiasi stato del timer & Richiesta di uscita dal programma                                       \\
+        \bottomrule
+    \end{tabularx}
 \end{table}
 
 Gli effetti dei comandi dipendono dallo stato risultante dopo l'aggiornamento del tempo residuo, come descritto nella sezione~\ref{sec:3-3-2}. Il comportamento del timer può essere rappresentato mediante il diagramma degli stati di esecuzione in figura~\ref{fig:stati-timer}:
 
 \begin{figure}[tbp]
-\centering
-\input{Figures/stati-timer}
-\caption{Stati di esecuzione e transizioni del Pomodoro Timer.}
-\label{fig:stati-timer}
+    \centering
+    \input{Figures/stati-timer}
+    \caption{Stati di esecuzione e transizioni del Pomodoro Timer.}
+    \label{fig:stati-timer}
 \end{figure}
 
 La fase corrente e il tempo residuo costituiscono ulteriori informazioni del modello e non sono rappresentati nel diagramma come stati distinti.
@@ -49,17 +49,17 @@ La fase corrente e il tempo residuo costituiscono ulteriori informazioni del mod
 Le figure~\ref{fig:tui-concentrazione} e~\ref{fig:tui-warning} mostrano la TUI all'avvio e l'avviso visualizzato quando il terminale ha meno di 60 colonne o di 12 righe.
 
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=\textwidth]{pt-tui-concentrazione.png}
-\caption{Pomodoro Timer all'avvio, nella fase di concentrazione.}
-\label{fig:tui-concentrazione}
+    \centering
+    \includegraphics[width=\textwidth]{pt-tui-concentrazione.png}
+    \caption{Pomodoro Timer all'avvio, nella fase di concentrazione.}
+    \label{fig:tui-concentrazione}
 \end{figure}
 
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=0.90\textwidth]{pt-tui-warning.png}
-\caption{Avviso per dimensioni insufficienti del terminale.}
-\label{fig:tui-warning}
+    \centering
+    \includegraphics[width=0.90\textwidth]{pt-tui-warning.png}
+    \caption{Avviso per dimensioni insufficienti del terminale.}
+    \label{fig:tui-warning}
 \end{figure}
 
 \section{Cargo e organizzazione del progetto Rust}
@@ -85,10 +85,10 @@ Il Pomodoro Timer contiene entrambi i crate: la libreria raccoglie le funzionali
 La figura~\ref{fig:struttura-con-lib} mostra la disposizione dei file e delle cartelle del progetto, con i sorgenti in \code{src/} e i test di integrazione in \code{tests/}.
 
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=0.45\textwidth,height=0.60\textheight,keepaspectratio]{pt-final-project-structure-with-lib.png}
-\caption{Struttura dei file del Pomodoro Timer, con binary crate e library crate.}
-\label{fig:struttura-con-lib}
+    \centering
+    \includegraphics[width=0.45\textwidth,height=0.60\textheight,keepaspectratio]{pt-final-project-structure-with-lib.png}
+    \caption{Struttura dei file del Pomodoro Timer, con binary crate e library crate.}
+    \label{fig:struttura-con-lib}
 \end{figure}
 
 Questa organizzazione permette ai test di integrazione di importare l'API della libreria e verificarne il comportamento come utilizzatori esterni. L'eseguibile può invece essere verificato avviandolo come processo, come illustrato nel capitolo~\ref{cap:testing}.~\cite{tests}
@@ -103,8 +103,8 @@ La compilazione di ciascun crate parte dal suo crate root. La semplice presenza 
 Nel Pomodoro Timer, la seguente dichiarazione in \code{src/lib.rs} introduce il modulo pubblico \code{timer}:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{minted}{rust}
+    \vspace*{3mm}
+    \begin{minted}{rust}
 pub mod timer;
 \end{minted}
 \end{minipage}
@@ -114,8 +114,8 @@ Secondo le regole predefinite di Rust, il compilatore ne cerca il contenuto nel 
 I moduli possono a loro volta dichiarare sottomoduli con la stessa sintassi. Nel progetto, \code{src/timer.rs} contiene:
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{minted}{rust}
+    \vspace*{3mm}
+    \begin{minted}{rust}
 pub mod update;
 \end{minted}
 \end{minipage}
@@ -128,8 +128,8 @@ La parola chiave \code{use} svolge un ruolo diverso: consente di riferirsi a un 
 L'albero dei moduli del library crate del Pomodoro Timer è il seguente. La rappresentazione è ottenuta con lo strumento \code{cargo-modules}, nascondendo funzioni, tipi e trait.~\cite{cargo-modules}
 
 \noindent\begin{minipage}{\linewidth}
-\vspace*{3mm}
-\begin{lstlisting}[language={}]
+    \vspace*{3mm}
+    \begin{lstlisting}[language={}]
 crate pomodoro_timer
 ├── mod config: pub
 ├── mod input: pub
