@@ -4,34 +4,34 @@
 \chapter{Testing automatico in Rust}
 \label{cap:testing}
 
-Rust previene diverse categorie di errori: nel codice \emph{safe} garantisce la sicurezza della memoria e l'assenza di \emph{data race}, purché l'eventuale codice \code{unsafe} sottostante rispetti i requisiti di sicurezza del linguaggio.~\cite[requisiti delle astrazioni sicure costruite mediante codice \code{unsafe}]{rust-undefined-behavior} Il sistema dei tipi permette inoltre di escludere alcune rappresentazioni non valide dello stato, come illustrato per \code{Timer} nel capitolo~\ref{cap:progettazione}. Queste garanzie non assicurano però la correttezza rispetto alla logica di dominio, né escludono errori durante l'esecuzione, come \emph{panic} e \emph{deadlock}.
+Come mostrato nel capitolo~\ref{cap:progettazione}, il sistema dei tipi permette di escludere alcune rappresentazioni incoerenti dello stato del timer. Rust garantisce inoltre la sicurezza della memoria e l'assenza di \emph{data race} nel codice \emph{safe}, purché l'eventuale codice \code{unsafe} sottostante rispetti i requisiti di sicurezza del linguaggio.~\cite{rust-undefined-behavior} Queste garanzie non escludono però errori nella logica applicativa, né problemi durante l'esecuzione, come \emph{panic} e \emph{deadlock}.
 
-I test automatici affiancano i controlli del compilatore con scenari ripetibili e risultati attesi espliciti, aiutando a individuare errori logici e regressioni. Verificano però soltanto i casi considerati e le proprietà osservate: aumentano la fiducia nella correttezza del programma, senza dimostrare, in generale, l'assenza di errori. Nel progetto riguardano le regole del timer, l'interpretazione degli eventi, la configurazione, la vista, l'integrazione tra i moduli e gli errori di avvio.
+I test automatici affiancano i controlli del compilatore verificando il comportamento del programma in scenari ripetibili. Aiutano a individuare errori logici e regressioni, ma il loro esito riguarda soltanto i casi e le proprietà controllati: non dimostra, in generale, l'assenza di errori. Nel Pomodoro Timer, le verifiche riguardano le regole del timer, l'interpretazione degli eventi, la configurazione, la vista, la collaborazione tra moduli e gli errori di avvio.
 
-Rust offre un'infrastruttura di base per scrivere ed eseguire test senza introdurre un framework esterno: il compilatore riconosce l'attributo \code{\#[test]}, la libreria standard fornisce le macro di asserzione e Cargo coordina compilazione ed esecuzione mediante \code{cargo test}.
+Il supporto di base ai test è integrato in Rust e non richiede un framework esterno. Nel progetto, \code{cargo test} compila ed esegue i test unitari, di integrazione e della documentazione, presentati nelle sezioni seguenti.~\cite{rust-writing-tests,targets,rustdoc-documentation-tests}
 
-Nei frammenti del capitolo sono omessi, quando non essenziali alla spiegazione, gli import, le funzioni di supporto e gli altri elementi del modulo. Gli esempi tratti dal progetto vanno quindi letti nel contesto dei rispettivi sorgenti.
+Nei listati sono omessi gli import, le funzioni di supporto e gli altri elementi non necessari alla spiegazione. I frammenti vanno quindi letti nel contesto dei rispettivi sorgenti.
 
 \section{Organizzazione dei test nel progetto}
 \label{sec:4-1}
 
-Come anticipato nella sezione~\ref{sec:3-2}, i test unitari (\emph{unit tests}) sono normalmente collocati in un sottomodulo \code{tests}, vicino al codice da verificare. Questa convenzione permette di verificare anche gli elementi privati del modulo padre, in base alle normali regole di visibilità.~\cite[sezioni sul modulo \code{tests} e sui test delle funzioni private]{tests}
+I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:3-2} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre.~\cite{tests}
 
-L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto quando il crate è compilato per i test; \code{\#[test]} identifica le funzioni da eseguire. Le macro \code{assert!} e \code{assert\_eq!} verificano rispettivamente una condizione e l'uguaglianza tra due valori. Se la verifica fallisce, generano un panic che, nei test ordinari mostrati nel capitolo, determina il fallimento del test.~\cite{tests,rust-writing-tests}
+L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test.~\cite{tests,rust-writing-tests}
 
-I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:2-2}. Nel progetto, \code{tests/integration.rs} e \code{tests/startup.rs} costituiscono due target distinti, compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati.~\cite[sezione Integration tests]{targets}
+I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:2-2}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati.~\cite[sezione Integration tests]{targets}
 
-Infine, i test della documentazione (\emph{documentation tests}, o \emph{doctest}) verificano gli esempi Rust presenti nei commenti di documentazione, come illustrato nella sezione~\ref{sec:4-3}.
+I test della documentazione (\emph{documentation tests}, o \emph{doctest}) si trovano invece nei commenti di documentazione, sotto forma di esempi Rust, come illustrato nella sezione~\ref{sec:4-3}.
 
 \section{Test unitari}
 \label{sec:4-2}
 
-Un test unitario verifica una funzione o una parte del codice con una responsabilità delimitata, anche quando utilizza altre funzioni. Un ambito circoscritto facilita l'individuazione delle cause di un fallimento; la preparazione del caso e le asserzioni documentano inoltre il comportamento atteso. Nel progetto, questi test riguardano la logica di dominio, il coordinamento del ciclo applicativo e la costruzione della vista.
+Un test unitario concentra la verifica su una funzione o una responsabilità circoscritta, facilitando l'individuazione delle cause di un fallimento. La preparazione dello stato e le asserzioni descrivono il comportamento atteso. Gli esempi seguenti riguardano il ciclo applicativo, le regole del timer e la vista.
 
 \subsection{Una funzione privata: verifica del ciclo applicativo}
 \label{sec:4-2-1}
 
-La funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:3-3-1}, riceve tre operazioni sostituibili: \code{read\_event}, \code{now} e \code{draw}. Nei test gli eventi sono predisposti in anticipo, gli istanti sono costruiti senza attese reali e il disegno viene sostituito dalla raccolta di copie del modello. Questa forma di iniezione delle dipendenze permette di verificare il coordinamento del ciclo senza un terminale interattivo. La verifica del contenuto renderizzato sarà invece trattata nella sezione~\ref{sec:4-2-3}.
+La funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:3-3-1}, riceve tre operazioni sostituibili: \code{read\_event}, \code{now} e \code{draw}. Nel test seguente, le prime due restituiscono eventi e istanti prestabiliti; la terza raccoglie copie del modello al posto di disegnare l'interfaccia. Questa forma di iniezione delle dipendenze permette di controllare il ciclo senza un terminale interattivo. Il contenuto della vista verrà verificato separatamente nella sezione~\ref{sec:4-2-3}.
 
 Consideriamo il test \code{timeout\_\allowbreak{}updates\_\allowbreak{}and\_\allowbreak{}draws\_\allowbreak{}without\_\allowbreak{}keyboard\_\allowbreak{}input}. La funzione di supporto \code{key}, omessa dal frammento, costruisce \code{Some(Event::Key(...))} per la pressione del carattere indicato:
 
@@ -74,7 +74,9 @@ mod tests {
 }
 \end{minted}
 
-Il timer ha una durata di concentrazione di un minuto. I valori \code{None} simulano l'assenza di un evento, tradotta dal ciclo in \code{Message::Tick}. \code{Instant::now()} fissa soltanto il riferimento \code{start}, al quale vengono aggiunte durate prestabilite. Il vettore \code{snapshots} raccoglie una copia del modello a ogni richiesta di disegno, compresa quella iniziale, secondo la sequenza riportata nella tabella~\ref{tab:sequenza-test-ciclo}. Il test usa comunque il vero modello, la conversione degli eventi e \code{update}: verifica il coordinamento senza isolare completamente il ciclo dalle altre funzioni.
+Il timer prevede un minuto di concentrazione. La chiamata a \code{Instant::now()} fissa il riferimento \code{start}; gli istanti successivi sono costruiti aggiungendo durate prestabilite, senza attese reali. I valori \code{None} simulano l'assenza di eventi e producono un \code{Message::Tick}: il test verifica la reazione del ciclo, senza misurare il timeout reale di Crossterm.
+
+Il vettore \code{snapshots} conserva una copia del modello a ogni richiesta di disegno, compresa quella iniziale. La tabella~\ref{tab:sequenza-test-ciclo} riporta la sequenza completa. Il test usa il modello, la conversione degli eventi e la funzione \code{update} del progetto: la collocazione nel modulo \code{tests} non implica l'isolamento da tutte le altre funzioni.
 
 \begin{table}[H]
     \centering
@@ -84,13 +86,13 @@ Il timer ha una durata di concentrazione di un minuto. I valori \code{None} simu
     \label{tab:sequenza-test-ciclo}
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}YY>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
         \toprule
-        \textbf{Passaggio}    & \textbf{Istante rispetto a \code{start}} & \textbf{Effetto sul modello}                       & \textbf{Osservazione del disegno} \\
+        \textbf{Passaggio}    & \textbf{Istante rispetto a \code{start}} & \textbf{Effetto sul modello}                       & \textbf{Disegno} \\
         \midrule
-        Disegno iniziale      & Il ciclo non ha ancora letto il tempo.   & Timer in \code{Ready}, con 60 secondi disponibili. & \code{snapshots[0]}               \\
-        Pressione di Spazio   & 0 secondi                                & Avvio del timer.                                   & \code{snapshots[1]}               \\
-        Nessun evento         & 10 secondi                               & Aggiornamento a 50 secondi residui.                & \code{snapshots[2]}               \\
+        Disegno iniziale      & Non ancora rilevato.                     & \code{Ready}, 60 secondi disponibili.              & \code{snapshots[0]}               \\
+        Tasto Spazio          & 0 secondi                                & Avvio del timer.                                   & \code{snapshots[1]}               \\
+        Nessun evento         & 10 secondi                               & 50 secondi residui.                                & \code{snapshots[2]}               \\
         Nessun evento         & 60 secondi                               & Passaggio a \code{Completed}.                      & \code{snapshots[3]}               \\
-        Pressione di \code{q} & 61 secondi                               & Richiesta di uscita.                               & Nessun ulteriore disegno.         \\
+        Tasto \code{q}        & 61 secondi                               & Richiesta di uscita.                               & Nessun ulteriore disegno.         \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -98,8 +100,9 @@ Il timer ha una durata di concentrazione di un minuto. I valori \code{None} simu
 \subsection{Messaggi e comportamento del modello}
 \label{sec:4-2-2}
 
-Un altro esempio riguarda \code{update}, che modifica il modello in risposta ai messaggi applicativi. La conversione degli eventi in messaggi viene verificata separatamente dai test del modulo \code{input}. L'uso di \code{match} rende esplicite le associazioni, ma non ne garantisce la correttezza rispetto ai comandi previsti: anche un'associazione errata può essere accettata dal compilatore.
+Oltre al coordinamento del ciclo, vengono verificate le singole operazioni. I test di \code{input} controllano la conversione degli eventi in messaggi: un \code{match} può essere esaustivo e associare comunque un tasto al comando sbagliato. I test di \code{update} forniscono invece direttamente i messaggi e osservano le transizioni del modello.
 
+\Needspace{17\baselineskip}
 Il test seguente verifica che il tempo non venga consumato prima dell'avvio:
 
 \noindent\begin{minipage}{\linewidth}
@@ -120,14 +123,14 @@ fn ready_does_not_count_time() {
 \end{minipage}
 
 \Needspace{3\baselineskip}
-I due messaggi \code{Tick} vengono forniti a istanti distanti 10.000 secondi, senza attendere realmente questo intervallo. Il timer rimane nello stato \code{Ready}, nella fase \code{Focus}, con tutti i 25 minuti iniziali disponibili: il conteggio del tempo si applica soltanto allo stato \code{Running}, mentre in \code{Ready} il conto alla rovescia non è ancora iniziato. La prima asserzione controlla inoltre che il primo aggiornamento non segnali il completamento di una fase, restituendo \code{None}.
+I due \code{Tick} sono separati da un intervallo simulato di 10.000 secondi. Il timer deve rimanere in \code{Ready}, nella fase \code{Focus}, con i 25 minuti iniziali disponibili. L'esempio verifica così che il tempo non venga sottratto a un timer ancora da avviare. La prima asserzione controlla anche che il primo aggiornamento restituisca \code{None}, senza segnalare un completamento.
 
 \subsection{Verifica della vista: \texorpdfstring{\code{Frame}}{Frame}, \texorpdfstring{\code{TestBackend}}{TestBackend} e \texorpdfstring{\code{Buffer}}{Buffer}}
 \label{sec:4-2-3}
 
-Come descritto nella sezione~\ref{sec:3-3-3}, Ratatui costruisce in memoria una rappresentazione intermedia dell'interfaccia. Il risultato del rendering può quindi essere osservato come un insieme di celle attraverso la struttura \code{Buffer}, senza aprire un terminale interattivo.
+La rappresentazione in memoria descritta nella sezione~\ref{sec:3-3-3} permette di verificare anche l'interfaccia, confrontando il contenuto del \code{Buffer} con il risultato atteso.
 
-La funzione \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}. Per richiamarla nei test viene utilizzato un \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}: il backend conserva il risultato in memoria e \code{Terminal::draw} fornisce il \code{Frame} da passare alla vista. La seguente funzione di supporto restituisce il buffer risultante:~\cite{ratatui-test-backend}
+Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale. La funzione di supporto \code{render} restituisce una copia del buffer:~\cite{ratatui-test-backend}
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -141,9 +144,10 @@ fn render(timer: &Timer, width: u16, height: u16) -> Buffer {
     \vspace*{3mm}
 \end{minipage}
 
-La copia finale restituisce un \code{Buffer} indipendente dal terminale locale, che viene distrutto al termine della funzione.
+La copia permette al chiamante di conservare il risultato anche dopo la distruzione del terminale locale al termine di \code{render}.
 
-Un primo test verifica il comportamento della vista quando lo spazio disponibile è insufficiente per mostrare l’interfaccia ordinaria. In un’area di una sola cella, il risultato atteso è un punto esclamativo giallo:
+\Needspace{11\baselineskip}
+Un primo test controlla l'avviso mostrato quando lo spazio è insufficiente: in un'area di una sola cella deve comparire un punto esclamativo giallo.
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -158,9 +162,9 @@ fn one_cell_warning_is_yellow() {
     \vspace*{3mm}
 \end{minipage}
 
-Il confronto tra i buffer verifica sia il simbolo sia le informazioni di stile: rileva quindi anche la perdita del colore previsto.~\cite{ratatui-buffer} Un altro test verifica che le dimensioni \code{(0, 0)}, \code{(0, 12)} e \code{(60, 0)} producano un buffer vuoto senza panic.
+Il confronto verifica il simbolo e il colore della cella.~\cite{ratatui-buffer} Un altro test copre le aree di dimensioni \code{(0, 0)}, \code{(0, 12)} e \code{(60, 0)}, che devono produrre un buffer privo di celle senza panic.
 
-Accanto ai casi limite, viene verificato il contenuto della schermata iniziale. La funzione di supporto \code{content} raccoglie i simboli delle celle in una stringa, separando le righe con un carattere di nuova riga:
+Per la schermata iniziale interessa invece la presenza delle informazioni e dei comandi previsti. La funzione di supporto \code{content} raccoglie i simboli delle celle in una stringa, separando le righe con un carattere di nuova riga:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -186,12 +190,13 @@ fn initial_view_shows_timer_and_commands_at_minimum_size() {
 Il test controlla la presenza dei testi attesi alle dimensioni minime previste, pari a 60 \ensuremath{\times} 12 celle. In caso di fallimento, il messaggio indica la stringa mancante e riporta la schermata ottenuta.
 
 \Needspace{5\baselineskip}
-I due criteri rispondono a esigenze diverse: l'uguaglianza tra buffer controlla puntualmente celle e stili, mentre la ricerca di sottostringhe lascia libertà nella disposizione degli elementi, senza verificarne colori e posizioni esatte. Il primo è adatto all'avviso colorato, il secondo alla presenza delle informazioni nella schermata iniziale.
+La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza tra buffer confronta celle e stili, mentre la ricerca di sottostringhe controlla i testi senza vincolare colori e posizioni esatte. Quest'ultimo criterio consente di modificare la disposizione dell'interfaccia mantenendo validi i test, purché i testi attesi rimangano presenti.
 
+\Needspace{6\baselineskip}
 \section{Test della documentazione}
 \label{sec:4-3}
 
-I test della documentazione (\emph{doctest}) verificano gli esempi Rust nei commenti di documentazione, come quelli introdotti da \code{///}. Nel progetto, \code{cargo test} usa \code{rustdoc} per compilarli ed eseguirli.~\cite{rustdoc-documentation-tests} I doctest svolgono quindi un duplice ruolo: mostrano attraverso esempi di codice come utilizzare l'API e verificano che gli esempi stessi compilino e producano i risultati attesi. Il seguente esempio, tratto dalla documentazione di \code{update}, verifica che il tempo residuo resti invariato durante la sospensione:
+Gli esempi Rust nei commenti di documentazione, come quelli introdotti da \code{///}, possono essere eseguiti come test. Nel progetto, \code{cargo test} usa \code{rustdoc} per compilarli ed eseguirli: gli esempi illustrano così l'uso dell'API e ne verificano il risultato.~\cite{rustdoc-documentation-tests} Il seguente doctest di \code{update} mostra la sospensione del timer:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -213,22 +218,23 @@ I test della documentazione (\emph{doctest}) verificano gli esempi Rust nei comm
     \vspace*{3mm}
 \end{minipage}
 
-Il primo messaggio \code{Toggle} avvia il timer; il secondo, dieci minuti dopo, lo sospende con quindici minuti residui. Il successivo \code{Tick} viene fornito a settanta minuti dall'avvio, cioè dopo sessanta minuti trascorsi in sospensione. L'asserzione verifica che questo intervallo non abbia consumato il tempo residuo. Nel commento, «pausa» indica la sospensione (\code{Paused}), non la fase \code{Break}.
+I due \code{Toggle} avviano il timer e lo sospendono dopo dieci minuti. Il \code{Tick} arriva a settanta minuti dall'avvio: l'asserzione verifica che i sessanta minuti trascorsi in sospensione lascino invariato il residuo di quindici minuti. Nel commento, «pausa» indica lo stato \code{Paused}, distinto dalla fase \code{Break}.
 
 \Needspace{4\baselineskip}
-Le asserzioni di un doctest possono sovrapporsi a quelle dei test unitari: questi ultimi approfondiscono comportamenti e casi limite, mentre il doctest presenta un esempio d'uso e ne verifica il risultato, senza riprodurre l'intera suite.
+Un doctest può verificare proprietà già coperte dai test unitari: il suo scopo è mantenere corretto l'esempio d'uso, mentre i test unitari approfondiscono anche i casi limite.
 
+\Needspace{6\baselineskip}
 \section{Test di integrazione}
 \label{sec:4-4}
 
-Nel Pomodoro Timer, \code{tests/integration.rs} verifica la collaborazione tra configurazione, input, modello e vista mediante file temporanei e rendering in memoria, senza eseguire il ciclo interattivo reale. \code{tests/startup.rs} contiene invece un unico test che avvia il binario come processo separato e ne osserva la terminazione, verificando così anche la gestione dell'errore in \code{main}.
+I test di integrazione del Pomodoro Timer osservano il programma da due prospettive. In \code{tests/integration.rs}, gli scenari collegano configurazione, input, modello e vista attraverso l'API della libreria, senza eseguire il ciclo interattivo. In \code{tests/startup.rs}, un test avvia invece l'eseguibile come processo separato e verifica la gestione di un errore di configurazione in \code{main}.
 
 \subsection{Collaborazione tra configurazione, input, modello e vista}
 \label{sec:4-4-1}
 
-Lo scenario \code{custom\_\allowbreak{}config\_\allowbreak{}drives\_\allowbreak{}a\_\allowbreak{}complete\_\allowbreak{}cycle\_\allowbreak{}through\_\allowbreak{}input\_\allowbreak{}and\_\allowbreak{}view} prepara in una directory temporanea un file TOML con durate di un minuto per la concentrazione e due per la pausa. Lo carica mediante \code{config::load}, costruisce il timer e ne osserva la rappresentazione attraverso un terminale in memoria.
+Lo scenario \code{custom\_\allowbreak{}config\_\allowbreak{}drives\_\allowbreak{}a\_\allowbreak{}complete\_\allowbreak{}cycle\_\allowbreak{}through\_\allowbreak{}input\_\allowbreak{}and\_\allowbreak{}view} crea in una directory temporanea un file TOML con un minuto per la concentrazione e due per la pausa. Carica la configurazione con \code{config::load} e costruisce il timer, affiancato da un \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}} per verificarne la vista.
 
-Il test esprime i comandi attraverso la funzione di supporto seguente:
+La funzione di supporto \code{press} simula la pressione di un tasto, convertendo l'evento in un messaggio e passando quest'ultimo a \code{update}:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -242,7 +248,7 @@ fn press(timer: &mut Timer, character: char, now: Instant) {
     \vspace*{3mm}
 \end{minipage}
 
-La funzione collega la conversione dell'evento all'aggiornamento del modello. La funzione di supporto \code{assert\_screen} richiama invece \code{view} e verifica nel buffer le stringhe attese. Dopo la preparazione del modello e del terminale, l'avvio viene controllato così:
+La funzione \code{assert\_screen} disegna invece la vista e cerca nel risultato le stringhe attese. Per esempio, il test controlla l'avvio sia nel modello sia nell'interfaccia:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -258,12 +264,13 @@ assert_screen(
     \vspace*{3mm}
 \end{minipage}
 
-Il test completa la concentrazione, avvia la pausa e torna infine alla concentrazione, controllando sia il modello sia la vista. Dopo ogni completamento, un ulteriore \code{Tick} deve lasciare il timer in \code{Completed}, nella fase appena conclusa; soltanto Spazio avvia la fase successiva. Le durate differenti permettono inoltre di verificare l'uso del valore di configurazione corrispondente. Lo scenario può così rilevare incoerenze nel collegamento tra componenti che i test separati potrebbero non evidenziare.
+Lo scenario prosegue fino a completare entrambe le fasi e ad avviare una nuova concentrazione. Dopo ogni scadenza, un ulteriore \code{Tick} deve lasciare il timer in \code{Completed}; soltanto Spazio avvia la fase successiva. Le durate differenti consentono di verificare che ciascuna fase usi la propria configurazione. Controllando insieme modello e vista, il test può rilevare incoerenze tra componenti che i test separati potrebbero non evidenziare.
 
+\Needspace{7\baselineskip}
 \subsection{Avvio dell'eseguibile e diagnostica}
 \label{sec:4-4-2}
 
-Il test in \code{tests/startup.rs} verifica la terminazione e la diagnostica sul percorso di configurazione non valida, gestito da \code{main} prima dell'apertura della TUI. Prepara una directory temporanea con un file \code{focus.toml} contenente \code{focus\_minutes = 0} e avvia il programma in quella directory:
+Una configurazione non valida deve interrompere l'avvio prima dell'apertura della TUI. Per verificare la risposta dell'eseguibile, il test in \code{tests/startup.rs} prepara un file \code{focus.toml} con \code{focus\_minutes = 0} in una directory temporanea e avvia il programma in quella directory:
 
 \noindent\begin{minipage}{\linewidth}
     \begin{minted}{rust}
@@ -289,6 +296,6 @@ for expected in [
 
 Cargo fornisce il percorso dell'eseguibile tramite la variabile d'ambiente \code{CARGO\_BIN\_EXE\_pomodoro-timer}, acquisita in fase di compilazione con \code{env!}.~\cite[sezione Integration tests]{targets}
 
-La directory temporanea isola la configurazione del test; \code{current\_dir} imposta la directory di lavoro del solo processo figlio, senza modificare quella condivisa dai test. \code{stdin(Stdio::null())} esclude l'input interattivo; \code{output} attende la terminazione e raccoglie stato di uscita, standard output e standard error.~\cite[metodi \code{current\_dir}, \code{stdin} e \code{output}]{rust-command}
+La directory temporanea isola la configurazione; \code{current\_dir} la imposta come directory di lavoro del solo processo figlio. Con \code{stdin(Stdio::null())} il programma non riceve input; \code{output} lo avvia, attende la terminazione e raccoglie stato di uscita, standard output e standard error.~\cite[metodi \code{current\_dir}, \code{stdin} e \code{output}]{rust-command}
 
-Le asserzioni controllano il codice di uscita, l'assenza di output ordinario e le informazioni diagnostiche sul file e sul campo non validi. La verifica riguarda questo percorso di errore e non comprende una sessione interattiva né il ripristino del terminale.
+Le asserzioni richiedono il codice di uscita 1, lo standard output vuoto e una diagnostica che identifichi il file, il campo e il motivo dell'errore. Il test copre questo caso di avvio fallito; non verifica una sessione interattiva né il ripristino del terminale.
