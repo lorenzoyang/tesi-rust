@@ -1,3 +1,93 @@
 % !TEX root = ../Thesis.tex
 \chapter{Espressività e garanzie del linguaggio Rust}
 \label{cap:discussione}
+
+Le firme delle funzioni del Pomodoro Timer indicano se un'operazione può fallire, se può non produrre un valore e se richiede di modificare il modello. Riprendendo le scelte del capitolo~\ref{cap:progettazione}, si esaminano qui le garanzie ottenute e le decisioni affidate al programmatore. Esprimere un vincolo nei tipi permette di controllarne il rispetto, ma richiede di tenerne conto nella progettazione e nell'uso delle interfacce.
+
+\section{Assenza di valori e gestione degli errori}
+\label{sec:5-1}
+
+Il tipo di ritorno \code{Option\textless{}Message\textgreater{}} di \code{message\_from\_event}, descritto nella sezione~\ref{sec:3-2}, comunica che un evento può non corrispondere a un comando. Impone anche un vincolo: \code{Option\textless{}T\textgreater{}} e \code{T} sono tipi distinti, quindi il primo non può essere passato a una funzione che richiede il secondo. L'enum rappresenta l'assenza con \code{None} e il valore disponibile con \code{Some}.~\cite{rust-option}
+
+Il seguente esempio didattico, indipendente dal progetto, tenta di passare una stringa opzionale a una funzione che ne conta i byte:
+
+\noindent\begin{minipage}{\linewidth}
+    \vspace*{3mm}
+    \begin{minted}{rust}
+fn byte_count(text: &str) -> usize {
+    text.len()
+}
+
+fn main() {
+    let text: Option<&str> = Some("Rust");
+    let count = byte_count(text); // errore di tipo
+}
+\end{minted}
+    \vspace*{3mm}
+\end{minipage}
+
+La compilazione fallisce perché \code{byte\_count} richiede \code{\&str}, mentre riceve \code{Option\textless{}\&str\textgreater{}}. Anche se nell'esempio il valore è \code{Some}, il chiamante deve estrarne il contenuto. Sostituendo l'ultima istruzione di \code{main} con il seguente \code{match}, vengono considerate entrambe le possibilità:
+
+\noindent\begin{minipage}{\linewidth}
+    \vspace*{3mm}
+    \begin{minted}{rust}
+let count = match text {
+    Some(value) => byte_count(value),
+    None => 0,
+};
+\end{minted}
+    \vspace*{3mm}
+\end{minipage}
+
+Restituire zero in assenza della stringa è una scelta dell'esempio: un'altra applicazione potrebbe segnalare un errore o conservare un risultato opzionale. Il compilatore verifica la compatibilità dei tipi e la copertura dei casi, non l'adeguatezza di questa scelta.
+
+In Java, un riferimento a un oggetto può essere \code{null}; invocarvi un metodo di istanza provoca una \code{NullPointerException}.~\cite{java-null-pointer-exception} Un riferimento Rust, come \code{\&str}, non ammette invece un valore nullo. Usando \code{Option\textless{}\&str\textgreater{}}, la possibilità di assenza diventa parte del tipo e impedisce quell'uso diretto del riferimento mancante.~\cite{rust-option} Questa proprietà riguarda i riferimenti: Rust dispone anche di puntatori grezzi che possono essere nulli.~\cite{rust-null}
+
+Lo stesso principio si applica a \code{Result\textless{}T, E\textgreater{}}, l'enum che distingue \code{Ok(T)} da \code{Err(E)}. Nel progetto, \code{config::load} restituisce \code{Result\textless{}Config, LoadError\textgreater{}}: prima di costruire il timer, \code{main} deve ottenere la configurazione oppure reagire all'errore. Inoltre, \code{Result} è annotato con \code{\#[must\_use]}: un risultato scartato senza utilizzarlo produce normalmente un avviso del compilatore. È comunque possibile ignorarlo intenzionalmente con \code{let \_ = ...}.~\cite{rust-result}
+
+Il chiamante può gestire il fallimento oppure propagarlo. Nel ciclo applicativo, \code{?} estrae il valore di successo oppure termina la funzione restituendo l'errore, convertito se necessario. I metodi \code{unwrap} ed \code{expect} assumono invece il successo e generano un panic su \code{Err} o, per \code{Option}, su \code{None}.~\cite{rust-recoverable-errors,rust-option} I tipi aiutano a prevenire le dimenticanze, ma non impongono una strategia di recupero: il programmatore deve decidere quando interrompere l'operazione, usare un valore alternativo o produrre la diagnostica.
+
+\section{Proprietà, prestiti e durata dei riferimenti}
+\label{sec:5-2}
+
+Anche il modo in cui una funzione riceve un valore descrive una responsabilità. Per un tipo che non implementa \code{Copy}, passare un valore per valore ne trasferisce la proprietà: dopo il \emph{move}, il chiamante non può più usare la variabile come se contenesse ancora quel valore. Per i tipi \code{Copy}, il passaggio produce invece una copia. Nel progetto, \code{Timer} non è \code{Copy}, mentre \code{Phase} e \code{TimerState} lo sono; i metodi di consultazione possono quindi restituire fase e stato per valore senza sottrarli al modello.~\cite{rust-ownership}
+
+Un prestito permette di accedere ai dati senza trasferirne la proprietà. Come mostrato nella sezione~\ref{sec:3-3}, \code{update} riceve \code{\&mut Timer}, mentre \code{view} riceve \code{\&Timer}. La prima firma richiede un accesso esclusivo per aggiornare il modello; la seconda permette alla vista di consultarlo tramite la sua API. La dichiarazione \code{let mut timer} in \code{main} consente di ottenere il prestito mutabile necessario all'aggiornamento. Il compilatore impedisce che quel prestito venga usato contemporaneamente ad altri accessi indipendenti incompatibili agli stessi dati.~\cite{rust-borrowing}
+
+Il controllo riguarda anche la durata di validità dei riferimenti, espressa dai \emph{lifetime}. Un riferimento non deve essere usato dopo che il dato a cui si riferisce ha cessato di essere valido. Quando una firma contiene annotazioni come \code{'a}, queste descrivono relazioni tra le durate dei prestiti; non prolungano la vita dei valori.~\cite{rust-lifetimes}
+
+Le API principali del timer non richiedono parametri di lifetime nominati: le regole di elisione permettono di ometterli nelle firme, senza eliminare i controlli.~\cite{rust-lifetime-elision} Sono comunque presenti annotazioni esplicite. Per esempio, i metodi \code{label} restituiscono \code{\&'static str}, perché le etichette sono stringhe letterali disponibili per tutta l'esecuzione.~\cite{rust-lifetimes}
+
+Queste regole richiedono di stabilire chi possiede i dati e quali funzioni debbano soltanto accedervi. Nel timer, il modello resta nel chiamante e viene prestato alle operazioni successive. Se una funzione ne acquisisse inutilmente la proprietà, occorrerebbe restituirlo o rivederne la firma: una scelta nell'interfaccia condiziona anche la composizione delle chiamate.
+
+\section{Trait come contratti delle interfacce}
+\label{sec:5-3}
+
+Un trait specifica funzionalità che un tipo deve offrire. Una funzione può richiederle attraverso un vincolo sul tipo dei propri parametri, senza dipendere da un'unica implementazione concreta.~\cite{rust-traits} Nel progetto, \code{ConfigError} e \code{LoadError} implementano \code{Display}: forniscono il metodo \code{fmt} richiesto per la rappresentazione testuale destinata all'utente.~\cite{rust-display} Questo contratto consente di stampare gli errori, ma non garantisce che i messaggi siano chiari o contengano le informazioni necessarie. Tali aspetti sono verificati, per il caso di avvio fallito, dal test della sezione~\ref{sec:4-4-2}.
+
+I trait hanno un ruolo simile alle interfacce Java: entrambi dichiarano operazioni richieste e possono fornire implementazioni predefinite di metodi. In Java, l'implementazione diretta di un'interfaccia viene indicata nella dichiarazione della classe tramite \code{implements}; in Rust, un blocco \code{impl Trait for Tipo} è separato dalla definizione del tipo.~\cite{rust-traits,java-interfaces} È anche possibile implementare un trait locale per un tipo di un'altra libreria. Questa possibilità è soggetta alle regole di coerenza, che vietano implementazioni sovrapposte e limitano quelle relative a tipi e trait esterni. Per esempio, il progetto può implementare \code{Display} per il proprio \code{ConfigError}, ma non per \code{Vec\textless{}String\textgreater{}}, poiché in quest'ultimo caso sia il trait sia il tipo provengono dalla libreria standard.~\cite{rust-implementations}
+
+Le closure mostrano come i trait possano descrivere anche le modalità di chiamata. \code{FnOnce} consente una chiamata che consuma la closure, \code{FnMut} permette chiamate tramite un prestito mutabile e \code{Fn} tramite un prestito condiviso. Non sono categorie mutuamente esclusive: tutte le closure implementano \code{FnOnce}, quelle che implementano \code{Fn} implementano anche \code{FnMut}. Il compilatore determina i trait disponibili in base all'uso dei valori catturati. La parola chiave \code{move} stabilisce la cattura per valore, ma non implica da sola che la closure implementi soltanto \code{FnOnce}.~\cite{rust-closures}
+
+Nel parametro \code{draw} di \code{run\_loop}, il vincolo \code{impl FnMut(\&Timer) -> io::Result<()>} permette di richiamare l'operazione durante il ciclo e di modificarne lo stato catturato. Nel test della sezione~\ref{sec:4-2-1}, la closure aggiunge copie del modello al vettore \code{snapshots}, preso in prestito mutabile. La firma ammette quindi sia il disegno reale sia la raccolta dei risultati del test. Scegliere il vincolo richiede attenzione: imporre \code{Fn} escluderebbe questa closure, mentre il solo \code{FnOnce} non permetterebbe al ciclo di richiamarla ripetutamente.
+
+\section{Pattern matching e organizzazione delle operazioni}
+\label{sec:5-4}
+
+Nel timer, la vista e l'aggiornamento esaminano lo stesso insieme di stati per scopi diversi. La rappresentazione mediante enum della sezione~\ref{sec:3-1} permette di aggiungere un'operazione distinguendo le varianti con un nuovo \code{match}, senza modificare \code{TimerState}.
+
+Se i casi sono rappresentati da classi che implementano un'interfaccia comune, una soluzione è il pattern \emph{Visitor}. Un visitatore raccoglie un'operazione in metodi distinti per caso; ciascun elemento, attraverso \code{accept}, richiama il metodo corrispondente. L'interfaccia Java \code{ElementVisitor}, usata per gli elementi dei programmi, segue questa organizzazione.~\cite{java-element-visitor} Su un enum Rust, il \code{match} seleziona direttamente la variante e ne rende disponibili i dati, senza introdurre il protocollo di visita.
+
+\Needspace{3\baselineskip}
+Il compromesso emerge quando cambia l'insieme dei casi. Aggiungere un'operazione su un enum richiede un nuovo \code{match}; aggiungere una variante richiede invece di rivedere i \code{match} esistenti che non la coprono. Il controllo di esaustività segnala questi punti, salvo che siano già coperti da rami generici.~\cite{rust-match} Anche un Visitor con metodi dedicati ai singoli casi richiede adeguamenti quando viene introdotto un nuovo caso.~\cite{java-element-visitor} Un'interfaccia o un trait con operazioni fissate può essere più adatto quando si vogliono aggiungere implementazioni senza enumerarle nel codice chiamante; aggiungere un nuovo metodo obbligatorio al contratto richiederà però di aggiornare le implementazioni.
+
+In Java~21, una classe o un'interfaccia \code{sealed} limita i sottotipi diretti ammessi; il pattern matching nello \code{switch} permette di distinguere i casi e, quando li copre tutti, di ottenere un controllo di esaustività senza \code{default}.~\cite{java-sealed,java-pattern-switch} Enum e pattern matching offrono dunque un'alternativa al Visitor per insiemi chiusi di varianti, senza sostituirlo in ogni contesto.
+
+\section{Compromessi dell'esplicitezza}
+\label{sec:5-5}
+
+Nel caso di studio, le interfacce dichiarano possibilità di fallimento e modalità di accesso al modello. Queste informazioni permettono al compilatore di controllare anche i chiamanti. Il costo è dover decidere come rappresentarle prima di comporre le operazioni: scegliere proprietà o prestito, individuare gli errori da restituire e stabilire i requisiti dei parametri. Chi usa le funzioni deve comprendere tali distinzioni.
+
+L'esplicitezza non richiede tuttavia di scrivere ogni informazione: l'inferenza dei tipi e l'elisione dei lifetime riducono le annotazioni necessarie. Né ogni regola del dominio è verificata staticamente. Per esempio, il tipo \code{u64} dei minuti non impone l'intervallo da 1 a 180: nel progetto il controllo è eseguito dal codice di validazione, mentre l'API di \code{Config} ne protegge il risultato attraverso campi privati e costruzione controllata.
+
+I test del capitolo~\ref{cap:testing} verificano invece il comportamento: conservazione del residuo durante la sospensione, transizioni e diagnostica. Affiancano così i controlli sui tipi e sui prestiti. Il caso di studio mostra questa collaborazione in un programma piccolo e sequenziale; non offre misure sufficienti per valutazioni generali sulla produttività o sui costi di sviluppo in Rust.
