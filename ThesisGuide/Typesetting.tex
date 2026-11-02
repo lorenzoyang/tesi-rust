@@ -1,6 +1,8 @@
 % !TEX root = Thesis.tex
 % Impostazioni condivise per testo tecnico, listati e tabelle.
-\DeclareRobustCommand{\code}[1]{{\upshape\ttfamily #1}}
+% Il grassetto distingue il codice anche nella stampa in scala di grigi.
+\definecolor{inlinecode}{RGB}{35,60,85}
+\DeclareRobustCommand{\code}[1]{{\upshape\ttfamily\bfseries\color{inlinecode}#1}}
 \pdfstringdefDisableCommands{\def\code#1{#1}\def\xspace{}}
 \setlength{\emergencystretch}{2em}
 \clubpenalty=10000

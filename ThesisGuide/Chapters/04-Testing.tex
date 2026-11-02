@@ -4,7 +4,7 @@
 \chapter{Testing automatico in Rust}
 \label{cap:testing}
 
-Come mostrato nel capitolo~\ref{cap:progettazione}, il sistema dei tipi permette di escludere alcune rappresentazioni incoerenti dello stato del timer. Rust garantisce inoltre la sicurezza della memoria e l'assenza di \emph{data race} nel codice \emph{safe}, purché l'eventuale codice \code{unsafe} sottostante rispetti i requisiti di sicurezza del linguaggio.~\cite{rust-undefined-behavior} Queste garanzie non escludono però errori nella logica applicativa, né problemi durante l'esecuzione, come \emph{panic} e \emph{deadlock}.
+Come mostrato nel capitolo~\ref{cap:progettazione}, il sistema dei tipi permette di escludere alcune rappresentazioni incoerenti dello stato del timer, ma non garantisce la correttezza della logica applicativa.
 
 I test automatici affiancano i controlli del compilatore verificando il comportamento del programma in scenari ripetibili. Aiutano a individuare errori logici e regressioni, ma il loro esito riguarda soltanto i casi e le proprietà controllati: non dimostra, in generale, l'assenza di errori. Nel Pomodoro Timer, le verifiche riguardano le regole del timer, l'interpretazione degli eventi, la configurazione, la vista, la collaborazione tra moduli e gli errori di avvio.
 
@@ -31,7 +31,7 @@ Un test unitario concentra la verifica su una funzione o una responsabilità cir
 \subsection{Una funzione privata: verifica del ciclo applicativo}
 \label{sec:4-2-1}
 
-La funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:3-3-1}, riceve tre operazioni sostituibili: \code{read\_event}, \code{now} e \code{draw}. Nel test seguente, le prime due restituiscono eventi e istanti prestabiliti; la terza raccoglie copie del modello al posto di disegnare l'interfaccia. Questa forma di iniezione delle dipendenze permette di controllare il ciclo senza un terminale interattivo. Il contenuto della vista verrà verificato separatamente nella sezione~\ref{sec:4-2-3}.
+Nel test della funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:3-3-1}, \code{read\_event} e \code{now} restituiscono eventi e istanti prestabiliti, mentre \code{draw} raccoglie copie del modello. Il contenuto della vista verrà verificato separatamente nella sezione~\ref{sec:4-2-3}.
 
 Consideriamo il test \code{timeout\_\allowbreak{}updates\_\allowbreak{}and\_\allowbreak{}draws\_\allowbreak{}without\_\allowbreak{}keyboard\_\allowbreak{}input}. La funzione di supporto \code{key}, omessa dal frammento, costruisce \code{Some(Event::Key(...))} per la pressione del carattere indicato:
 
@@ -122,15 +122,15 @@ fn ready_does_not_count_time() {
     \vspace*{3mm}
 \end{minipage}
 
-\Needspace{3\baselineskip}
-I due \code{Tick} sono separati da un intervallo simulato di 10.000 secondi. Il timer deve rimanere in \code{Ready}, nella fase \code{Focus}, con i 25 minuti iniziali disponibili. L'esempio verifica così che il tempo non venga sottratto a un timer ancora da avviare. La prima asserzione controlla anche che il primo aggiornamento restituisca \code{None}, senza segnalare un completamento.
+\Needspace{5\baselineskip}
+Nonostante i 10.000 secondi simulati tra i due \code{Tick}, il timer deve rimanere in \code{Ready}, nella fase \code{Focus}, con i 25 minuti iniziali disponibili. La prima asserzione controlla anche che l'aggiornamento restituisca \code{None}, senza segnalare un completamento.
 
 \subsection{Verifica della vista: \texorpdfstring{\code{Frame}}{Frame}, \texorpdfstring{\code{TestBackend}}{TestBackend} e \texorpdfstring{\code{Buffer}}{Buffer}}
 \label{sec:4-2-3}
 
 La rappresentazione in memoria descritta nella sezione~\ref{sec:3-3-3} permette di verificare anche l'interfaccia, confrontando il contenuto del \code{Buffer} con il risultato atteso.
 
-Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale. La funzione di supporto \code{render} restituisce una copia del buffer:~\cite{ratatui-test-backend}
+Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale.~\cite{ratatui-test-backend} La funzione di supporto \code{render} restituisce una copia del buffer, utilizzabile anche dopo la distruzione del terminale locale:
 
 \noindent\begin{minipage}{\linewidth}
     \vspace*{3mm}
@@ -143,8 +143,6 @@ fn render(timer: &Timer, width: u16, height: u16) -> Buffer {
 \end{minted}
     \vspace*{3mm}
 \end{minipage}
-
-La copia permette al chiamante di conservare il risultato anche dopo la distruzione del terminale locale al termine di \code{render}.
 
 \Needspace{11\baselineskip}
 Un primo test controlla l'avviso mostrato quando lo spazio è insufficiente: in un'area di una sola cella deve comparire un punto esclamativo giallo.
@@ -162,8 +160,9 @@ fn one_cell_warning_is_yellow() {
     \vspace*{3mm}
 \end{minipage}
 
-Il confronto verifica il simbolo e il colore della cella.~\cite{ratatui-buffer} Un altro test copre le aree di dimensioni \code{(0, 0)}, \code{(0, 12)} e \code{(60, 0)}, che devono produrre un buffer privo di celle senza panic.
+Un altro test copre le aree di dimensioni \code{(0, 0)}, \code{(0, 12)} e \code{(60, 0)}, che devono produrre un buffer privo di celle senza panic.
 
+\Needspace{23\baselineskip}
 Per la schermata iniziale interessa invece la presenza delle informazioni e dei comandi previsti. La funzione di supporto \code{content} raccoglie i simboli delle celle in una stringa, separando le righe con un carattere di nuova riga:
 
 \noindent\begin{minipage}{\linewidth}
@@ -187,12 +186,12 @@ fn initial_view_shows_timer_and_commands_at_minimum_size() {
     \vspace*{3mm}
 \end{minipage}
 
-Il test controlla la presenza dei testi attesi alle dimensioni minime previste, pari a 60 \ensuremath{\times} 12 celle. In caso di fallimento, il messaggio indica la stringa mancante e riporta la schermata ottenuta.
+Il rendering avviene alle dimensioni minime previste, pari a 60 \ensuremath{\times} 12 celle. In caso di fallimento, il messaggio indica la stringa mancante e riporta la schermata ottenuta.
 
 \Needspace{5\baselineskip}
-La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza tra buffer confronta celle e stili, mentre la ricerca di sottostringhe controlla i testi senza vincolare colori e posizioni esatte. Quest'ultimo criterio consente di modificare la disposizione dell'interfaccia mantenendo validi i test, purché i testi attesi rimangano presenti.
+La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza tra buffer confronta celle e stili, mentre la ricerca di sottostringhe controlla i testi senza vincolare colori e posizioni esatte.~\cite{ratatui-buffer} Quest'ultimo criterio consente di modificare la disposizione dell'interfaccia mantenendo validi i test, purché i testi attesi rimangano presenti.
 
-\Needspace{6\baselineskip}
+\Needspace{24\baselineskip}
 \section{Test della documentazione}
 \label{sec:4-3}
 
@@ -223,12 +222,13 @@ I due \code{Toggle} avviano il timer e lo sospendono dopo dieci minuti. Il \code
 \Needspace{4\baselineskip}
 Un doctest può verificare proprietà già coperte dai test unitari: il suo scopo è mantenere corretto l'esempio d'uso, mentre i test unitari approfondiscono anche i casi limite.
 
-\Needspace{6\baselineskip}
+\Needspace{10\baselineskip}
 \section{Test di integrazione}
 \label{sec:4-4}
 
 I test di integrazione del Pomodoro Timer osservano il programma da due prospettive. In \code{tests/integration.rs}, gli scenari collegano configurazione, input, modello e vista attraverso l'API della libreria, senza eseguire il ciclo interattivo. In \code{tests/startup.rs}, un test avvia invece l'eseguibile come processo separato e verifica la gestione di un errore di configurazione in \code{main}.
 
+\Needspace{11\baselineskip}
 \subsection{Collaborazione tra configurazione, input, modello e vista}
 \label{sec:4-4-1}
 
@@ -266,7 +266,7 @@ assert_screen(
 
 Lo scenario prosegue fino a completare entrambe le fasi e ad avviare una nuova concentrazione. Dopo ogni scadenza, un ulteriore \code{Tick} deve lasciare il timer in \code{Completed}; soltanto Spazio avvia la fase successiva. Le durate differenti consentono di verificare che ciascuna fase usi la propria configurazione. Controllando insieme modello e vista, il test può rilevare incoerenze tra componenti che i test separati potrebbero non evidenziare.
 
-\Needspace{7\baselineskip}
+\Needspace{30\baselineskip}
 \subsection{Avvio dell'eseguibile e diagnostica}
 \label{sec:4-4-2}
 
