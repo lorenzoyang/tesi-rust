@@ -44,9 +44,8 @@ I trait hanno un ruolo simile alle interfacce Java: entrambi dichiarano operazio
 \Needspace{11\baselineskip}
 Anche l'implementazione del trait \code{Error} per \code{ConfigError} mostra alcune caratteristiche dei trait:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 impl Error for ConfigError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
@@ -56,8 +55,7 @@ impl Error for ConfigError {
     }
 }
 \end{minted}
-    \vspace*{3mm}
-\end{minipage}
+\end{listatobreve}
 
 Nella libreria standard, \code{Error} è dichiarato come \code{pub trait Error: Debug + Display}: un tipo che implementa \code{Error} deve quindi implementare anche \code{Debug} e \code{Display}, in modo simile a un'interfaccia Java che ne estende altre. Per \code{ConfigError}, l'implementazione di \code{Display} è scritta manualmente, mentre quella di \code{Debug} è generata automaticamente tramite l'attributo \code{\#[derive(Debug)]}. Il metodo \code{source}, che restituisce l'eventuale causa dell'errore, ha un'implementazione predefinita che restituisce \code{None}. \code{ConfigError} la ridefinisce per esporre l'errore di sintassi prodotto dalla libreria \code{toml}.~\cite{rust-error} In questa firma, \code{+ 'static} vincola il tipo dell'errore a non contenere prestiti di durata inferiore a \code{'static}; non rende statico il riferimento restituito, il cui lifetime è legato a quello di \code{\&self} dalle regole di elisione.
 
@@ -74,9 +72,8 @@ La scelta del vincolo determina quindi quali argomenti una funzione può accetta
 
 Nel Pomodoro Timer, diverse parti del programma devono comportarsi in modo diverso a seconda dello stato del timer: l'aggiornamento lo usa per decidere quale transizione eseguire, mentre la vista lo usa per scegliere quale azione suggerire all'utente. Poiché gli stati sono rappresentati dall'enum \code{TimerState} (sezione~\ref{sec:3-1}), ciascuna di queste operazioni esamina le varianti con un proprio \code{match}. Nella vista, per esempio, l'azione suggerita è scelta così:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 let action = match timer.state() {
     TimerState::Ready => "avvia",
     TimerState::Running { .. } => "sospendi",
@@ -84,8 +81,7 @@ let action = match timer.state() {
     TimerState::Completed => "avvia fase successiva",
 };
 \end{minted}
-    \vspace*{3mm}
-\end{minipage}
+\end{listatobreve}
 
 In questo caso, il \code{match} usa un pattern per ciascuna variante. Quando una variante contiene dati, il pattern permette anche di estrarli: nell'aggiornamento, \code{TimerState::Running \{ remaining, .. \}} ricava il tempo residuo per costruire lo stato \code{Paused}. Il compilatore verifica inoltre che i rami coprano tutti i casi possibili: un \code{match} non esaustivo non viene compilato.~\cite{rust-match} Aggiungere una nuova operazione, per esempio associare un colore a ogni stato, richiede quindi un nuovo \code{match}, senza modificare la definizione di \code{TimerState} né le operazioni già esistenti.
 

@@ -10,7 +10,7 @@ Il modello centrale, denominato \code{Timer}, raccoglie la fase corrente, lo sta
 
 Le fasi e gli stati descritti nella sezione~\ref{sec:2-1} sono rappresentati rispettivamente da \code{Phase} e \code{TimerState}. La fase \code{Break} indica un intervallo dedicato alla pausa, mentre lo stato \code{Paused} indica la sospensione del conto alla rovescia, possibile in entrambe le fasi.
 
-Le definizioni seguenti riuniscono i tipi principali, provenienti dai rispettivi moduli. Nei frammenti del capitolo sono omessi gli import e gli elementi non rilevanti per la discussione.
+Le definizioni seguenti riuniscono i tipi principali, provenienti dai rispettivi moduli. Nei frammenti del capitolo sono omessi gli import e gli elementi non rilevanti per la discussione; il codice è inoltre riformattato per adattarlo alla larghezza della pagina.
 
 \vspace{-\baselineskip}
 \begin{minted}{rust}
@@ -51,15 +51,14 @@ Rust permette di costruire nuovi tipi combinando tipi già esistenti, primitivi 
 
 Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u32}: il primo rappresenta un valore booleano, il secondo un intero senza segno a 32 bit. Possiamo combinarli in un tipo prodotto attraverso una \code{struct}:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 struct ProductType {
     a: bool,
     b: u32,
 }
 \end{minted}
-\end{minipage}
+\end{listatobreve}
 
 Si parla di prodotto perché ogni valore contiene contemporaneamente un valore per ciascun campo. Poiché \code{bool} ammette due valori e \code{u32} ne ammette $2^{32}$, le combinazioni possibili sono $2 \times 2^{32} = 2^{33}$. Occorre quindi spazio per entrambi i campi, come illustrato nella figura~\ref{fig:product-type}.
 
@@ -73,15 +72,14 @@ Si parla di prodotto perché ogni valore contiene contemporaneamente un valore p
 \Needspace{10\baselineskip}
 Gli stessi tipi possono essere combinati in un tipo somma attraverso un \code{enum}:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 enum SumType {
     A(bool),
     B(u32),
 }
 \end{minted}
-\end{minipage}
+\end{listatobreve}
 
 Un valore di \code{SumType} appartiene a una sola variante: \code{A}, con un valore booleano, oppure \code{B}, con un valore di tipo \code{u32}. Le possibilità sono pertanto $2 + 2^{32}$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{SumType::A(false)} e \code{SumType::B(0)} sono valori diversi.
 
@@ -134,6 +132,11 @@ Il modulo \code{input} traduce gli eventi del terminale in messaggi che esprimon
 
 \code{Option\textless{}T\textgreater{}} è un \code{enum} della libreria standard: \code{Some(T)} contiene un valore, mentre \code{None} ne indica l'assenza. Nel listato seguente, per esempio, \code{Some(Message::Toggle)} rappresenta un comando riconosciuto e \code{None} un evento da ignorare, non un errore. La funzione \code{update} riceve così messaggi applicativi indipendenti dai dettagli degli eventi del terminale.~\cite{rust-option}
 
+% Il listato (24 righe) inizia su una pagina nuova se non ci sta per intero;
+% la pagina è allungata di poco più di una riga, per non lasciare la sola
+% parentesi graffa finale nella pagina successiva.
+\Needspace{23\baselineskip}
+\enlargethispage{1.25\baselineskip}
 \begin{minted}{rust}
 pub fn message_from_event(event: Event) -> Option<Message> {
     let Event::Key(key) = event else {
@@ -144,11 +147,18 @@ pub fn message_from_event(event: Event) -> Option<Message> {
     }
 
     match (key.code, key.modifiers) {
-        (KeyCode::Char(' '), KeyModifiers::NONE) => Some(Message::Toggle),
-        (KeyCode::Char('r'), KeyModifiers::NONE) => Some(Message::Reset),
-        // su Windows Caps Lock può produrre 'C' anche senza il modificatore Shift.
+        (KeyCode::Char(' '), KeyModifiers::NONE) => {
+            Some(Message::Toggle)
+        }
+        (KeyCode::Char('r'), KeyModifiers::NONE) => {
+            Some(Message::Reset)
+        }
+        // su Windows Caps Lock può produrre 'C'
+        // anche senza il modificatore Shift.
         (KeyCode::Char('q'), KeyModifiers::NONE)
-        | (KeyCode::Char('c' | 'C'), KeyModifiers::CONTROL) => Some(Message::Quit),
+        | (KeyCode::Char('c' | 'C'), KeyModifiers::CONTROL) => {
+            Some(Message::Quit)
+        }
         _ => None,
     }
 }
@@ -182,9 +192,8 @@ Il prestito mutabile è esclusivo: mentre è in uso, il compilatore impedisce al
 
 La funzione \code{run} del modulo \code{tui} avvia il ciclo applicativo nella closure passata a \code{ratatui::run}. Fornisce a \code{run\_loop} il modello e le operazioni per acquisire gli eventi, leggere l'orologio e disegnare l'interfaccia:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 pub fn run(timer: &mut Timer) -> io::Result<()> {
     ratatui::run(|terminal| {
         run_loop(timer, next_event, Instant::now, |model| {
@@ -193,10 +202,13 @@ pub fn run(timer: &mut Timer) -> io::Result<()> {
     })
 }
 \end{minted}
-\end{minipage}
+\end{listatobreve}
 
 Nel listato, \code{next\_event} legge gli eventi, \code{Instant::now} rileva l'istante corrente e la closure di disegno richiama \code{view}. Il loro coordinamento è definito in \code{run\_loop}:
 
+% Pagina accorciata di due righe: il listato prosegue nella pagina successiva
+% dalla riga vuota prima dei commenti, invece di dividere un commento a metà.
+\enlargethispage{-2\baselineskip}
 \begin{minted}{rust}
 fn run_loop(
     timer: &mut Timer,
@@ -209,13 +221,17 @@ fn run_loop(
     while !timer.should_quit() {
         let event = read_event()?;
 
-        // campionare dopo l'attesa conserva anche il tempo trascorso nel poll.
+        // campionare dopo l'attesa conserva anche
+        // il tempo trascorso nel poll.
         let now = now();
 
-        let message = event.and_then(message_from_event).unwrap_or(Message::Tick);
+        let message = event
+            .and_then(message_from_event)
+            .unwrap_or(Message::Tick);
 
         // la segnalazione persistente è nella vista di Completed
-        // qui non sono previsti suoni o notifiche a cui inoltrare l'evento di completamento.
+        // qui non sono previsti suoni o notifiche
+        // a cui inoltrare l'evento di completamento.
         let _ = update(timer, message, now);
 
         if !timer.should_quit() {
@@ -233,9 +249,8 @@ La chiamata iniziale a \code{draw(timer)} visualizza il modello prima di qualsia
 
 Ogni iterazione comincia con l'acquisizione di un eventuale evento tramite \code{read\_event}. Nell'esecuzione dell'applicazione questa operazione corrisponde a \code{next\_event}, che utilizza \code{POLL\_INTERVAL} come timeout, impostato nel progetto a 100 millisecondi:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 fn next_event() -> io::Result<Option<Event>> {
     if event::poll(POLL_INTERVAL)? {
         event::read().map(Some)
@@ -244,7 +259,7 @@ fn next_event() -> io::Result<Option<Event>> {
     }
 }
 \end{minted}
-\end{minipage}
+\end{listatobreve}
 
 \code{event::poll} verifica la disponibilità di un evento, attendendo fino al timeout richiesto. Se restituisce \code{Ok(true)}, la successiva chiamata a \code{event::read} può acquisire l'evento senza un'ulteriore attesa bloccante. Se restituisce \code{Ok(false)} al termine del timeout, \code{next\_event} restituisce \code{Ok(None)}. Gli eventuali errori vengono propagati al chiamante.~\cite{crossterm-poll}
 
@@ -264,16 +279,21 @@ Nella classificazione della documentazione di Ratatui, questa organizzazione cor
 
 La funzione \code{update} determina la transizione a partire dal modello, dal messaggio e dall'istante ricevuti. La sua documentazione richiede istanti non decrescenti: ogni chiamata deve ricevere un istante uguale o successivo al precedente. Questa precondizione è responsabilità del chiamante e non viene verificata dal compilatore. Il ciclo usa \code{Instant::now}; i test forniscono istanti costruiti esplicitamente.
 
+% Il listato (42 righe) occupa una pagina intera: inizia su una pagina nuova
+% per non dividersi. Una riga in più non ci starebbe.
+\Needspace{43\baselineskip}
 \begin{minted}{rust}
-pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase> {
+pub fn update(
+    timer: &mut Timer,
+    message: Message,
+    now: Instant,
+) -> Option<Phase> {
     if timer.should_quit {
         return None;
     }
 
-    // la scadenza ha precedenza anche su Spazio: un comando arrivato tardi
-    // deve agire su Completato, non sospendere un timer già terminato.
+    // la scadenza ha precedenza anche su Spazio
     let completed = advance_time(timer, now);
-
     match message {
         Message::Tick => {}
         Message::Toggle => {
@@ -282,11 +302,15 @@ pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase
                     remaining: timer.phase_duration(),
                     last_update: now,
                 },
-                TimerState::Running { remaining, .. } => TimerState::Paused { remaining },
-                TimerState::Paused { remaining } => TimerState::Running {
-                    remaining,
-                    last_update: now,
-                },
+                TimerState::Running { remaining, .. } => {
+                    TimerState::Paused { remaining }
+                }
+                TimerState::Paused { remaining } => {
+                    TimerState::Running {
+                        remaining,
+                        last_update: now,
+                    }
+                }
                 TimerState::Completed => {
                     timer.phase = timer.phase.opposite();
                     TimerState::Running {
@@ -299,7 +323,6 @@ pub fn update(timer: &mut Timer, message: Message, now: Instant) -> Option<Phase
         Message::Reset => timer.state = TimerState::Ready,
         Message::Quit => timer.should_quit = true,
     }
-
     completed
 }
 \end{minted}
@@ -313,7 +336,8 @@ fn advance_time(timer: &mut Timer, now: Instant) -> Option<Phase> {
         last_update,
     } = timer.state
     {
-        let remaining = remaining.saturating_sub(now.duration_since(last_update));
+        let remaining = remaining
+            .saturating_sub(now.duration_since(last_update));
         if remaining.is_zero() {
             timer.state = TimerState::Completed;
             return Some(timer.phase);
@@ -350,9 +374,8 @@ Il coordinatore richiede il disegno dopo ogni aggiornamento, salvo la richiesta 
 
 Il frammento seguente mostra soltanto le parti della vista rilevanti per la discussione; la costruzione di \code{lines} e \code{inner} è omessa:
 
-\noindent\begin{minipage}{\linewidth}
-    \vspace*{3mm}
-    \begin{minted}{rust}
+\begin{listatobreve}
+\begin{minted}{rust}
 pub fn view(timer: &Timer, frame: &mut Frame) {
     let area = frame.area();
 
@@ -369,7 +392,7 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
     );
 }
 \end{minted}
-\end{minipage}
+\end{listatobreve}
 
 La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, senza modificarlo né rilevare nuovamente l'istante corrente: il tempo visualizzato è quello determinato dall'ultimo aggiornamento.
 

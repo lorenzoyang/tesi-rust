@@ -5,12 +5,29 @@
 \DeclareRobustCommand{\code}[1]{{\upshape\ttfamily\bfseries\color{inlinecode}#1}}
 \pdfstringdefDisableCommands{\def\code#1{#1}\def\xspace{}}
 \setlength{\emergencystretch}{2em}
+% Nessuna riga isolata di un paragrafo all'inizio o alla fine della pagina.
+% babel-italian imposta queste penalità a 3000 a ogni attivazione della lingua,
+% quindi i valori vanno reimpostati anche lì, non solo nel preambolo.
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
-% I listati brevi sono minipage; quelli lunghi devono iniziare con almeno
-% alcune righe e possono poi proseguire sulla pagina successiva.
+\makeatletter
+\addto\extrasitalian{\clubpenalty=10000 \widowpenalty=10000
+  \@clubpenalty=\clubpenalty}
+\makeatother
+% I listati brevi vanno racchiusi in listatobreve e non si dividono tra due
+% pagine; quelli lunghi devono iniziare con almeno alcune righe e possono poi
+% proseguire sulla pagina successiva.
 \BeforeBeginEnvironment{lstlisting}{\ifinner\else\Needspace{5\baselineskip}\fi}
+
+% Listato breve, da usare attorno a minted o lstlisting:
+%   \begin{listatobreve} \begin{minted}{rust} ... \end{minted} \end{listatobreve}
+% Il blocco non si divide tra due pagine. Lo spazio verticale previsto dallo
+% stile dei listati andrebbe perso all'inizio e alla fine del blocco, quindi
+% viene reinserito qui, uguale per tutti.
+\newenvironment{listatobreve}
+  {\par\noindent\begin{minipage}{\linewidth}\vspace*{3mm}}
+  {\vspace*{3mm}\end{minipage}\par}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % ClassicThesis/titlesec crea l'ancora del capitolo prima del salto alla
@@ -40,12 +57,9 @@
   vspace=3mm,
   linenos=false,
   tabsize=4,
-  breaklines=true,
-  breakanywhere=true,
-  breakautoindent=false,
-  breakindent=1em,
-  breaksymbolleft={},
-  breaksymbolright={}
+  % Gli a capo sono inseriti a mano nei listati: una riga troppo lunga
+  % sporge nel margine e produce un Overfull \hbox nel log.
+  breaklines=false
 }
 
 % Bash e alberi delle directory mantengono la configurazione originale.

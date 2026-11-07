@@ -26,7 +26,7 @@ Gli ausiliari sono esclusi da Git tramite `.gitignore`; `Thesis.pdf` non è escl
 
 - `Thesis.tex`: titolo italiano e inglese provvisori, autore, relatore, anno accademico e ordine dei capitoli. Gli stessi dati alimentano il frontespizio e i metadati del PDF.
 - `Chapters/`: un file per capitolo, con numerazione automatica. Per completare i capitoli ancora vuoti, scrivere dopo la rispettiva etichetta.
-- `Typesetting.tex`: colorazione Rust in `\setminted[rust]` (tema `default`), stile dei listati Bash e testo, caratteri degli alberi delle directory e macro `\code{...}` per il codice nel testo.
+- `Typesetting.tex`: colorazione Rust in `\setminted[rust]` (tema `default`), stile dei listati Bash e testo, caratteri degli alberi delle directory e macro `\code{...}` per il codice nel testo. Definisce anche l'ambiente `listatobreve`, da usare attorno ai listati brevi che non devono dividersi tra due pagine; i listati lunghi restano semplici ambienti `minted` e possono proseguire nella pagina successiva.
 - `Figures/`: copie delle cinque immagini usate nei Markdown e sorgenti TikZ dei quattro diagrammi.
 - `Bibliography.bib`: 36 fonti, deduplicate per documento, richiamate con `\cite{chiave}`. Le precisazioni su sezioni e metodi restano nei richiami. I campi `key` servono all'ordinamento delle fonti senza autore; non attribuiscono la paternità delle pagine.
 - `FrontMatter/TitlePage.tex`, `classicthesis.sty` e `logo/`: frontespizio, stile e logo del template universitario.
