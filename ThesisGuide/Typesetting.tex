@@ -2,7 +2,9 @@
 % Impostazioni condivise per testo tecnico, listati e tabelle.
 % Il grassetto distingue il codice anche nella stampa in scala di grigi.
 \definecolor{inlinecode}{RGB}{35,60,85}
-\DeclareRobustCommand{\code}[1]{{\upshape\ttfamily\bfseries\color{inlinecode}#1}}
+% \leavevmode evita che \color, all'inizio di una cella di tabella, sposti
+% il testo di una riga più in basso rispetto alle altre celle.
+\DeclareRobustCommand{\code}[1]{\leavevmode{\upshape\ttfamily\bfseries\color{inlinecode}#1}}
 \pdfstringdefDisableCommands{\def\code#1{#1}\def\xspace{}}
 \setlength{\emergencystretch}{2em}
 % Nessuna riga isolata di un paragrafo all'inizio o alla fine della pagina.

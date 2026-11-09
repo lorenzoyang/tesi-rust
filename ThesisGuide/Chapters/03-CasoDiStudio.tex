@@ -4,7 +4,7 @@
 \label{cap:caso-studio}
 
 \section{Presentazione e requisiti del Pomodoro Timer}
-\label{sec:2-1}
+\label{sec:requisiti}
 
 Il Pomodoro Timer è una semplice applicazione eseguita nel terminale e dotata di un'interfaccia utente testuale (\emph{Text User Interface}, TUI). Il suo sviluppo costituisce un caso di studio attraverso cui applicare le conoscenze acquisite su Rust e approfondire le metodologie di sviluppo e di testing automatico. Le funzionalità sono volutamente limitate e ben definite, così da concentrare l'analisi sulle scelte progettuali, sull'implementazione e sulla verifica del comportamento dell'applicazione.
 
@@ -35,7 +35,7 @@ Quando il tempo disponibile si esaurisce, il timer passa automaticamente allo st
     \end{tabularx}
 \end{table}
 
-Gli effetti dei comandi dipendono dallo stato risultante dopo l'aggiornamento del tempo residuo, come descritto nella sezione~\ref{sec:3-3-2}. Il comportamento del timer può essere rappresentato mediante il diagramma degli stati di esecuzione in figura~\ref{fig:stati-timer}:
+Gli effetti dei comandi dipendono dallo stato risultante dopo l'aggiornamento del tempo residuo, come descritto nella sezione~\ref{sec:aggiornamento}. Il comportamento del timer può essere rappresentato mediante il diagramma degli stati di esecuzione in figura~\ref{fig:stati-timer}:
 
 \begin{figure}[tbp]
     \centering
@@ -63,7 +63,7 @@ Le figure~\ref{fig:tui-concentrazione} e~\ref{fig:tui-warning} mostrano la TUI a
 \end{figure}
 
 \section{Cargo e organizzazione del progetto Rust}
-\label{sec:2-2}
+\label{sec:cargo}
 
 Definiti i requisiti dell'applicazione, si possono esaminare gli strumenti usati per svilupparla. Cargo è il sistema di build e gestore di pacchetti ufficiale di Rust: risolve e scarica le dipendenze e coordina la compilazione, l'esecuzione, i test, la generazione della documentazione e la pubblicazione dei pacchetti. Il registro pubblico predefinito è \href{https://crates.io/}{crates.io}.~\cite{cargo}
 
@@ -72,11 +72,11 @@ Cargo adotta convenzioni per la disposizione dei file: il manifest \code{Cargo.t
 Il file \code{Cargo.toml} contiene i metadati del package e le dichiarazioni delle dipendenze. Il file \code{Cargo.lock}, invece, registra le versioni effettivamente selezionate da Cargo, comprese quelle delle dipendenze transitive. Per un'applicazione come il Pomodoro Timer, conservarlo nel repository aiuta a utilizzare le stesse versioni delle dipendenze nelle compilazioni successive.~\cite{lock}
 
 \subsection{Package e crate}
-\label{sec:2-2-1}
+\label{sec:package-crate}
 
 Il Pomodoro Timer è organizzato in un \emph{package}, descritto da un file \code{Cargo.toml} e composto da uno o più crate. Un \emph{crate} è un'unità di compilazione di Rust e può essere di due tipi: un \textbf{binary crate}, che produce un programma eseguibile, oppure un \textbf{library crate}, che fornisce funzionalità utilizzabili da altri crate.
 
-Un package può contenere più binary crate e al massimo un library crate; deve comunque contenere almeno un crate, binario o libreria. Ogni crate possiede un file sorgente iniziale, chiamato \emph{crate root}, dal quale il compilatore parte per costruire il relativo albero dei moduli.~\cite{crates}
+Ogni crate possiede un file sorgente iniziale, chiamato \emph{crate root}, dal quale il compilatore parte per costruire il relativo albero dei moduli.~\cite{crates}
 
 Per convenzione, \code{src/main.rs} è il crate root del binario principale e \code{src/lib.rs} è quello della libreria. Il binario e la libreria sono due \emph{target} di Cargo, cioè elementi che possono essere compilati; anche i test di integrazione sono target.~\cite{targets}
 
@@ -95,7 +95,7 @@ Questa organizzazione permette ai test di integrazione di importare l'API della 
 
 \Needspace{10\baselineskip}
 \subsection{Moduli e organizzazione dei sorgenti}
-\label{sec:2-2-2}
+\label{sec:moduli}
 
 All'interno di ciascun crate, i moduli organizzano gli elementi del programma e ne controllano la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}.~\cite{modules}
 
@@ -140,12 +140,12 @@ crate pomodoro_timer
 
 Il binary crate contiene invece soltanto il modulo radice. I nomi dei file \code{main.rs} e \code{lib.rs} non introducono ulteriori livelli nell'albero dei rispettivi crate.~\cite{modules}
 
-La visibilità di un elemento dipende anche dal percorso usato per raggiungerlo: un elemento \code{pub} in un modulo non accessibile dall'esterno non è raggiungibile dall'esterno attraverso quel modulo. Inoltre, rendere pubblico un modulo non rende automaticamente pubblici gli elementi che contiene.~\cite{visibility}
+Rendere pubblico un modulo non rende però automaticamente pubblici gli elementi che contiene.~\cite{visibility}
 
 \section{Ratatui e l'interazione con il terminale}
-\label{sec:2-3}
+\label{sec:ratatui}
 
-Per costruire l'interfaccia testuale del Pomodoro Timer viene utilizzata la libreria Rust Ratatui. La libreria offre widget, strumenti per disporli sullo schermo e opzioni per colori e stili. Nel progetto vengono usati \code{Block} per il riquadro dell'interfaccia e \code{Paragraph} per il testo del timer e dei comandi; la loro composizione sarà descritta nella sezione~\ref{sec:3-3-3}.
+Per costruire l'interfaccia testuale del Pomodoro Timer viene utilizzata la libreria Rust Ratatui. La libreria offre widget, strumenti per disporli sullo schermo e opzioni per colori e stili. Nel progetto vengono usati \code{Block} per il riquadro dell'interfaccia e \code{Paragraph} per il testo del timer e dei comandi; la loro composizione sarà descritta nella sezione~\ref{sec:vista}.
 
 Ratatui separa la costruzione dell'interfaccia dalle operazioni con cui questa viene visualizzata nel terminale. Il collegamento è affidato a un \emph{backend}, cioè un componente che realizza le operazioni sul terminale richieste dalla libreria. Il trait \code{Backend} definisce questa astrazione attraverso operazioni quali il disegno delle celle, la gestione del cursore e la rilevazione delle dimensioni del terminale. Il tipo \code{Terminal\textless{}B\textgreater{}}, parametrizzato sul backend, offre all'applicazione un'interfaccia di livello più alto per il disegno.~\cite{ratatui-backend-trait,ratatui-terminal}
 

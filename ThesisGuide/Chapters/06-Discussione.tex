@@ -1,0 +1,83 @@
+% !TEX root = ../Thesis.tex
+\chapter{Garanzie e compromessi di Rust nel caso di studio}
+\label{cap:discussione}
+
+Il capitolo~\ref{cap:rust} ha presentato le caratteristiche di Rust in termini generali. Nel Pomodoro Timer, progettato nel capitolo~\ref{cap:progettazione}, esse permettono di rendere esplicite informazioni che in altri linguaggi restano spesso affidate alla documentazione. Gli enum descrivono gli stati e i messaggi possibili. Le firme delle funzioni indicano se il risultato prevede un caso di assenza o di errore e se l'operazione richiede un accesso esclusivo al modello. I trait stabiliscono infine le capacità richieste ai tipi, come la rappresentazione testuale degli errori. Questo capitolo esamina, nel caso di studio, le garanzie che derivano dai controlli del compilatore e le decisioni che restano al programmatore.
+
+\section{Assenza, errori e proprietà nel modello}
+\label{sec:garanzie-modello}
+
+Nel progetto, le firme rendono visibili sia i casi di assenza sia i possibili fallimenti (sezione~\ref{sec:rust-errori}): \code{message\_from\_event} e \code{update} restituiscono un \code{Option}, \code{config::load} un \code{Result}. Il tipo non obbliga però il chiamante a gestire ogni alternativa: per estrarre il valore contenuto serve un'operazione che preveda anche l'altro caso, ma il risultato può essere propagato o anche ignorato. Il ciclo applicativo, per esempio, scarta con \code{let \_ = ...} il valore restituito da \code{update}, mentre ignorare un \code{Result} produce normalmente soltanto un avviso del compilatore.~\cite{rust-result} Anche la strategia di recupero resta compito del programmatore: nel ciclo l'operatore \code{?} propaga gli errori di input e output, \code{main} li trasforma in una diagnostica, mentre nei test \code{unwrap} ed \code{expect} sono accettabili.
+
+Anche le firme che ricevono il modello descrivono una responsabilità (sezione~\ref{sec:rust-proprieta}). Il modello appartiene a \code{main}, che lo presta in modo esclusivo a \code{update} e in modo condiviso a \code{view} (sezione~\ref{sec:elm-architecture}); poiché il progetto è sequenziale, i due prestiti non si sovrappongono e le regole del compilatore non richiedono accorgimenti particolari. \code{Timer} non implementa \code{Copy}, mentre \code{Phase} e \code{TimerState} lo implementano: i metodi di consultazione possono quindi restituire fase e stato per valore senza sottrarli al modello.
+
+Se \code{update} ricevesse invece \code{Timer} per valore, ne acquisirebbe la proprietà e, per consentire al ciclo di continuare a usarlo, dovrebbe restituire anche il modello, oltre all'attuale \code{Option<Phase>}. L'interfaccia avrebbe allora la forma di quella della Elm Architecture originale (sezione~\ref{sec:elm-architecture}), ma non la stessa semantica: una funzione Rust che acquisisce la proprietà di \code{Timer} può modificarlo prima di restituirlo. La scelta tra proprietà e prestito influenza così anche il modo in cui le chiamate si compongono.
+
+\section{Trait come contratti delle interfacce}
+\label{sec:garanzie-trait}
+
+Nel progetto, \code{ConfigError} e \code{LoadError} implementano il trait \code{Display} della libreria standard (sezione~\ref{sec:rust-trait}): forniscono il metodo \code{fmt}, che produce la rappresentazione testuale destinata all'utente. È grazie a questo contratto che \code{main} può stampare l'errore con \code{eprintln!("\{error\}")}. Il controllo del compilatore garantisce che l'implementazione rispetti la firma richiesta, non che i messaggi siano chiari o contengano le informazioni necessarie; per il caso di avvio fallito, questi aspetti sono verificati dal test della sezione~\ref{sec:test-avvio}.
+
+Poiché in Rust l'implementazione di un trait è un blocco separato dalla definizione del tipo, regole di coerenza stabiliscono quali implementazioni sono ammesse. Per i trait senza parametri di tipo qui considerati, almeno uno tra il trait e il tipo deve essere locale al crate: è la cosiddetta \emph{orphan rule}. Il progetto può quindi implementare \code{Display} per il proprio \code{ConfigError}, ma non per \code{Vec<String>}, poiché in quel caso sia il trait sia il tipo provengono dalla libreria standard. La coerenza richiede inoltre che le implementazioni non si sovrappongano, per evitare che più implementazioni dello stesso trait siano applicabili allo stesso tipo.~\cite[sezione Trait implementation coherence]{rust-implementations}
+
+% Pagina allungata di tre righe: la frase e il listato breve che segue
+% restano insieme in questa pagina, invece di lasciarne vuoto un terzo.
+\enlargethispage{3\baselineskip}
+\Needspace{11\baselineskip}
+Anche l'implementazione del trait \code{Error} per \code{ConfigError} mostra alcune caratteristiche dei trait:
+
+\begin{listatobreve}
+\begin{minted}{rust}
+impl Error for ConfigError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Syntax(source) => Some(source),
+            _ => None,
+        }
+    }
+}
+\end{minted}
+\end{listatobreve}
+
+Nella libreria standard, \code{Error} è dichiarato come \code{pub trait Error: Debug + Display}: un tipo che implementa \code{Error} deve quindi implementare anche \code{Debug} e \code{Display}, in modo simile a un'interfaccia Java che ne estende altre. Per \code{ConfigError}, l'implementazione di \code{Display} è scritta manualmente, mentre quella di \code{Debug} è generata automaticamente tramite l'attributo \code{\#[derive(Debug)]}. Il metodo \code{source}, che restituisce l'eventuale causa dell'errore, ha un'implementazione predefinita che restituisce \code{None}. \code{ConfigError} la ridefinisce per esporre l'errore di sintassi prodotto dalla libreria \code{toml}.~\cite{rust-error}
+
+I trait descrivono anche le modalità con cui una closure può essere chiamata (sezione~\ref{sec:rust-closure}). Nel ciclo applicativo della sezione~\ref{sec:ciclo-applicativo}, i parametri \code{read\_event}, \code{now} e \code{draw} di \code{run\_loop} sono vincolati con \code{impl FnMut}. Il vincolo permette di richiamarli a ogni iterazione e di accettare closure che modificano i dati accessibili attraverso le variabili catturate. In produzione, \code{now} riceve la funzione \code{Instant::now}, mentre \code{draw} riceve una closure che usa il terminale tramite un prestito mutabile, poiché il disegno ne modifica lo stato. Nel test della sezione~\ref{sec:test-ciclo}, \code{draw} riceve invece una closure che aggiunge una copia del modello al vettore \code{snapshots}. La stessa firma ammette così sia il disegno reale sia la raccolta dei risultati del test. Imporre \code{Fn} escluderebbe entrambe le closure, mentre il solo vincolo \code{FnOnce} non consentirebbe al ciclo di richiamarle ripetutamente.
+
+L'uso di \code{impl Trait} nei parametri rende \code{run\_loop} una funzione generica: per i tipi concreti di funzioni e closure passati nel progetto, il compilatore genera versioni specializzate e risolve staticamente le chiamate. Il trait object restituito da \code{source}, \code{dyn Error}, è invece un esempio di chiamata risolta durante l'esecuzione, in base al tipo effettivo dell'errore.~\cite{rust-trait-objects}
+
+La scelta del vincolo determina quindi quali argomenti una funzione può accettare e quali operazioni può eseguire su di essi. Il compilatore verifica il rispetto di questo contratto, mentre la scelta delle capacità richieste e la correttezza del comportamento restano responsabilità del programmatore.
+
+\section{Pattern matching e organizzazione delle operazioni}
+\label{sec:garanzie-match}
+
+Nel Pomodoro Timer, diverse parti del programma devono comportarsi in modo diverso a seconda dello stato del timer: l'aggiornamento lo usa per decidere quale transizione eseguire, mentre la vista lo usa per scegliere quale azione suggerire all'utente. Poiché gli stati sono rappresentati dall'enum \code{TimerState} (sezione~\ref{sec:modellazione}), ciascuna di queste operazioni esamina le varianti con un proprio \code{match}. Nella vista, per esempio, l'azione suggerita è scelta così:
+
+\begin{listatobreve}
+\begin{minted}{rust}
+let action = match timer.state() {
+    TimerState::Ready => "avvia",
+    TimerState::Running { .. } => "sospendi",
+    TimerState::Paused { .. } => "riprendi",
+    TimerState::Completed => "avvia fase successiva",
+};
+\end{minted}
+\end{listatobreve}
+
+In questo caso, il \code{match} usa un pattern per ciascuna variante. Quando una variante contiene dati, il pattern permette anche di estrarli: nell'aggiornamento, \code{TimerState::Running \{ remaining, .. \}} ricava il tempo residuo per costruire lo stato \code{Paused}. Ogni \code{match} deve inoltre essere esaustivo (sezione~\ref{sec:rust-tipi}). Aggiungere una nuova operazione, per esempio associare un colore a ogni stato, richiede soltanto un nuovo \code{match}, senza modificare la definizione di \code{TimerState} né le operazioni già esistenti.
+
+Una possibile organizzazione orientata agli oggetti rappresenterebbe invece ogni stato con una classe che implementa un'interfaccia comune. Ogni operazione, come l'etichetta o l'azione suggerita, sarebbe un metodo implementato nelle classi degli stati. Aggiungere un'operazione obbligatoria, priva di un'implementazione predefinita, richiederebbe allora di modificare l'interfaccia e tutte le classi. Il pattern \emph{Visitor} permette di raccogliere un'operazione in una classe separata, con un metodo per ogni stato; ciascuno stato, attraverso un metodo \code{accept}, richiama il metodo corrispondente del visitor.~\cite{java-element-visitor} Il risultato è simile a quello di un \code{match}, ma richiede una struttura aggiuntiva: con un enum, il \code{match} seleziona direttamente la variante e ne rende disponibili i dati.
+
+Il compromesso emerge quando cambia l'insieme dei casi. Aggiungere una variante all'enum rende incompleti i \code{match} che elencano esplicitamente tutte le varianti precedenti: il controllo di esaustività li segnala, trasformando una possibile dimenticanza in un errore di compilazione. La segnalazione manca quando un ramo generico \code{\_} copre anche le varianti future. Nel progetto, il metodo \code{source} di \code{ConfigError} (sezione~\ref{sec:garanzie-trait}) restituisce \code{None} per ogni variante diversa da \code{Syntax}: se venisse aggiunta una variante contenente un'altra causa d'errore, il compilatore non segnalerebbe la necessità di aggiornare il metodo. Un'interfaccia o un trait con operazioni fissate presenta il vantaggio opposto: rende semplice aggiungere nuovi casi, cioè nuove implementazioni, ma richiede di aggiornare quelle esistenti quando si aggiunge un'operazione obbligatoria senza un'implementazione predefinita.
+
+La scelta dipende quindi da quale aspetto si prevede che cambi. Nel timer gli stati sono pochi e stabili, mentre le operazioni che li esaminano sono distribuite tra modello e vista: enum e pattern matching si adattano a questo insieme chiuso di varianti. Un'interfaccia o un trait consente invece di lasciare aperto l'insieme delle implementazioni. La differenza riguarda l'organizzazione delle operazioni più che il linguaggio: anche Java permette di limitare i sottotipi con le interfacce \code{sealed}, definitive dalla versione 17, e di distinguerli mediante il pattern matching di \code{switch}, definitivo dalla versione 21, con controllo di esaustività.~\cite{java-language-changes,java-pattern-switch}
+
+\section{Compromessi dell'esplicitezza}
+\label{sec:compromessi}
+
+Le sezioni precedenti mostrano come le scelte espresse nei tipi diventino vincoli verificabili dal compilatore anche nel codice dei chiamanti. Il costo, legato al principio delle scelte esplicite (sezione~\ref{sec:rust-obiettivi}), è che occorre definire questi contratti prima di comporre le operazioni, e modificarli può richiedere di adeguare i punti che ne dipendono. Il compilatore aiuta a individuarli attraverso il controllo di esaustività discusso nella sezione~\ref{sec:garanzie-match}. L'inferenza dei tipi, l'elisione dei lifetime e l'operatore \code{?} riducono parte del codice da scrivere, mantenendo esplicite nelle firme le informazioni necessarie ai chiamanti.
+
+Il controllo riguarda però soltanto ciò che i tipi esprimono. Il tipo \code{u64} dei campi che conservano i minuti non impone l'intervallo da 1 a 180: \code{Config::new} verifica durante l'esecuzione gli argomenti ricevuti, prima di costruire la configurazione. Inoltre, possibili panic, come quelli prodotti da \code{unwrap}, non sono dichiarati nelle firme. I test del capitolo~\ref{cap:testing} affiancano quindi i controlli statici: verificano proprietà del programma in scenari specifici, ma il loro esito non ne dimostra la correttezza generale.
+
+% Mantiene la frase conclusiva nella stessa pagina, senza una riga isolata.
+\enlargethispage{\baselineskip}
+Il Pomodoro Timer è un programma piccolo e sequenziale: mostra come queste garanzie e questi costi si presentano in un caso concreto, ma non permette valutazioni generali sulla produttività o sui costi di sviluppo in Rust.

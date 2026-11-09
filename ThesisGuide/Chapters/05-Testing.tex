@@ -13,25 +13,25 @@ Il supporto di base ai test è integrato in Rust e non richiede un framework est
 Nei listati sono omessi gli import, le funzioni di supporto e gli altri elementi non necessari alla spiegazione, e il codice è riformattato per la larghezza della pagina. I frammenti vanno quindi letti nel contesto dei rispettivi sorgenti.
 
 \section{Organizzazione dei test nel progetto}
-\label{sec:4-1}
+\label{sec:organizzazione-test}
 
-I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:3-2} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre.~\cite{tests}
+I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:responsabilita} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre.~\cite{tests}
 
 L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test.~\cite{tests,rust-writing-tests}
 
-I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:2-2}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati.~\cite[sezione Integration tests]{targets}
+I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:cargo}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati.~\cite[sezione Integration tests]{targets}
 
-I test della documentazione (\emph{documentation tests}, o \emph{doctest}) si trovano invece nei commenti di documentazione, sotto forma di esempi Rust, come illustrato nella sezione~\ref{sec:4-3}.
+I test della documentazione (\emph{documentation tests}, o \emph{doctest}) si trovano invece nei commenti di documentazione, sotto forma di esempi Rust, come illustrato nella sezione~\ref{sec:doctest}.
 
 \section{Test unitari}
-\label{sec:4-2}
+\label{sec:test-unitari}
 
 Un test unitario concentra la verifica su una funzione o una responsabilità circoscritta, facilitando l'individuazione delle cause di un fallimento. La preparazione dello stato e le asserzioni descrivono il comportamento atteso. Gli esempi seguenti riguardano il ciclo applicativo, le regole del timer e la vista.
 
 \subsection{Una funzione privata: verifica del ciclo applicativo}
-\label{sec:4-2-1}
+\label{sec:test-ciclo}
 
-Nel test della funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:3-3-1}, \code{read\_event} e \code{now} restituiscono eventi e istanti prestabiliti, mentre \code{draw} raccoglie copie del modello. Il contenuto della vista verrà verificato separatamente nella sezione~\ref{sec:4-2-3}.
+Nel test della funzione privata \code{run\_loop}, presentata nella sezione~\ref{sec:ciclo-applicativo}, \code{read\_event} e \code{now} restituiscono eventi e istanti prestabiliti, mentre \code{draw} raccoglie copie del modello. Il contenuto della vista verrà verificato separatamente nella sezione~\ref{sec:test-vista}.
 
 Consideriamo il test \code{timeout\_\allowbreak{}updates\_\allowbreak{}and\_\allowbreak{}draws\_\allowbreak{}without\_\allowbreak{}keyboard\_\allowbreak{}input}. La funzione di supporto \code{key}, omessa dal frammento, costruisce \code{Some(Event::Key(...))} per la pressione del carattere indicato:
 
@@ -110,10 +110,12 @@ Il vettore \code{snapshots} conserva una copia del modello a ogni richiesta di d
 \end{table}
 
 \subsection{Messaggi e comportamento del modello}
-\label{sec:4-2-2}
+\label{sec:test-modello}
 
 Oltre al coordinamento del ciclo, vengono verificate le singole operazioni. I test di \code{input} controllano la conversione degli eventi in messaggi: un \code{match} può essere esaustivo e associare comunque un tasto al comando sbagliato. I test di \code{update} forniscono invece direttamente i messaggi e osservano le transizioni del modello.
 
+% La frase introduttiva resta nella stessa pagina del listato breve.
+\Needspace{17\baselineskip}
 Il test seguente verifica che il tempo non venga consumato prima dell'avvio:
 
 \begin{listatobreve}
@@ -139,9 +141,9 @@ fn ready_does_not_count_time() {
 Nonostante i 10.000 secondi simulati tra i due \code{Tick}, il timer deve rimanere in \code{Ready}, nella fase \code{Focus}, con i 25 minuti iniziali disponibili. La prima asserzione controlla anche che l'aggiornamento restituisca \code{None}, senza segnalare un completamento.
 
 \subsection{Verifica della vista: \texorpdfstring{\code{Frame}}{Frame}, \texorpdfstring{\code{TestBackend}}{TestBackend} e \texorpdfstring{\code{Buffer}}{Buffer}}
-\label{sec:4-2-3}
+\label{sec:test-vista}
 
-La rappresentazione in memoria descritta nella sezione~\ref{sec:3-3-3} permette di verificare anche l'interfaccia, confrontando il contenuto del \code{Buffer} con il risultato atteso.
+La rappresentazione in memoria descritta nella sezione~\ref{sec:vista} permette di verificare anche l'interfaccia, confrontando il contenuto del \code{Buffer} con il risultato atteso.
 
 Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale.~\cite{ratatui-test-backend} La funzione di supporto \code{render} restituisce una copia del buffer, utilizzabile anche dopo la distruzione del terminale locale:
 
@@ -205,7 +207,7 @@ La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza 
 
 \Needspace{24\baselineskip}
 \section{Test della documentazione}
-\label{sec:4-3}
+\label{sec:doctest}
 
 Gli esempi Rust nei commenti di documentazione, come quelli introdotti da \code{///}, possono essere eseguiti come test. Nel progetto, \code{cargo test} usa \code{rustdoc} per compilarli ed eseguirli: gli esempi illustrano così l'uso dell'API e ne verificano il risultato.~\cite{rustdoc-documentation-tests} Il seguente doctest di \code{update} mostra la sospensione del timer:
 
@@ -245,13 +247,13 @@ Un doctest può verificare proprietà già coperte dai test unitari: il suo scop
 
 \Needspace{10\baselineskip}
 \section{Test di integrazione}
-\label{sec:4-4}
+\label{sec:test-integrazione}
 
 I test di integrazione del Pomodoro Timer osservano il programma da due prospettive. In \code{tests/integration.rs}, gli scenari collegano configurazione, input, modello e vista attraverso l'API della libreria, senza eseguire il ciclo interattivo. In \code{tests/startup.rs}, un test avvia invece l'eseguibile come processo separato e verifica la gestione di un errore di configurazione in \code{main}.
 
 \Needspace{11\baselineskip}
 \subsection{Collaborazione tra configurazione, input, modello e vista}
-\label{sec:4-4-1}
+\label{sec:test-scenario}
 
 Lo scenario \code{custom\_\allowbreak{}config\_\allowbreak{}drives\_\allowbreak{}a\_\allowbreak{}complete\_\allowbreak{}cycle\_\allowbreak{}through\_\allowbreak{}input\_\allowbreak{}and\_\allowbreak{}view} crea in una directory temporanea un file TOML con un minuto per la concentrazione e due per la pausa. Carica la configurazione con \code{config::load} e costruisce il timer, affiancato da un \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}} per verificarne la vista.
 
@@ -290,7 +292,7 @@ Lo scenario prosegue fino a completare entrambe le fasi e ad avviare una nuova c
 % Titolo e frase introduttiva restano insieme; il listato può proseguire nella pagina successiva.
 \Needspace{7\baselineskip}
 \subsection{Avvio dell'eseguibile e diagnostica}
-\label{sec:4-4-2}
+\label{sec:test-avvio}
 
 Una configurazione non valida deve interrompere l'avvio prima dell'apertura della TUI. Per verificare la risposta dell'eseguibile, il test in \code{tests/startup.rs} prepara un file \code{focus.toml} con \code{focus\_minutes = 0} in una directory temporanea e avvia il programma in quella directory:
 

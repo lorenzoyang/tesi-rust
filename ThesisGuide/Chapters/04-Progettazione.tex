@@ -8,7 +8,7 @@ Il Pomodoro Timer, presentato nel capitolo~\ref{cap:caso-studio}, permette di es
 
 Il modello centrale, denominato \code{Timer}, raccoglie la fase corrente, lo stato di esecuzione, la configurazione delle durate e l'indicatore \code{should\_quit}, che segnala la richiesta di uscita dal ciclo applicativo.
 
-Le fasi e gli stati descritti nella sezione~\ref{sec:2-1} sono rappresentati rispettivamente da \code{Phase} e \code{TimerState}. La fase \code{Break} indica un intervallo dedicato alla pausa, mentre lo stato \code{Paused} indica la sospensione del conto alla rovescia, possibile in entrambe le fasi.
+Le fasi e gli stati descritti nella sezione~\ref{sec:requisiti} sono rappresentati rispettivamente da \code{Phase} e \code{TimerState}. La fase \code{Break} indica un intervallo dedicato alla pausa, mentre lo stato \code{Paused} indica la sospensione del conto alla rovescia, possibile in entrambe le fasi.
 
 Le definizioni seguenti riuniscono i tipi principali, provenienti dai rispettivi moduli. Nei frammenti del capitolo sono omessi gli import e gli elementi non rilevanti per la discussione; il codice è inoltre riformattato per adattarlo alla larghezza della pagina.
 
@@ -45,11 +45,11 @@ pub struct Timer {
 \end{minted}
 
 \section{Modellazione del dominio con \texorpdfstring{\code{struct}}{struct} ed \texorpdfstring{\code{enum}}{enum}}
-\label{sec:3-1}
+\label{sec:modellazione}
 
-Rust permette di costruire nuovi tipi combinando tipi già esistenti, primitivi o definiti dal programmatore. Due forme fondamentali di combinazione sono il prodotto e la somma, da cui derivano i concetti di \emph{product type} e \emph{sum type}. I tipi costruiti mediante queste combinazioni sono detti tipi di dato algebrici (\emph{Algebraic Data Types}, ADT).
+Le \code{struct} e gli \code{enum} introdotti nella sezione~\ref{sec:rust-tipi} corrispondono a due forme fondamentali di combinazione dei tipi, il prodotto e la somma, da cui derivano i concetti di \emph{product type} e \emph{sum type}. I tipi costruiti in questo modo sono detti tipi di dato algebrici (\emph{Algebraic Data Types}, ADT).
 
-Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u32}: il primo rappresenta un valore booleano, il secondo un intero senza segno a 32 bit. Possiamo combinarli in un tipo prodotto attraverso una \code{struct}:
+Consideriamo, per esempio, i tipi primitivi \code{bool} e \code{u32}, combinati in un tipo prodotto attraverso una \code{struct}:
 
 \begin{listatobreve}
 \begin{minted}{rust}
@@ -81,7 +81,7 @@ enum SumType {
 \end{minted}
 \end{listatobreve}
 
-Un valore di \code{SumType} appartiene a una sola variante: \code{A}, con un valore booleano, oppure \code{B}, con un valore di tipo \code{u32}. Le possibilità sono pertanto $2 + 2^{32}$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{SumType::A(false)} e \code{SumType::B(0)} sono valori diversi.
+Un valore di \code{SumType} appartiene invece a una sola variante, \code{A} oppure \code{B}: le possibilità sono pertanto $2 + 2^{32}$. Le varianti rimangono distinte anche quando i dati associati hanno una rappresentazione numerica simile: \code{SumType::A(false)} e \code{SumType::B(0)} sono valori diversi.
 
 Questa scelta può essere rappresentata concettualmente come una \emph{tagged union}, detta anche \emph{discriminated union}, come nella figura~\ref{fig:sum-type}. Un discriminante identifica la variante attiva, mentre il \emph{payload} contiene i dati associati. Nello schema, lo spazio del payload è condiviso tra le alternative ed è sufficiente a contenere il dato più grande, cioè un \code{u32} di quattro byte.
 
@@ -96,16 +96,14 @@ Gli schemi omettono gli eventuali byte di riempimento (\emph{padding}) necessari
 
 Nel Pomodoro Timer, i campi di \code{TimerState::Running} formano un prodotto all'interno del tipo somma: \code{remaining} conserva il tempo residuo e \code{last\_update} l'istante dell'ultimo aggiornamento, necessario a calcolare il tempo da sottrarre. Il residuo è così disponibile anche alla vista. \code{Paused} conserva soltanto \code{remaining}, mentre \code{Ready} e \code{Completed} non contengono dati temporali. La fase e la configurazione restano negli altri campi di \code{Timer}.
 
-Un identificatore dello stato affiancato da campi opzionali indipendenti consentirebbe combinazioni incoerenti, come un timer in esecuzione privo del riferimento temporale. Associando i dati alle varianti, questa combinazione non è rappresentabile: per costruire \code{Running} occorrono sempre \code{remaining} e \code{last\_update}. Il compilatore verifica il requisito anche nel codice aggiunto in seguito, finché la definizione del tipo resta invariata.
-
-Il compilatore verifica anche l'esaustività di \code{match}: tutti i casi possibili devono essere coperti. Un ramo generico, come \code{\_ => ...}, gestisce i casi non coperti dai rami precedenti. Se invece tutte le varianti sono elencate esplicitamente, aggiungerne una nuova rende incompleto il \code{match} e provoca un errore di compilazione. Accadrebbe, per esempio, aggiungendo uno stato a \code{TimerState} senza aggiornare il \code{match} sulle transizioni della sezione~\ref{sec:3-3-2}.~\cite{rust-match}
+Un identificatore dello stato affiancato da campi opzionali indipendenti consentirebbe combinazioni incoerenti, come un timer in esecuzione privo del riferimento temporale. Associando i dati alle varianti, questa combinazione non è rappresentabile: per costruire \code{Running} occorrono sempre \code{remaining} e \code{last\_update}. Il compilatore verifica il requisito anche nel codice aggiunto in seguito, finché la definizione del tipo resta invariata; se invece si aggiungesse uno stato, il controllo di esaustività (sezione~\ref{sec:rust-tipi}) segnalerebbe i \code{match} che elencano esplicitamente le varianti, come quello delle transizioni nella sezione~\ref{sec:aggiornamento}, ma non quelli con un ramo generico \code{\_}, come discusso nella sezione~\ref{sec:garanzie-match}.
 
 La \code{struct Timer} riunisce quindi dati che devono coesistere, mentre l'\code{enum TimerState} rappresenta possibilità mutuamente esclusive. Il sistema dei tipi non garantisce però l'intera correttezza del timer: la validità delle durate, il calcolo del residuo e le transizioni restano responsabilità della logica applicativa e dei relativi test.
 
 \section{Responsabilità, crate e visibilità dei moduli}
-\label{sec:3-2}
+\label{sec:responsabilita}
 
-Definita la rappresentazione dello stato, occorre stabilire le responsabilità del codice che lo utilizza. Come descritto nella sezione~\ref{sec:2-2}, la logica applicativa è raccolta nel library crate, mentre il binary crate avvia l'applicazione, stampa la diagnostica in caso di errore e restituisce il codice di uscita.
+Definita la rappresentazione dello stato, occorre stabilire le responsabilità del codice che lo utilizza. Come descritto nella sezione~\ref{sec:cargo}, la logica applicativa è raccolta nel library crate, mentre il binary crate avvia l'applicazione, stampa la diagnostica in caso di errore e restituisce il codice di uscita.
 
 All'interno del library crate, le responsabilità sono ripartite tra i moduli come riassunto nella tabella~\ref{tab:responsabilita-moduli}:
 
@@ -130,7 +128,7 @@ All'interno del library crate, le responsabilità sono ripartite tra i moduli co
 
 Il modulo \code{input} traduce gli eventi del terminale in messaggi che esprimono azioni del timer, come avviare, sospendere, ripristinare o uscire. La funzione \code{message\_from\_event} restituisce \code{Option\textless{}Message\textgreater{}}, perché non tutti gli eventi corrispondono a un comando previsto.
 
-\code{Option\textless{}T\textgreater{}} è un \code{enum} della libreria standard: \code{Some(T)} contiene un valore, mentre \code{None} ne indica l'assenza. Nel listato seguente, per esempio, \code{Some(Message::Toggle)} rappresenta un comando riconosciuto e \code{None} un evento da ignorare, non un errore. La funzione \code{update} riceve così messaggi applicativi indipendenti dai dettagli degli eventi del terminale.~\cite{rust-option}
+Nel listato seguente, \code{Some(Message::Toggle)} rappresenta un comando riconosciuto e \code{None} un evento da ignorare, non un errore (sezione~\ref{sec:rust-errori}). La funzione \code{update} riceve così messaggi applicativi indipendenti dai dettagli degli eventi del terminale.
 
 % Il listato (24 righe) inizia su una pagina nuova se non ci sta per intero;
 % la pagina è allungata di poco più di una riga, per non lasciare la sola
@@ -179,16 +177,16 @@ In \code{lib.rs}, la dichiarazione \code{pub use timer::update;} riesporta il mo
 Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}.~\cite{tests}
 
 \section{Un adattamento della Elm Architecture}
-\label{sec:3-3}
+\label{sec:elm-architecture}
 
 Questa organizzazione si ispira alla Elm Architecture, o TEA, che distingue tre ruoli: un modello per lo stato, una funzione di aggiornamento che reagisce ai messaggi e una vista. Nel progetto corrispondono a \code{Timer}, \code{update} e \code{view}; il modulo \code{tui} coordina l'interazione con il terminale.~\cite{elm-architecture}
 
 Si tratta di un adattamento: in Elm l'aggiornamento produce un nuovo modello secondo un approccio immutabile, mentre nel progetto \code{update} modifica quello esistente attraverso \code{\&mut Timer}, senza acquisirne la proprietà. Questa scelta si adatta al ciclo sequenziale del progetto e non è imposta da Rust; è presentata anche nella documentazione di Ratatui.~\cite{ratatui-tea}
 
-Il prestito mutabile è esclusivo: mentre è in uso, il compilatore impedisce altri accessi indipendenti agli stessi dati. Terminato l'aggiornamento, il coordinatore passa alla vista un riferimento condiviso, \code{\&Timer}, per leggerne lo stato.~\cite{rust-borrowing}
+Il prestito mutabile garantisce a \code{update} un accesso esclusivo al modello (sezione~\ref{sec:rust-proprieta}). Terminato l'aggiornamento, il coordinatore passa alla vista un riferimento condiviso, \code{\&Timer}, per leggerne lo stato.
 
 \subsection{Ciclo applicativo e gestione degli eventi}
-\label{sec:3-3-1}
+\label{sec:ciclo-applicativo}
 
 La funzione \code{run} del modulo \code{tui} avvia il ciclo applicativo nella closure passata a \code{ratatui::run}. Fornisce a \code{run\_loop} il modello e le operazioni per acquisire gli eventi, leggere l'orologio e disegnare l'interfaccia:
 
@@ -206,9 +204,10 @@ pub fn run(timer: &mut Timer) -> io::Result<()> {
 
 Nel listato, \code{next\_event} legge gli eventi, \code{Instant::now} rileva l'istante corrente e la closure di disegno richiama \code{view}. Il loro coordinamento è definito in \code{run\_loop}:
 
-% Pagina accorciata di due righe: il listato prosegue nella pagina successiva
-% dalla riga vuota prima dei commenti, invece di dividere un commento a metà.
-\enlargethispage{-2\baselineskip}
+% Pagina allungata di poco più di una riga e righe vuote interne omesse
+% (i commenti separano già i passaggi), perché il listato stia per intero
+% nella pagina invece di lasciare le sole parentesi finali in quella successiva.
+\enlargethispage{1.25\baselineskip}
 \begin{minted}{rust}
 fn run_loop(
     timer: &mut Timer,
@@ -217,37 +216,38 @@ fn run_loop(
     mut draw: impl FnMut(&Timer) -> io::Result<()>,
 ) -> io::Result<()> {
     draw(timer)?;
-
     while !timer.should_quit() {
         let event = read_event()?;
-
         // campionare dopo l'attesa conserva anche
         // il tempo trascorso nel poll.
         let now = now();
-
         let message = event
             .and_then(message_from_event)
             .unwrap_or(Message::Tick);
-
         // la segnalazione persistente è nella vista di Completed
         // qui non sono previsti suoni o notifiche
         // a cui inoltrare l'evento di completamento.
         let _ = update(timer, message, now);
-
         if !timer.should_quit() {
             draw(timer)?;
         }
     }
-
     Ok(())
 }
 \end{minted}
 
 Le operazioni \code{read\_event}, \code{now} e \code{draw}, ricevute come parametri, possono essere sostituite nei test per verificare il ciclo senza un terminale interattivo né attese reali. Questa forma di iniezione delle dipendenze verrà ripresa nel capitolo~\ref{cap:testing}.
 
-La chiamata iniziale a \code{draw(timer)} visualizza il modello prima di qualsiasi interazione. Il programma entra poi nel ciclo, che prosegue finché \code{should\_quit()} non segnala una richiesta di uscita.
+Il diagramma in figura~\ref{fig:ciclo-applicativo} riassume il flusso del ciclo, omettendo i percorsi di propagazione degli errori.
 
-Ogni iterazione comincia con l'acquisizione di un eventuale evento tramite \code{read\_event}. Nell'esecuzione dell'applicazione questa operazione corrisponde a \code{next\_event}, che utilizza \code{POLL\_INTERVAL} come timeout, impostato nel progetto a 100 millisecondi:
+\begin{figure}[htbp]
+    \centering
+    \input{Figures/ciclo-applicativo}
+    \caption{Flusso del Pomodoro Timer ricavato dal codice del coordinatore, secondo la separazione delle responsabilità proposta dalla Elm Architecture.}
+    \label{fig:ciclo-applicativo}
+\end{figure}
+
+La funzione \code{next\_event}, passata come \code{read\_event} durante l'esecuzione, utilizza \code{POLL\_INTERVAL} come timeout, impostato nel progetto a 100 millisecondi:
 
 \begin{listatobreve}
 \begin{minted}{rust}
@@ -265,18 +265,17 @@ fn next_event() -> io::Result<Option<Event>> {
 
 L'attesa limitata permette al ciclo di proseguire anche senza input. I 100 millisecondi limitano il polling, ma non fissano la durata dell'intera iterazione, che comprende anche aggiornamento e disegno.
 
-\Needspace{3\baselineskip}
-Terminata l'attesa, il coordinatore acquisisce l'istante corrente tramite la funzione \code{now}. Questo valore verrà utilizzato per aggiornare il conto alla rovescia, includendo nel calcolo anche il tempo trascorso in attesa dell'evento.
-
-L'espressione \code{and\_then(message\_from\_event)} converte l'eventuale evento in un messaggio. Se manca un evento o la conversione restituisce \code{None}, \code{unwrap\_or(Message::Tick)} seleziona \code{Tick}, che richiede soltanto l'aggiornamento temporale. Il timer può quindi avanzare dopo un timeout o un evento ignorato, come un tasto non previsto o un ridimensionamento.
-
-Il messaggio viene quindi passato a \code{update} insieme al modello e all'istante rilevato. Dopo l'aggiornamento, se non è stata richiesta l'uscita, il ciclo richiama \code{draw} per rappresentare il nuovo stato del modello.
+L'istante corrente viene rilevato dopo l'attesa, così che il conto alla rovescia includa anche il tempo trascorso nel polling. L'espressione \code{and\_then(message\_from\_event)} converte poi l'eventuale evento in un messaggio: se manca un evento o la conversione restituisce \code{None}, \code{unwrap\_or(Message::Tick)} seleziona \code{Tick}, che richiede soltanto l'aggiornamento temporale. Il timer può quindi avanzare dopo un timeout o un evento ignorato, come un tasto non previsto o un ridimensionamento.
 
 Nella classificazione della documentazione di Ratatui, questa organizzazione corrisponde all'approccio \emph{Centralized catching, message passing}: gli eventi vengono acquisiti in un punto e tradotti in messaggi applicativi, trasmessi qui mediante normali chiamate a funzione.~\cite[sezione Centralized catching, message passing]{ratatui-event-handling} Lettura, aggiornamento e disegno avvengono sullo stesso thread; le operazioni devono quindi terminare rapidamente, per non ritardare la lettura degli eventi successivi e l'aggiornamento della vista.
 
 \subsection{Aggiornamento del modello}
-\label{sec:3-3-2}
+\label{sec:aggiornamento}
 
+% Il listato di update occupa da solo la pagina successiva: la pagina corrente
+% è allungata di due righe, perché il paragrafo non lasci soltanto le sue
+% ultime righe in una pagina altrimenti vuota.
+\enlargethispage{2\baselineskip}
 La funzione \code{update} determina la transizione a partire dal modello, dal messaggio e dall'istante ricevuti. La sua documentazione richiede istanti non decrescenti: ogni chiamata deve ricevere un istante uguale o successivo al precedente. Questa precondizione è responsabilità del chiamante e non viene verificata dal compilatore. Il ciclo usa \code{Instant::now}; i test forniscono istanti costruiti esplicitamente.
 
 % Il listato (42 righe) occupa una pagina intera: inizia su una pagina nuova
@@ -366,7 +365,7 @@ Il valore restituito da \code{update} segnala l'eventuale completamento rilevato
 La vista rappresenta lo stato al termine di \code{update}, dopo l'elaborazione del messaggio. Alla scadenza, un \code{Tick} lascia il timer in \code{Completed}; un \code{Toggle} avvia subito la fase opposta, perciò la vista mostra già il nuovo conto alla rovescia. La precedenza dell'aggiornamento temporale evita così di sospendere una fase già scaduta. Un \code{Reset} alla scadenza lascia invece il timer in \code{Ready}. In tutti e tre i casi, il valore restituito segnala comunque la fase appena conclusa.
 
 \subsection{Vista e rendering immediate mode}
-\label{sec:3-3-3}
+\label{sec:vista}
 
 La funzione \code{view} costruisce l'interfaccia a partire dallo stato aggiornato. Ratatui adotta il paradigma \emph{immediate mode rendering}: a ogni chiamata di disegno l'applicazione descrive nuovamente l'interfaccia desiderata. Nei sistemi \emph{retained mode}, invece, il framework conserva gli elementi dell'interfaccia, di cui si aggiornano le proprietà. Nel Pomodoro Timer, \code{view} costruisce i widget ricavando dal modello testi, colori e indicazioni dei comandi.~\cite{ratatui-rendering}
 
@@ -398,17 +397,8 @@ La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, 
 
 La ricostruzione dell'interfaccia avviene inizialmente in memoria. La closure passata a \code{terminal.draw} riceve un \code{Frame}, attraverso il quale vengono renderizzati i widget. Il frame fornisce accesso all'area di disegno e a un buffer intermedio: \code{frame.render\_widget} fa scrivere il contenuto del widget in questo buffer, senza produrre immediatamente l'output sul terminale.~\cite[metodo \code{render\_widget}]{ratatui-frame}
 
-Il tipo \code{Buffer} rappresenta una griglia di celle. Ogni \code{Cell} conserva un simbolo e informazioni di stile, come i colori del testo e dello sfondo. Il buffer descrive il contenuto desiderato della schermata, indipendentemente dalle operazioni con cui il backend lo visualizza sul terminale.~\cite{ratatui-buffer} È una struttura in memoria, distinta dall'alternate screen del terminale introdotto nella sezione~\ref{sec:2-3}.
+Il tipo \code{Buffer} rappresenta una griglia di celle. Ogni \code{Cell} conserva un simbolo e informazioni di stile, come i colori del testo e dello sfondo. Il buffer descrive il contenuto desiderato della schermata, indipendentemente dalle operazioni con cui il backend lo visualizza sul terminale.~\cite{ratatui-buffer} È una struttura in memoria, distinta dall'alternate screen del terminale introdotto nella sezione~\ref{sec:ratatui}.
 
-Ratatui utilizza due buffer per conservare la rappresentazione precedente e costruire quella corrente. Terminata la closure di disegno, confronta i contenuti e invia al backend gli aggiornamenti necessari, riducendo così le operazioni di output sul terminale.~\cite{ratatui-rendering-internals} Prima di scambiare i buffer, quello destinato al disegno successivo viene riportato a celle vuote con stile predefinito. Ogni chiamata a \code{draw} deve quindi ricostruire l'intera vista, compresi il bordo e i comandi anche quando cambiano soltanto le cifre del tempo residuo.~\cite[metodo \code{swap\_buffers}]{ratatui-terminal}
+Ratatui conserva la rappresentazione precedente in un secondo buffer: terminata la closure di disegno, confronta i due buffer e invia al backend soltanto le differenze, riducendo le operazioni di output sul terminale.~\cite{ratatui-rendering-internals} Ricostruire l'intera vista a ogni disegno, come richiede il paradigma immediate mode, non comporta quindi riscrivere l'intero terminale.
 
-Il buffer risultante permette anche di verificare la vista nei test, come illustrato nella sezione~\ref{sec:4-2-3}.
-
-Il diagramma in figura~\ref{fig:ciclo-applicativo} riassume il flusso del coordinatore, omettendo i percorsi di propagazione degli errori:
-
-\begin{figure}[!hbp]
-    \centering
-    \input{Figures/ciclo-applicativo}
-    \caption{Flusso del Pomodoro Timer ricavato dal codice del coordinatore, secondo la separazione delle responsabilità proposta dalla Elm Architecture.}
-    \label{fig:ciclo-applicativo}
-\end{figure}
+Il buffer risultante permette anche di verificare la vista nei test, come illustrato nella sezione~\ref{sec:test-vista}.

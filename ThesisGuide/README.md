@@ -1,6 +1,6 @@
 # Tesi di Lorenzo Yang
 
-Il documento usa il template del Corso di Laurea in Informatica dell'Università degli Studi di Firenze. I capitoli 2 e 3 sono convertiti dai Markdown originali; i capitoli 1, 4, 5 e 6 contengono soltanto il titolo e un'etichetta per i riferimenti.
+Il documento usa il template del Corso di Laurea in Informatica dell'Università degli Studi di Firenze. I capitoli da 2 a 6 corrispondono ai Markdown in `../markdown/`; i capitoli 1 (Introduzione) e 7 (Conclusioni) contengono per ora soltanto il titolo e un'etichetta per i riferimenti.
 
 ## Compilazione
 
@@ -25,14 +25,22 @@ Gli ausiliari sono esclusi da Git tramite `.gitignore`; `Thesis.pdf` non è escl
 ## Dove intervenire
 
 - `Thesis.tex`: titolo italiano e inglese provvisori, autore, relatore, anno accademico e ordine dei capitoli. Gli stessi dati alimentano il frontespizio e i metadati del PDF.
-- `Chapters/`: un file per capitolo, con numerazione automatica. Per completare i capitoli ancora vuoti, scrivere dopo la rispettiva etichetta.
+- `Chapters/`: un file per capitolo, con numerazione automatica. Per completare i capitoli ancora vuoti, scrivere dopo la rispettiva etichetta. Le etichette di capitoli e sezioni hanno nomi descrittivi (per esempio `cap:rust` o `sec:ciclo-applicativo`), indipendenti dalla numerazione.
 - `Typesetting.tex`: colorazione Rust in `\setminted[rust]` (tema `default`), stile dei listati Bash e testo, caratteri degli alberi delle directory e macro `\code{...}` per il codice nel testo. Definisce anche l'ambiente `listatobreve`, da usare attorno ai listati brevi che non devono dividersi tra due pagine; i listati lunghi restano semplici ambienti `minted` e possono proseguire nella pagina successiva.
 - `Figures/`: copie delle cinque immagini usate nei Markdown e sorgenti TikZ dei quattro diagrammi.
-- `Bibliography.bib`: 36 fonti, deduplicate per documento, richiamate con `\cite{chiave}`. Le precisazioni su sezioni e metodi restano nei richiami. I campi `key` servono all'ordinamento delle fonti senza autore; non attribuiscono la paternità delle pagine.
+- `Bibliography.bib`: 92 fonti, deduplicate per documento, richiamate con `\cite{chiave}`. Le precisazioni su sezioni e metodi restano nei richiami. I campi `key` servono all'ordinamento delle fonti senza autore; non attribuiscono la paternità delle pagine.
 - `FrontMatter/TitlePage.tex`, `classicthesis.sty` e `logo/`: frontespizio, stile e logo del template universitario.
 
-I file in `../../markdown/` e il progetto Rust non sono modificati. La conversione non è una sincronizzazione automatica: eventuali modifiche successive ai Markdown devono essere riportate anche nei sorgenti LaTeX.
+Markdown e LaTeX non sono sincronizzati automaticamente: le modifiche ai Markdown in `../markdown/` vanno riportate anche nei sorgenti LaTeX, e viceversa. Nei Markdown i rinvii a capitoli e sezioni sono numeri scritti a mano; in LaTeX usano `\ref`.
 
-## Contenuti convertiti
+## Struttura
 
-Sono inclusi integralmente i due capitoli, con 21 blocchi di codice/testo, tre tabelle, cinque immagini e quattro diagrammi vettoriali. Le didascalie, i rinvii a capitoli/sezioni e le citazioni utilizzano la numerazione di LaTeX. `elm-architecture.png` non è inclusa perché non richiamata nei testi originali.
+- `01-Introduzione.tex`: introduzione, da scrivere.
+- `02-Rust.tex`: caratteristiche principali di Rust, confrontate con Java.
+- `03-CasoDiStudio.tex`: requisiti del Pomodoro Timer, Cargo e Ratatui.
+- `04-Progettazione.tex`: modellazione, responsabilità dei moduli e ciclo applicativo.
+- `05-Testing.tex`: test unitari, della documentazione e di integrazione.
+- `06-Discussione.tex`: garanzie e compromessi di Rust nel caso di studio.
+- `07-Conclusione.tex`: conclusioni, da scrivere.
+
+Le didascalie, i rinvii a capitoli e sezioni e le citazioni utilizzano la numerazione di LaTeX. `elm-architecture.png` non è inclusa perché non richiamata nei testi.

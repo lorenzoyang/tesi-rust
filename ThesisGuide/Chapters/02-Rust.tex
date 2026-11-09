@@ -1,0 +1,187 @@
+% !TEX root = ../Thesis.tex
+% Caratteristiche di Rust usate nei capitoli successivi, confrontate con Java.
+\chapter{Caratteristiche principali di Rust}
+\label{cap:rust}
+
+Questo capitolo riassume le caratteristiche di Rust su cui si basano i capitoli successivi e le confronta con quelle di Java, preso come riferimento nella versione 21. Non si tratta di una descrizione completa del linguaggio: vengono introdotti soltanto i concetti necessari a seguire la progettazione, l'implementazione e il testing del Pomodoro Timer. Cargo e l'organizzazione del codice in crate e moduli sono invece presentati nel capitolo~\ref{cap:caso-studio}, insieme al caso di studio.
+
+\section{Obiettivi e principi del linguaggio}
+\label{sec:rust-obiettivi}
+
+Rust è progettato anche per la programmazione di sistema, cioè per programmi che richiedono prestazioni elevate e un controllo diretto delle risorse, ambito tradizionalmente occupato da C e C++. Allo stesso tempo, punta a rendere questi programmi affidabili. Il codice a basso livello è soggetto a errori sottili, che nella maggior parte dei linguaggi emergono soltanto con test approfonditi e revisioni attente; in Rust il compilatore rifiuta di compilare il codice che contiene molti di questi errori, compresi alcuni errori di concorrenza.~\cite{rust-introduction}
+
+Un aspetto centrale è la gestione della memoria. In linguaggi come Java un \emph{garbage collector} (GC) individua e libera durante l'esecuzione la memoria non più utilizzata. Il programmatore non deve occuparsene, ma la raccolta richiede lavoro aggiuntivo durante l'esecuzione e può introdurre pause che il programmatore non controlla direttamente: per molte applicazioni sono accettabili, ma non per tutte.~\cite{java-gc} Nella maggior parte dei linguaggi senza GC, come C, è invece il programmatore a dover stabilire quando la memoria non serve più e a liberarla esplicitamente. Si evita così il costo del GC, ma la correttezza dipende dalla disciplina del programmatore: se il rilascio viene dimenticato, la memoria è sprecata; se avviene troppo presto, rimangono variabili non valide; se avviene due volte, si ha un altro errore.~\cite{rust-ownership}
+
+Rust rinuncia al GC senza affidare il rilascio al solo programmatore e adotta una terza strada: la memoria è gestita attraverso un sistema di \emph{proprietà} (\emph{ownership}), cioè un insieme di regole verificate dal compilatore. Se una regola non è rispettata, il programma non viene compilato; le regole non introducono invece costi durante l'esecuzione.~\cite{rust-ownership} Queste regole e gli strumenti del linguaggio che le accompagnano sono presentati nelle sezioni seguenti.
+
+L'approccio di Rust può essere riassunto in alcuni principi che ricorrono in tutto il linguaggio. Il primo è quello delle \emph{astrazioni a costo zero}: le astrazioni di alto livello, come i generici e gli iteratori, vengono tradotte in codice comparabile a quello che si scriverebbe a mano, come illustrato nelle sezioni~\ref{sec:rust-trait} e~\ref{sec:rust-closure}.~\cite{rust-iterators-performance} Il secondo è la sicurezza come comportamento predefinito: il codice ordinario è \emph{safe} e il compilatore ne verifica le regole, mentre le operazioni che non può verificare, come la dereferenziazione di un puntatore grezzo, sono ammesse soltanto in blocchi marcati con \code{unsafe}, nei quali la responsabilità passa al programmatore.~\cite{rust-unsafe} Il terzo riguarda le scelte esplicite: in genere l'alternativa predefinita è la più restrittiva, mentre le altre richiedono una parola chiave. Le variabili sono immutabili salvo \code{mut}, gli elementi di un modulo sono privati salvo \code{pub} e la duplicazione di un valore che possiede dati nello heap va richiesta con \code{clone}.~\cite{rust-variables,visibility,rust-ownership}
+
+Questi principi non sono regole formali del linguaggio, ma una sintesi delle sue scelte progettuali. I loro vantaggi e i loro costi sono discussi nel capitolo~\ref{cap:discussione}, alla luce del caso di studio.
+
+\section{Variabili, mutabilità e tipi}
+\label{sec:rust-variabili}
+
+In Rust una variabile introdotta con \code{let} è immutabile per impostazione predefinita: dopo l'inizializzazione non può essere riassegnata, né il valore che contiene può essere modificato attraverso di essa, a meno che non sia dichiarata con \code{let mut}.~\cite{rust-variables} In Java avviene il contrario: le variabili locali sono modificabili, salvo che siano dichiarate \code{final}. Inoltre, \code{final} impedisce soltanto di riassegnare la variabile: se questa contiene un riferimento, lo stato dell'oggetto riferito può ancora cambiare.~\cite[sezione 4.12.4]{java-types}
+
+Il tipo delle variabili locali è di norma dedotto dal compilatore, analogamente a quanto avviene in Java con \code{var}, mentre le firme delle funzioni devono dichiarare il tipo di ogni parametro.~\cite{rust-data-types,rust-functions}\cite[sezione 14.4]{java-statements} Tra i tipi primitivi, Rust distingue gli interi con segno (\code{i32}, \code{i64}, \dots) da quelli senza segno (\code{u32}, \code{u64}, \dots); questi ultimi sono usati nel progetto per i minuti della configurazione. Java non dispone invece di interi primitivi senza segno, a eccezione di \code{char}.~\cite{rust-data-types}\cite[sezione 4.2]{java-types}
+
+Rust consente inoltre di dichiarare una nuova variabile con lo stesso nome di una precedente (\emph{shadowing}): la nuova variabile, anche di tipo diverso, nasconde quella precedente.~\cite{rust-variables} Nel progetto, per esempio, \code{let remaining = remaining.saturating\_sub(...)} calcola il nuovo tempo residuo a partire dal precedente e ne riusa il nome.
+
+Infine, molti costrutti sono espressioni, cioè producono un valore: un blocco restituisce il valore della sua ultima espressione, e anche \code{if} e \code{match} possono comparire a destra di un'assegnazione.~\cite{rust-functions} In Java, invece, \code{if} è un'istruzione e non produce un valore.~\cite[sezione 14.9]{java-statements}
+
+\section{Proprietà, trasferimento e prestito}
+\label{sec:rust-proprieta}
+
+Il sistema di proprietà parte da un'idea semplice: ogni valore ha un \emph{proprietario}, cioè la variabile che lo possiede, e ne ha uno solo alla volta. Quando il proprietario esce dallo scope, il valore viene distrutto automaticamente (\emph{drop}) e le risorse che possiede vengono rilasciate.~\cite{rust-ownership} Il programmatore non deve quindi ricordarsi di liberare la memoria, e il rilascio avviene in un punto prevedibile del programma. Lo stesso meccanismo vale per risorse diverse dalla memoria, come file, connessioni di rete o lock, che un tipo può rilasciare implementando il trait \code{Drop}.~\cite{rust-drop} La tecnica, nota in C++ come \emph{Resource Acquisition Is Initialization} (RAII), lega quindi la durata di una risorsa a quella del valore che la possiede.~\cite{rust-ownership} In Java, il GC libera la memoria in un momento non stabilito dal programmatore; per le altre risorse si usa l'istruzione \code{try}-with-resources, che al termine del blocco chiude gli oggetti che implementano \code{AutoCloseable}.~\cite[sezione 14.20.3]{java-statements}
+
+Il rilascio automatico pone però un problema. Una \code{String}, per esempio, conserva il testo in un'area di memoria allocata nello heap e mantiene nella variabile un puntatore a quell'area. Se l'assegnazione \code{let s2 = s1;} copiasse soltanto il puntatore, al termine dello scope entrambe le variabili tenterebbero di rilasciare la stessa memoria, provocando un doppio rilascio (\emph{double free}). Rust risolve il problema con il \emph{trasferimento} (\emph{move}): dopo l'assegnazione la proprietà passa a \code{s2} e \code{s1} non è più utilizzabile. Nel listato seguente, il compilatore rifiuta l'ultima riga con l'errore E0382.~\cite{rust-ownership}
+
+\begin{listatobreve}
+\begin{minted}{rust}
+let s1 = String::from("ciao");
+let s2 = s1; // la proprietà passa a s2
+println!("{s1}"); // errore: s1 non è più utilizzabile
+\end{minted}
+\end{listatobreve}
+
+In questo modo il rilascio spetta a un solo proprietario. Lo stesso accade quando un valore viene passato per valore a una funzione: la proprietà passa al parametro. I tipi semplici di dimensione nota, come gli interi e i booleani, implementano invece il trait \code{Copy}: l'assegnazione ne produce una copia e la variabile originale resta utilizzabile. Per duplicare anche i dati nello heap occorre richiederlo esplicitamente con il metodo \code{clone}.~\cite{rust-ownership} In Java, l'assegnazione di una variabile di tipo riferimento copia il riferimento: entrambe le variabili indicano lo stesso oggetto, mentre il rilascio resta compito del GC.
+
+Trasferire la proprietà a ogni utilizzo sarebbe però scomodo: una funzione che deve soltanto leggere un valore dovrebbe restituirlo al chiamante, per consentirgli di usarlo ancora. Una funzione può quindi ricevere un valore in \emph{prestito} (\emph{borrowing}), attraverso un riferimento: \code{\&T} indica un prestito condiviso, che consente soltanto la lettura, e \code{\&mut T} un prestito mutabile, che consente anche la modifica. Al termine del prestito il valore resta al proprietario, che rimane responsabile del suo rilascio.~\cite{rust-borrowing}
+
+Il compilatore impone una regola: in ogni momento possono esistere molti prestiti condivisi oppure un solo prestito mutabile dello stesso valore, ma non entrambi. Il listato seguente la viola.~\cite{rust-vectors}
+
+\begin{listatobreve}
+\begin{minted}{rust}
+let mut v = vec![1, 2, 3];
+let first = &v[0]; // prestito condiviso di un elemento
+v.push(4); // errore: serve un prestito mutabile di v
+println!("{first}");
+\end{minted}
+\end{listatobreve}
+
+L'aggiunta di un elemento può richiedere al vettore di spostare il proprio contenuto in un'area di memoria più grande: \code{first} indicherebbe allora memoria già rilasciata. Per questo il compilatore rifiuta il programma con l'errore E0502.~\cite{rust-vectors} In Java, un problema simile, cioè la modifica di una lista mentre la si percorre con un iteratore, viene rilevato soltanto durante l'esecuzione, con una \code{ConcurrentModificationException}, e solo nella misura del possibile (\emph{best-effort}).~\cite{java-cme} Le stesse regole impediscono inoltre le \emph{data race}, cioè gli accessi concorrenti non sincronizzati agli stessi dati, di cui almeno uno in scrittura.~\cite{rust-borrowing}
+
+Il compilatore deve infine garantire che un riferimento non venga usato dopo che il valore a cui punta ha cessato di esistere. Ogni riferimento ha perciò una durata di validità, detta \emph{lifetime}. Nelle firme più comuni le lifetime sono ricavate dal compilatore grazie a regole di elisione: nella firma \code{fn first\_word(text: \&str) -> \&str}, per esempio, il riferimento restituito non può essere usato oltre la durata del parametro. Quando la relazione non è deducibile, occorre esplicitarla con annotazioni come \code{'a}, che descrivono i vincoli tra le durate dei prestiti ma non prolungano la vita dei valori. La lifetime \code{'static} indica invece dati validi per tutta l'esecuzione del programma, come le stringhe letterali.~\cite{rust-lifetimes,rust-lifetime-elision}
+
+Nel codice \emph{safe}, queste regole escludono il doppio rilascio e l'uso di memoria già rilasciata. Non escludono invece i \emph{memory leak}: per esempio, due valori che si riferiscono a vicenda tramite contatori di riferimenti (\code{Rc}) possono non essere mai rilasciati. Prevenire del tutto i leak non rientra tra le garanzie di Rust, che li considera sicuri per la memoria.~\cite{rust-reference-cycles} Alcuni tipi della libreria standard offrono inoltre la \emph{mutabilità interna}, che consente di modificare un valore attraverso un riferimento condiviso, con controlli spostati in parte all'esecuzione.~\cite{rust-interior-mutability}
+
+\section{Struct, enum e pattern matching}
+\label{sec:rust-tipi}
+
+Rust non ha classi. I dati sono raccolti in tipi definiti con \code{struct}, mentre il comportamento è definito separatamente in blocchi \code{impl}. Un metodo riceve come primo parametro \code{self}, \code{\&self} o \code{\&mut self}, a seconda che acquisisca la proprietà del valore o lo riceva in prestito condiviso o mutabile; le funzioni associate prive di \code{self}, come \code{Timer::new} nel progetto, svolgono spesso il ruolo dei costruttori.~\cite{rust-methods} Non esiste l'ereditarietà tra struct: il riuso del codice passa per la composizione e per i trait (sezione~\ref{sec:rust-trait}).~\cite{rust-oop} In Java, invece, una classe riunisce campi e metodi e può estenderne un'altra; i \code{record} offrono una forma compatta per le classi che trasportano dati.~\cite[sezione 8.10]{java-classes}
+
+Gli \code{enum} di Rust elencano un insieme chiuso di varianti, ciascuna delle quali può contenere dati propri, diversi da quelli delle altre. Il listato seguente definisce una forma geometrica, che può essere un cerchio o un rettangolo, e ne calcola l'area con un \code{match}:
+
+\begin{listatobreve}
+\begin{minted}{rust}
+use std::f64::consts::PI;
+
+enum Shape {
+    Circle { radius: f64 },
+    Rectangle { width: f64, height: f64 },
+}
+
+fn area(shape: &Shape) -> f64 {
+    match shape {
+        Shape::Circle { radius } => PI * radius * radius,
+        Shape::Rectangle { width, height } => width * height,
+    }
+}
+\end{minted}
+\end{listatobreve}
+
+Il \code{match} confronta il valore con un pattern per ogni variante e ne estrae i dati: nel primo ramo, \code{radius} è il raggio del cerchio. Il compilatore verifica che i rami siano esaustivi, cioè che coprano tutti i casi possibili: se si aggiungesse una variante a \code{Shape}, il \code{match} di \code{area} non verrebbe compilato finché la nuova variante non fosse gestita. Un ramo generico \code{\_} copre invece tutti i casi non elencati, comprese eventuali varianti future.~\cite{rust-match} Quando interessa un solo caso, i costrutti \code{if let} e \code{let ... else} permettono di esaminarlo senza scrivere un \code{match} completo.~\cite{rust-if-let} La sezione~\ref{sec:modellazione} approfondisce questi tipi, detti algebrici, e il loro uso nel modello del timer.
+
+Gli \code{enum} di Java definiscono invece un insieme fisso di istanze di una stessa classe, che condividono quindi gli stessi campi.~\cite[sezione 8.9]{java-classes} Un insieme chiuso di alternative con dati diversi si può ottenere combinando interfacce \code{sealed} e \code{record}, distinguibili con il pattern matching di \code{switch}; il capitolo~\ref{cap:discussione} confronta i due approcci.~\cite{java-sealed,java-pattern-switch}
+
+\section{Assenza di valori ed errori}
+\label{sec:rust-errori}
+
+In Java, una variabile di tipo riferimento può contenere \code{null}; invocare un metodo di istanza attraverso un riferimento nullo provoca una \code{NullPointerException} durante l'esecuzione. Il solo tipo del riferimento non distingue quindi la presenza dall'assenza di un oggetto.~\cite{java-null-pointer-exception} In Rust, un riferimento valido non può essere nullo. L'assenza di un valore è rappresentata esplicitamente dal tipo generico \code{Option<T>}, un enum della libreria standard con le varianti \code{Some(T)}, che contiene un valore di tipo \code{T}, e \code{None}, che ne indica l'assenza. Poiché \code{Option<T>} e \code{T} sono tipi distinti, il valore contenuto si ottiene soltanto con un'operazione che preveda anche il caso \code{None}.~\cite{rust-option} Valori nulli esistono soltanto per i puntatori grezzi, il cui accesso ai dati richiede codice \code{unsafe}.~\cite{rust-null}
+
+Anche gli errori recuperabili sono rappresentati nei tipi. Una funzione che può fallire restituisce \code{Result<T, E>}, con le varianti \code{Ok(T)} per il successo ed \code{Err(E)} per l'errore. Il tipo è annotato con \code{\#[must\_use]}: scartare un risultato senza utilizzarlo produce normalmente un avviso del compilatore.~\cite{rust-result} In Java, invece, gli errori sono segnalati con eccezioni, che interrompono il normale flusso di esecuzione. Le eccezioni \emph{checked} devono essere gestite oppure dichiarate nella firma del metodo con \code{throws}; quelle \emph{unchecked}, cioè \code{RuntimeException}, \code{Error} e le loro sottoclassi, non richiedono né l'una né l'altra cosa.~\cite{java-exceptions} In Rust, l'errore è un normale valore restituito e compare sempre nella firma.
+
+Per propagare un errore al chiamante, Rust offre l'operatore \code{?}: applicato a un \code{Result}, estrae il valore contenuto in \code{Ok} oppure termina la funzione restituendo l'errore, convertito se necessario nel tipo di errore della funzione tramite il trait \code{From}.~\cite{rust-recoverable-errors} La funzione seguente somma due numeri forniti come testo e propaga l'eventuale errore di conversione:
+
+\begin{listatobreve}
+\begin{minted}{rust}
+use std::num::ParseIntError;
+
+fn total(a: &str, b: &str) -> Result<u64, ParseIntError> {
+    let a: u64 = a.trim().parse()?;
+    let b: u64 = b.trim().parse()?;
+    Ok(a + b)
+}
+\end{minted}
+\end{listatobreve}
+
+Le due dichiarazioni \code{let} usano lo shadowing: le nuove variabili di tipo \code{u64} nascondono i parametri testuali con lo stesso nome. Se una conversione fallisce, \code{?} restituisce l'errore e le righe successive non vengono eseguite. La propagazione, che in Java avviene implicitamente per le eccezioni, è qui visibile in ogni punto in cui può avvenire.
+
+Gli errori considerati non recuperabili provocano invece un \emph{panic}, che per impostazione predefinita stampa un messaggio, ripercorre lo stack del thread corrente rilasciando i valori incontrati (\emph{unwinding}) e termina il thread. Se il panic avviene nel thread principale, come nel Pomodoro Timer, termina l'intero programma.~\cite{rust-panic}\cite[sezione Current implementation]{rust-panic-macro} Anche i metodi \code{unwrap} ed \code{expect} generano un panic se applicati a un \code{Err} o, per \code{Option}, a un \code{None}: sono adatti ai casi in cui il fallimento indica un errore di programmazione, come nei test, ma non compaiono nella firma della funzione che li usa. Il panic ricorda quindi un'eccezione unchecked di Java, con la differenza che è riservato agli errori non recuperabili: quelli previsti si rappresentano con \code{Result}.
+
+\section{Trait e generici}
+\label{sec:rust-trait}
+
+Un \emph{trait} definisce un insieme di funzionalità, cioè di metodi, che un tipo deve offrire; può anche fornire implementazioni predefinite per alcuni di essi.~\cite{rust-traits} Il ruolo è simile a quello delle interfacce Java, che dichiarano metodi astratti e possono includere metodi \code{default}.~\cite{java-interfaces} Una differenza riguarda il punto in cui l'implementazione viene dichiarata. In Java una classe elenca le interfacce che implementa nella propria dichiarazione, tramite \code{implements}; in Rust l'implementazione è un blocco separato, \code{impl Trait for Tipo}, distinto dalla definizione del tipo. È quindi possibile implementare un trait anche per un tipo già esistente, nel rispetto di regole di coerenza discusse nel capitolo~\ref{cap:discussione}.~\cite{rust-traits}
+
+Alcuni trait della libreria standard possono essere implementati automaticamente con l'attributo \code{\#[derive]} (sezione~\ref{sec:rust-macro}): per esempio \code{Debug} fornisce una rappresentazione testuale per il debug, \code{Clone} e \code{Copy} consentono la duplicazione e \code{PartialEq} il confronto con \code{==}.~\cite{rust-derive} In Java, metodi come \code{equals} e \code{toString} sono invece ereditati da \code{Object} e ridefiniti a mano, oppure generati automaticamente per i \code{record}.~\cite[sezione 8.10]{java-classes}
+
+I trait servono anche a vincolare i tipi generici. Una funzione come \code{fn largest<T: PartialOrd>(list: \&[T]) -> \&T} accetta sequenze di elementi di qualunque tipo \code{T} confrontabile; la forma \code{impl Trait} permette di esprimere un vincolo analogo direttamente nel tipo di un parametro.~\cite{rust-traits} Il compilatore genera una versione specializzata del codice generico per ogni tipo concreto con cui viene usato (\emph{monomorfizzazione}): le chiamate sono risolte durante la compilazione e il codice generico non ha costi aggiuntivi durante l'esecuzione rispetto a quello scritto per i singoli tipi.~\cite[sezione Performance of Code Using Generics]{rust-generics} È un esempio di astrazione a costo zero. In Java, invece, i tipi generici sono sottoposti a cancellazione (\emph{type erasure}): in compilazione ogni variabile di tipo viene sostituita dalla cancellazione del suo primo vincolo, per esempio \code{Object}.~\cite[sezione 4.6]{java-types}
+
+Quando il tipo concreto è noto soltanto durante l'esecuzione, Rust permette di usare un \emph{trait object}, \code{dyn Trait}: la chiamata viene allora risolta in base al tipo effettivo del valore.~\cite{rust-trait-objects} È il comportamento abituale in Java, dove l'invocazione di un metodo di istanza attraverso un'interfaccia seleziona l'implementazione in base alla classe effettiva dell'oggetto.~\cite{java-method-invocation}
+
+\section{Closure e iteratori}
+\label{sec:rust-closure}
+
+Una \emph{closure} è una funzione anonima che può catturare le variabili dell'ambiente in cui è definita, come in \code{|x| x + offset}. A seconda dell'uso che ne fa, una closure cattura una variabile tramite un prestito condiviso, un prestito mutabile oppure acquisendone la proprietà; la parola chiave \code{move} impone quest'ultima modalità.~\cite[sezione Capture modes]{rust-closures} Le lambda di Java possono invece usare soltanto variabili locali \code{final} o \emph{effectively final}, cioè mai riassegnate: non possono quindi modificare le variabili locali che catturano.~\cite[sezione 15.27.2]{java-expressions}
+
+Il modo in cui una closure usa i valori catturati determina i trait che implementa. \code{FnOnce} consente una chiamata che consuma la closure, \code{FnMut} permette chiamate ripetute tramite un prestito mutabile e \code{Fn} tramite un prestito condiviso. Le tre categorie non sono mutuamente esclusive: tutte le closure implementano \code{FnOnce}, e quelle che implementano \code{Fn} implementano anche \code{FnMut}. Anche le normali funzioni implementano questi trait e possono quindi essere passate dove è richiesto uno di questi vincoli.~\cite[sezione Call traits and coercions]{rust-closures}
+
+Le closure sono usate spesso con gli iteratori. Un iteratore produce una sequenza di valori ed è pigro: non esegue alcun lavoro finché non viene consumato.~\cite{rust-iterators} Gli adattatori, come \code{map} e \code{filter}, ricevono una closure e producono un nuovo iteratore; per esempio, \code{v.iter().map(|x| x * 2).sum::<i32>()} somma i doppi degli elementi di \code{v}. Questa forma viene compilata in codice comparabile a quello di un ciclo scritto a mano: è un altro esempio di astrazione a costo zero.~\cite{rust-iterators-performance} Nel progetto, uno stile simile compare con \code{Option}, i cui metodi \code{and\_then} e \code{unwrap\_or} trasformano il valore senza un \code{match} esplicito (sezione~\ref{sec:ciclo-applicativo}).
+
+\section{Macro e attributi}
+\label{sec:rust-macro}
+
+Le macro invocate come funzioni si riconoscono dal punto esclamativo che segue il nome, come in \code{println!} o \code{vec!}; altre, come quelle usate tramite \code{\#[derive]}, si applicano invece nella forma di un attributo. A differenza delle funzioni, non vengono chiamate durante l'esecuzione: il compilatore le espande in codice prima di compilarlo. Ciò consente loro di fare cose che una funzione non può fare. La firma di una funzione deve dichiarare il numero e il tipo dei parametri, mentre una macro può accettare un numero variabile di argomenti: \code{println!("ciao")} ne riceve uno, \code{println!("ciao \{\}", nome)} due.~\cite{rust-macros} Comodità come questa sono così offerte dalle macro, senza estendere la sintassi delle funzioni ordinarie.
+
+L'espansione in compilazione permette anche controlli che altrimenti avverrebbero durante l'esecuzione. La stringa di formato di \code{println!} viene verificata dal compilatore: per esempio, un argomento non utilizzato dalla stringa produce un errore di compilazione.~\cite{rust-fmt} In Java, \code{String.format} accetta un numero variabile di argomenti, ma gli argomenti in eccesso vengono ignorati e quelli mancanti provocano un'eccezione soltanto durante l'esecuzione.~\cite{java-formatter} Nel progetto compaiono diverse macro della libreria standard: \code{eprintln!} per la diagnostica, \code{vec!} per costruire vettori e, nei test, \code{assert!}, \code{assert\_eq!} e \code{matches!}.
+
+Gli attributi, nella forma \code{\#[...]}, associano metadati a un elemento del programma e ne modificano il trattamento da parte del compilatore.~\cite{rust-attributes} Nel progetto, \code{\#[derive(...)]} genera le implementazioni dei trait indicati (sezione~\ref{sec:rust-trait}), mentre \code{\#[test]} e \code{\#[cfg(test)]} organizzano i test, come descritto nel capitolo~\ref{cap:testing}. La sintassi ricorda le annotazioni di Java, che però associano informazioni a un elemento senza avere effetti durante l'esecuzione; \code{\#[derive]} produce invece direttamente codice in compilazione.~\cite[sezione 9.7]{java-interfaces}
+
+% Pagina allungata di due righe, perché la tabella riassuntiva resti in questa
+% pagina invece di occupare da sola la successiva.
+\enlargethispage{2\baselineskip}
+\section{Riepilogo del confronto con Java}
+\label{sec:rust-confronto}
+
+La tabella~\ref{tab:rust-java} riassume il confronto tra Rust e Java per gli aspetti presentati nel capitolo.
+
+% Righe più compatte del solito, perché la tabella resti nella pagina della
+% sezione invece di occupare da sola la pagina successiva.
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \setlength{\extrarowheight}{1pt}
+    \caption{Confronto tra Rust e Java per gli aspetti presentati nel capitolo.}
+    \label{tab:rust-java}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}YY@{}}
+        \toprule
+        \textbf{Aspetto}       & \textbf{Rust}                                      & \textbf{Java}                       \\
+        \midrule
+        Memoria                & Regole di proprietà                       & Garbage collector                   \\
+        Altre risorse          & \code{Drop} a fine scope                  & \code{try}-with-resources           \\
+        Mutabilità             & Immutabile salvo \code{mut}               & Mutabile salvo \code{final}         \\
+        Condivisione           & Più \code{\&} o un solo \code{\&mut}      & Nessun vincolo                      \\
+        Assenza di valore      & \code{Option<T>}                          & \code{null}                         \\
+        Errori                 & \code{Result}, \code{?} e panic           & Eccezioni                           \\
+        Dati e metodi          & \code{struct} e \code{impl}               & Classi con ereditarietà             \\
+        Varianti               & \code{enum} e \code{match}                & \code{sealed} e \code{switch}       \\
+        Contratti              & Trait                                     & Interfacce                          \\
+        Generici               & Monomorfizzazione                         & Cancellazione dei tipi              \\
+        Funzioni anonime       & Closure                                   & Lambda                              \\
+        Metaprogrammazione     & Macro e \code{\#[derive]}                 & Annotazioni                         \\
+        Organizzazione         & Crate, moduli e Cargo                     & Package, Maven, Gradle              \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
