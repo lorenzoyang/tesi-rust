@@ -8,18 +8,18 @@ Come mostrato nel capitolo~\ref{cap:progettazione}, il sistema dei tipi permette
 
 I test automatici affiancano i controlli del compilatore verificando il comportamento del programma in scenari ripetibili. Aiutano a individuare errori logici e regressioni, ma il loro esito riguarda soltanto i casi e le proprietà controllati: non dimostra, in generale, l'assenza di errori. Nel Pomodoro Timer, le verifiche riguardano le regole del timer, l'interpretazione degli eventi, la configurazione, la vista, la collaborazione tra moduli e gli errori di avvio.
 
-Il supporto di base ai test è integrato in Rust e non richiede un framework esterno. Nel progetto, \code{cargo test} compila ed esegue i test unitari, di integrazione e della documentazione, presentati nelle sezioni seguenti.~\cite{rust-writing-tests,targets,rustdoc-documentation-tests}
+Il supporto di base ai test è integrato in Rust e non richiede un framework esterno. Nel progetto, \code{cargo test} compila ed esegue i test unitari, di integrazione e della documentazione, presentati nelle sezioni seguenti~\cite{rust-writing-tests,targets,rustdoc-documentation-tests}.
 
 Nei listati sono omessi gli import, le funzioni di supporto e gli altri elementi non necessari alla spiegazione, e il codice è riformattato per la larghezza della pagina. I frammenti vanno quindi letti nel contesto dei rispettivi sorgenti.
 
 \section{Organizzazione dei test nel progetto}
 \label{sec:organizzazione-test}
 
-I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:responsabilita} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre.~\cite{tests}
+I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:responsabilita} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre~\cite{tests}.
 
-L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test.~\cite{tests,rust-writing-tests}
+L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test~\cite{tests,rust-writing-tests}.
 
-I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:cargo}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati.~\cite[sezione Integration tests]{targets}
+I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:cargo}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati~\cite[sezione Integration tests]{targets}.
 
 I test della documentazione (\emph{documentation tests}, o \emph{doctest}) si trovano invece nei commenti di documentazione, sotto forma di esempi Rust, come illustrato nella sezione~\ref{sec:doctest}.
 
@@ -145,7 +145,7 @@ Nonostante i 10.000 secondi simulati tra i due \code{Tick}, il timer deve rimane
 
 La rappresentazione in memoria descritta nella sezione~\ref{sec:vista} permette di verificare anche l'interfaccia, confrontando il contenuto del \code{Buffer} con il risultato atteso.
 
-Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale.~\cite{ratatui-test-backend} La funzione di supporto \code{render} restituisce una copia del buffer, utilizzabile anche dopo la distruzione del terminale locale:
+Poiché \code{view} riceve un \code{\&Timer} e un \code{\&mut Frame}, il test usa \code{Terminal\textless{}\allowbreak{}TestBackend\textgreater{}}. La chiamata a \code{draw} fornisce il frame e il backend conserva il risultato senza scrivere sul terminale reale~\cite{ratatui-test-backend}. La funzione di supporto \code{render} restituisce una copia del buffer, utilizzabile anche dopo la distruzione del terminale locale:
 
 \begin{listatobreve}
 \begin{minted}{rust}
@@ -203,13 +203,13 @@ fn initial_view_shows_timer_and_commands_at_minimum_size() {
 Il rendering avviene alle dimensioni minime previste, pari a 60 \ensuremath{\times} 12 celle. In caso di fallimento, il messaggio indica la stringa mancante e riporta la schermata ottenuta.
 
 \Needspace{5\baselineskip}
-La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza tra buffer confronta celle e stili, mentre la ricerca di sottostringhe controlla i testi senza vincolare colori e posizioni esatte.~\cite{ratatui-buffer} Quest'ultimo criterio consente di modificare la disposizione dell'interfaccia mantenendo validi i test, purché i testi attesi rimangano presenti.
+La scelta dell'asserzione dipende dalla proprietà da verificare: l'uguaglianza tra buffer confronta celle e stili, mentre la ricerca di sottostringhe controlla i testi senza vincolare colori e posizioni esatte~\cite{ratatui-buffer}. Quest'ultimo criterio consente di modificare la disposizione dell'interfaccia mantenendo validi i test, purché i testi attesi rimangano presenti.
 
 \Needspace{24\baselineskip}
 \section{Test della documentazione}
 \label{sec:doctest}
 
-Gli esempi Rust nei commenti di documentazione, come quelli introdotti da \code{///}, possono essere eseguiti come test. Nel progetto, \code{cargo test} usa \code{rustdoc} per compilarli ed eseguirli: gli esempi illustrano così l'uso dell'API e ne verificano il risultato.~\cite{rustdoc-documentation-tests} Il seguente doctest di \code{update} mostra la sospensione del timer:
+Gli esempi Rust nei commenti di documentazione, come quelli introdotti da \code{///}, possono essere eseguiti come test. Nel progetto, \code{cargo test} usa \code{rustdoc} per compilarli ed eseguirli: gli esempi illustrano così l'uso dell'API e ne verificano il risultato~\cite{rustdoc-documentation-tests}. Il seguente doctest di \code{update} mostra la sospensione del timer:
 
 \begin{listatobreve}
 \begin{minted}{rust}
@@ -322,8 +322,8 @@ for expected in [
 }
 \end{minted}
 
-Cargo fornisce il percorso dell'eseguibile tramite la variabile d'ambiente \code{CARGO\_BIN\_EXE\_pomodoro-timer}, acquisita in fase di compilazione con \code{env!}.~\cite[sezione Integration tests]{targets}
+Cargo fornisce il percorso dell'eseguibile tramite la variabile d'ambiente \code{CARGO\_BIN\_EXE\_pomodoro-timer}, acquisita in fase di compilazione con \code{env!}~\cite[sezione Target Selection]{cargo-test}.
 
-La directory temporanea isola la configurazione; \code{current\_dir} la imposta come directory di lavoro del solo processo figlio. Con \code{stdin(Stdio::null())} il programma non riceve input; \code{output} lo avvia, attende la terminazione e raccoglie stato di uscita, standard output e standard error.~\cite[metodi \code{current\_dir}, \code{stdin} e \code{output}]{rust-command}
+La directory temporanea isola la configurazione; \code{current\_dir} la imposta come directory di lavoro del solo processo figlio. Con \code{stdin(Stdio::null())} il programma non riceve input; \code{output} lo avvia, attende la terminazione e raccoglie stato di uscita, standard output e standard error~\cite[metodi \code{current\_dir}, \code{stdin} e \code{output}]{rust-command}.
 
 Le asserzioni richiedono il codice di uscita 1, lo standard output vuoto e una diagnostica che identifichi il file, il campo e il motivo dell'errore. Il test copre questo caso di avvio fallito; non verifica una sessione interattiva né il ripristino del terminale.

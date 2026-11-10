@@ -1,4 +1,4 @@
-% Fonti dei capitoli 2, 3, 4 e 5, deduplicate per documento e versione.
+% Fonti dei capitoli da 2 a 6, deduplicate per documento e versione.
 % Autori e date non presenti nelle note originali non sono stati aggiunti.
 
 @misc{ratatui-reexport,
@@ -23,6 +23,12 @@
   key = {The Cargo Book: Cargo Targets},
   title = {{The Cargo Book: Cargo Targets}},
   howpublished = {\url{https://doc.rust-lang.org/cargo/reference/cargo-targets.html}}
+}
+
+@misc{cargo-test,
+  key = {The Cargo Book: cargo test},
+  title = {{The Cargo Book: \texttt{cargo test}}},
+  howpublished = {\url{https://doc.rust-lang.org/cargo/commands/cargo-test.html#target-selection}}
 }
 
 @misc{lock,
@@ -67,22 +73,10 @@
   howpublished = {\url{https://github.com/regexident/cargo-modules}}
 }
 
-@misc{external-tools,
-  key = {The Cargo Book: External Tools: Custom subcommands},
-  title = {{The Cargo Book: External Tools: Custom subcommands}},
-  howpublished = {\url{https://doc.rust-lang.org/cargo/reference/external-tools.html#custom-subcommands}}
-}
-
 @misc{visibility,
   key = {The Rust Reference: Visibility and privacy},
   title = {{The Rust Reference: Visibility and privacy}},
   howpublished = {\url{https://doc.rust-lang.org/reference/visibility-and-privacy.html}}
-}
-
-@misc{workspaces,
-  key = {The Cargo Book: Workspaces},
-  title = {{The Cargo Book: Workspaces}},
-  howpublished = {\url{https://doc.rust-lang.org/cargo/reference/workspaces.html}}
 }
 
 @misc{ratatui-backend-trait,
@@ -95,12 +89,6 @@
   key = {Documentazione di Ratatui 0.30.2: Terminal},
   title = {{Documentazione di Ratatui 0.30.2: \texttt{Terminal}}},
   howpublished = {\url{https://docs.rs/ratatui/0.30.2/ratatui/struct.Terminal.html}}
-}
-
-@misc{ratatui-backends,
-  key = {Ratatui: Backends},
-  title = {{Ratatui: Backends}},
-  howpublished = {\url{https://ratatui.rs/concepts/backends/}}
 }
 
 @misc{ratatui-event-handling,
@@ -230,15 +218,9 @@
 }
 
 @misc{ratatui-test-backend,
-  key = {Documentazione di Ratatui 0.30.2: TestBackend},
-  title = {{Documentazione di Ratatui 0.30.2: \texttt{TestBackend}}},
-  howpublished = {\url{https://docs.rs/ratatui/0.30.2/ratatui/backend/struct.TestBackend.html}}
-}
-
-@misc{rust-undefined-behavior,
-  key = {The Rust Reference: Behavior considered undefined},
-  title = {{The Rust Reference: Behavior considered undefined}},
-  howpublished = {\url{https://doc.rust-lang.org/reference/behavior-considered-undefined.html}}
+  key = {Documentazione di ratatui-core 0.1.2: TestBackend},
+  title = {{Documentazione di ratatui-core 0.1.2: \texttt{TestBackend}}},
+  howpublished = {\url{https://docs.rs/ratatui-core/0.1.2/ratatui_core/backend/struct.TestBackend.html}}
 }
 
 @misc{rust-writing-tests,
@@ -251,12 +233,6 @@
   key = {The rustdoc book: Documentation tests},
   title = {{The rustdoc book: Documentation tests}},
   howpublished = {\url{https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html}}
-}
-
-@misc{ratatui-counter-testing,
-  key = {Ratatui: Basic Counter App --- Testing the UI Output},
-  title = {{Ratatui: Basic Counter App --- Testing the UI Output}},
-  howpublished = {\url{https://ratatui.rs/tutorials/counter-app/basic-app/#testing-the-ui-output}}
 }
 
 @misc{rust-command,
@@ -337,16 +313,10 @@
   howpublished = {\url{https://docs.oracle.com/en/java/javase/21/language/pattern-matching-switch.html}}
 }
 
-@misc{java-null-pointer-exception,
-  key = {Java SE 21: NullPointerException},
-  title = {{Java SE 21: \texttt{NullPointerException}}},
-  howpublished = {\url{https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html}}
-}
-
-@misc{java-interfaces,
-  key = {The Java Language Specification, Java SE 21: Interfaces},
-  title = {{The Java Language Specification, Java SE 21: Interfaces}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html}}
+@misc{java-jls,
+  key = {The Java Language Specification, Java SE 21},
+  title = {{The Java Language Specification, Java SE 21}},
+  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/index.html}}
 }
 
 @misc{rust-implementations,
@@ -373,12 +343,6 @@
   howpublished = {\url{https://doc.rust-lang.org/book/ch18-02-trait-objects.html}}
 }
 
-@misc{java-method-invocation,
-  key = {The Java Language Specification, Java SE 21: Locate Method to Invoke},
-  title = {{The Java Language Specification, Java SE 21: Locate Method to Invoke}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.4}}
-}
-
 @misc{java-language-changes,
   key = {Java SE 21 Language Updates: Java Language Changes Summary},
   title = {{Java SE 21 Language Updates: Java Language Changes Summary}},
@@ -392,14 +356,14 @@
 }
 
 @misc{java-gc,
-  key = {Java SE 21: HotSpot Virtual Machine Garbage Collection Tuning Guide --- Introduction},
-  title = {{Java SE 21: HotSpot Virtual Machine Garbage Collection Tuning Guide --- Introduction}},
+  key = {Java SE 21: HotSpot Virtual Machine Garbage Collection Tuning Guide --- Introduction to Garbage Collection Tuning},
+  title = {{Java SE 21: HotSpot Virtual Machine Garbage Collection Tuning Guide --- Introduction to Garbage Collection Tuning}},
   howpublished = {\url{https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html}}
 }
 
 @misc{rust-iterators-performance,
-  key = {The Rust Programming Language: Comparing Performance: Loops vs. Iterators},
-  title = {{The Rust Programming Language: Comparing Performance: Loops vs. Iterators}},
+  key = {The Rust Programming Language: Performance in Loops vs. Iterators},
+  title = {{The Rust Programming Language: Performance in Loops vs. Iterators}},
   howpublished = {\url{https://doc.rust-lang.org/book/ch13-04-performance.html}}
 }
 
@@ -415,12 +379,6 @@
   howpublished = {\url{https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html}}
 }
 
-@misc{java-types,
-  key = {The Java Language Specification, Java SE 21: Types, Values, and Variables},
-  title = {{The Java Language Specification, Java SE 21: Types, Values, and Variables}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html}}
-}
-
 @misc{rust-data-types,
   key = {The Rust Programming Language: Data Types},
   title = {{The Rust Programming Language: Data Types}},
@@ -431,12 +389,6 @@
   key = {The Rust Programming Language: Functions},
   title = {{The Rust Programming Language: Functions}},
   howpublished = {\url{https://doc.rust-lang.org/book/ch03-03-how-functions-work.html}}
-}
-
-@misc{java-statements,
-  key = {The Java Language Specification, Java SE 21: Blocks, Statements, and Patterns},
-  title = {{The Java Language Specification, Java SE 21: Blocks, Statements, and Patterns}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html}}
 }
 
 @misc{rust-drop,
@@ -457,6 +409,12 @@
   howpublished = {\url{https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ConcurrentModificationException.html}}
 }
 
+@misc{rust-slices,
+  key = {The Rust Programming Language: The Slice Type},
+  title = {{The Rust Programming Language: The Slice Type}},
+  howpublished = {\url{https://doc.rust-lang.org/book/ch04-03-slices.html}}
+}
+
 @misc{rust-reference-cycles,
   key = {The Rust Programming Language: Reference Cycles Can Leak Memory},
   title = {{The Rust Programming Language: Reference Cycles Can Leak Memory}},
@@ -464,8 +422,8 @@
 }
 
 @misc{rust-methods,
-  key = {The Rust Programming Language: Method Syntax},
-  title = {{The Rust Programming Language: Method Syntax}},
+  key = {The Rust Programming Language: Methods},
+  title = {{The Rust Programming Language: Methods}},
   howpublished = {\url{https://doc.rust-lang.org/book/ch05-03-method-syntax.html}}
 }
 
@@ -475,22 +433,10 @@
   howpublished = {\url{https://doc.rust-lang.org/book/ch18-01-what-is-oo.html}}
 }
 
-@misc{java-classes,
-  key = {The Java Language Specification, Java SE 21: Classes},
-  title = {{The Java Language Specification, Java SE 21: Classes}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html}}
-}
-
 @misc{rust-if-let,
   key = {The Rust Programming Language: Concise Control Flow with if let and let...else},
   title = {{The Rust Programming Language: Concise Control Flow with \texttt{if let} and \texttt{let...else}}},
   howpublished = {\url{https://doc.rust-lang.org/book/ch06-03-if-let.html}}
-}
-
-@misc{java-exceptions,
-  key = {The Java Language Specification, Java SE 21: Exceptions},
-  title = {{The Java Language Specification, Java SE 21: Exceptions}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html}}
 }
 
 @misc{rust-panic,
@@ -509,12 +455,6 @@
   key = {The Rust Programming Language: Generic Data Types},
   title = {{The Rust Programming Language: Generic Data Types}},
   howpublished = {\url{https://doc.rust-lang.org/book/ch10-01-syntax.html}}
-}
-
-@misc{java-expressions,
-  key = {The Java Language Specification, Java SE 21: Expressions},
-  title = {{The Java Language Specification, Java SE 21: Expressions}},
-  howpublished = {\url{https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html}}
 }
 
 @misc{rust-iterators,

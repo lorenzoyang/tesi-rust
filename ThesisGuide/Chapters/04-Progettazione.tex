@@ -92,7 +92,7 @@ Questa scelta può essere rappresentata concettualmente come una \emph{tagged un
     \label{fig:sum-type}
 \end{figure}
 
-Gli schemi omettono gli eventuali byte di riempimento (\emph{padding}) necessari per l'allineamento e non indicano la dimensione complessiva dei tipi. Con la rappresentazione predefinita di Rust, l'ordine dei campi e la codifica del discriminante possono differire da quelli illustrati: il discriminante è un'informazione logica che non richiede necessariamente uno spazio separato in memoria.~\cite{rust-enums,rust-layout}
+Gli schemi omettono gli eventuali byte di riempimento (\emph{padding}) necessari per l'allineamento e non indicano la dimensione complessiva dei tipi. Con la rappresentazione predefinita di Rust, l'ordine dei campi e la codifica del discriminante possono differire da quelli illustrati: il discriminante è un'informazione logica che non richiede necessariamente uno spazio separato in memoria~\cite{rust-enums,rust-layout}.
 
 Nel Pomodoro Timer, i campi di \code{TimerState::Running} formano un prodotto all'interno del tipo somma: \code{remaining} conserva il tempo residuo e \code{last\_update} l'istante dell'ultimo aggiornamento, necessario a calcolare il tempo da sottrarre. Il residuo è così disponibile anche alla vista. \code{Paused} conserva soltanto \code{remaining}, mentre \code{Ready} e \code{Completed} non contengono dati temporali. La fase e la configurazione restano negli altri campi di \code{Timer}.
 
@@ -162,26 +162,26 @@ pub fn message_from_event(event: Event) -> Option<Message> {
 }
 \end{minted}
 
-La funzione considera soltanto gli eventi di tastiera classificati come \code{KeyEventKind::Press}; scarta quelli classificati come \code{Repeat} o \code{Release} e le combinazioni di tasti non previste.~\cite{crossterm-key-kind}
+La funzione considera soltanto gli eventi di tastiera classificati come \code{KeyEventKind::Press}; scarta quelli classificati come \code{Repeat} o \code{Release} e le combinazioni di tasti non previste~\cite{crossterm-key-kind}.
 
 Per esempio, \code{Message::Quit} può derivare dalla pressione di \code{q} oppure di \code{Ctrl+C}: \code{update} gestisce la richiesta di uscita senza distinguere i tasti. Una nuova combinazione di tasti può essere associata allo stesso messaggio modificando soltanto \code{input}.
 
 Per proteggere la logica delle transizioni, i campi di \code{Timer} sono privati. Campi pubblici o setter generici permetterebbero agli altri moduli di modificare lo stato senza passare da \code{update}.
 
-Il modulo \code{update} è un sottomodulo di \code{timer}, perché in Rust gli elementi privati sono accessibili al modulo che li definisce e ai suoi discendenti. \code{timer::update} può quindi accedere ai campi di \code{Timer}, mentre \code{ui} e \code{input}, esterni a questa gerarchia, non possono accedervi direttamente.~\cite{visibility}
+Il modulo \code{update} è un sottomodulo di \code{timer}, perché in Rust gli elementi privati sono accessibili al modulo che li definisce e ai suoi discendenti. \code{timer::update} può quindi accedere ai campi di \code{Timer}, mentre \code{ui} e \code{input}, esterni a questa gerarchia, non possono accedervi direttamente~\cite{visibility}.
 
 L'accesso non è riservato esclusivamente a \code{update}: è consentito anche a \code{timer} e ai suoi eventuali altri discendenti. Concentrare le transizioni in \code{update} resta dunque una scelta architetturale, non un vincolo imposto integralmente dal compilatore.
 
-In \code{lib.rs}, la dichiarazione \code{pub use timer::update;} riesporta il modulo alla radice della libreria, rendendolo accessibile anche tramite \code{pomodoro\_timer::update}. Il binario e i test di integrazione possono quindi importare la funzione omonima da \code{pomodoro\_timer::update::update}. La riesportazione non sposta il modulo: \code{update} resta figlio di \code{timer} e mantiene l'accesso ai campi privati del modello.~\cite{visibility}
+In \code{lib.rs}, la dichiarazione \code{pub use timer::update;} riesporta il modulo alla radice della libreria, rendendolo accessibile anche tramite \code{pomodoro\_timer::update}. Il binario e i test di integrazione possono quindi importare la funzione omonima da \code{pomodoro\_timer::update::update}. La riesportazione non sposta il modulo: \code{update} resta figlio di \code{timer} e mantiene l'accesso ai campi privati del modello~\cite{visibility}.
 
-Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}.~\cite{tests}
+Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}~\cite{tests}.
 
 \section{Un adattamento della Elm Architecture}
 \label{sec:elm-architecture}
 
-Questa organizzazione si ispira alla Elm Architecture, o TEA, che distingue tre ruoli: un modello per lo stato, una funzione di aggiornamento che reagisce ai messaggi e una vista. Nel progetto corrispondono a \code{Timer}, \code{update} e \code{view}; il modulo \code{tui} coordina l'interazione con il terminale.~\cite{elm-architecture}
+Questa organizzazione si ispira alla Elm Architecture, o TEA, che distingue tre ruoli: un modello per lo stato, una funzione di aggiornamento che reagisce ai messaggi e una vista. Nel progetto corrispondono a \code{Timer}, \code{update} e \code{view}; il modulo \code{tui} coordina l'interazione con il terminale~\cite{elm-architecture}.
 
-Si tratta di un adattamento: in Elm l'aggiornamento produce un nuovo modello secondo un approccio immutabile, mentre nel progetto \code{update} modifica quello esistente attraverso \code{\&mut Timer}, senza acquisirne la proprietà. Questa scelta si adatta al ciclo sequenziale del progetto e non è imposta da Rust; è presentata anche nella documentazione di Ratatui.~\cite{ratatui-tea}
+Si tratta di un adattamento: in Elm l'aggiornamento produce un nuovo modello secondo un approccio immutabile, mentre nel progetto \code{update} modifica quello esistente attraverso \code{\&mut Timer}, senza acquisirne la proprietà. Questa scelta si adatta al ciclo sequenziale del progetto e non è imposta da Rust; è presentata anche nella documentazione di Ratatui~\cite{ratatui-tea}.
 
 Il prestito mutabile garantisce a \code{update} un accesso esclusivo al modello (sezione~\ref{sec:rust-proprieta}). Terminato l'aggiornamento, il coordinatore passa alla vista un riferimento condiviso, \code{\&Timer}, per leggerne lo stato.
 
@@ -261,13 +261,13 @@ fn next_event() -> io::Result<Option<Event>> {
 \end{minted}
 \end{listatobreve}
 
-\code{event::poll} verifica la disponibilità di un evento, attendendo fino al timeout richiesto. Se restituisce \code{Ok(true)}, la successiva chiamata a \code{event::read} può acquisire l'evento senza un'ulteriore attesa bloccante. Se restituisce \code{Ok(false)} al termine del timeout, \code{next\_event} restituisce \code{Ok(None)}. Gli eventuali errori vengono propagati al chiamante.~\cite{crossterm-poll}
+\code{event::poll} verifica la disponibilità di un evento, attendendo fino al timeout richiesto. Se restituisce \code{Ok(true)}, la successiva chiamata a \code{event::read} può acquisire l'evento senza un'ulteriore attesa bloccante. Se restituisce \code{Ok(false)} al termine del timeout, \code{next\_event} restituisce \code{Ok(None)}. Gli eventuali errori vengono propagati al chiamante~\cite{crossterm-poll}.
 
 L'attesa limitata permette al ciclo di proseguire anche senza input. I 100 millisecondi limitano il polling, ma non fissano la durata dell'intera iterazione, che comprende anche aggiornamento e disegno.
 
 L'istante corrente viene rilevato dopo l'attesa, così che il conto alla rovescia includa anche il tempo trascorso nel polling. L'espressione \code{and\_then(message\_from\_event)} converte poi l'eventuale evento in un messaggio: se manca un evento o la conversione restituisce \code{None}, \code{unwrap\_or(Message::Tick)} seleziona \code{Tick}, che richiede soltanto l'aggiornamento temporale. Il timer può quindi avanzare dopo un timeout o un evento ignorato, come un tasto non previsto o un ridimensionamento.
 
-Nella classificazione della documentazione di Ratatui, questa organizzazione corrisponde all'approccio \emph{Centralized catching, message passing}: gli eventi vengono acquisiti in un punto e tradotti in messaggi applicativi, trasmessi qui mediante normali chiamate a funzione.~\cite[sezione Centralized catching, message passing]{ratatui-event-handling} Lettura, aggiornamento e disegno avvengono sullo stesso thread; le operazioni devono quindi terminare rapidamente, per non ritardare la lettura degli eventi successivi e l'aggiornamento della vista.
+Nella classificazione della documentazione di Ratatui, questa organizzazione corrisponde all'approccio \emph{Centralized catching, message passing}: gli eventi vengono acquisiti in un punto e tradotti in messaggi applicativi, trasmessi qui mediante normali chiamate a funzione~\cite[sezione Centralized catching, message passing]{ratatui-event-handling}. Lettura, aggiornamento e disegno avvengono sullo stesso thread; le operazioni devono quindi terminare rapidamente, per non ritardare la lettura degli eventi successivi e l'aggiornamento della vista.
 
 \subsection{Aggiornamento del modello}
 \label{sec:aggiornamento}
@@ -350,9 +350,9 @@ fn advance_time(timer: &mut Timer, now: Instant) -> Option<Phase> {
 }
 \end{minted}
 
-\code{advance\_time} interviene soltanto nello stato \code{Running}. Il costrutto \code{if let} permette di estrarre il residuo e l'istante dell'ultimo aggiornamento; il metodo \code{duration\_since} calcola il tempo trascorso da quell'istante a \code{now}.~\cite{rust-instant}
+\code{advance\_time} interviene soltanto nello stato \code{Running}. Il costrutto \code{if let} permette di estrarre il residuo e l'istante dell'ultimo aggiornamento; il metodo \code{duration\_since} calcola il tempo trascorso da quell'istante a \code{now}~\cite{rust-instant}.
 
-L'intervallo viene sottratto dal residuo mediante \code{saturating\_sub}. Questa operazione restituisce una durata nulla quando il tempo trascorso supera quello rimanente, evitando che la sottrazione produca un risultato negativo, non rappresentabile con \code{Duration}.~\cite[metodo \code{saturating\_sub}]{rust-duration}
+L'intervallo viene sottratto dal residuo mediante \code{saturating\_sub}. Questa operazione restituisce una durata nulla quando il tempo trascorso supera quello rimanente, evitando che la sottrazione produca un risultato negativo, non rappresentabile con \code{Duration}~\cite[metodo \code{saturating\_sub}]{rust-duration}.
 
 Se il residuo è nullo, la funzione imposta \code{Completed}; altrimenti mantiene \code{Running}, memorizza il residuo aggiornato e imposta \code{last\_update} a \code{now}.
 
@@ -367,7 +367,7 @@ La vista rappresenta lo stato al termine di \code{update}, dopo l'elaborazione d
 \subsection{Vista e rendering immediate mode}
 \label{sec:vista}
 
-La funzione \code{view} costruisce l'interfaccia a partire dallo stato aggiornato. Ratatui adotta il paradigma \emph{immediate mode rendering}: a ogni chiamata di disegno l'applicazione descrive nuovamente l'interfaccia desiderata. Nei sistemi \emph{retained mode}, invece, il framework conserva gli elementi dell'interfaccia, di cui si aggiornano le proprietà. Nel Pomodoro Timer, \code{view} costruisce i widget ricavando dal modello testi, colori e indicazioni dei comandi.~\cite{ratatui-rendering}
+La funzione \code{view} costruisce l'interfaccia a partire dallo stato aggiornato. Ratatui adotta il paradigma \emph{immediate mode rendering}: a ogni chiamata di disegno l'applicazione descrive nuovamente l'interfaccia desiderata. Nei sistemi \emph{retained mode}, invece, il framework conserva gli elementi dell'interfaccia, di cui si aggiornano le proprietà. Nel Pomodoro Timer, \code{view} costruisce i widget ricavando dal modello testi, colori e indicazioni dei comandi~\cite{ratatui-rendering}.
 
 Il coordinatore richiede il disegno dopo ogni aggiornamento, salvo la richiesta di uscita o un errore, anche quando lo stato visibile è rimasto invariato.
 
@@ -395,10 +395,10 @@ pub fn view(timer: &Timer, frame: &mut Frame) {
 
 La vista riceve il modello attraverso un riferimento condiviso, \code{\&Timer}, senza modificarlo né rilevare nuovamente l'istante corrente: il tempo visualizzato è quello determinato dall'ultimo aggiornamento.
 
-La ricostruzione dell'interfaccia avviene inizialmente in memoria. La closure passata a \code{terminal.draw} riceve un \code{Frame}, attraverso il quale vengono renderizzati i widget. Il frame fornisce accesso all'area di disegno e a un buffer intermedio: \code{frame.render\_widget} fa scrivere il contenuto del widget in questo buffer, senza produrre immediatamente l'output sul terminale.~\cite[metodo \code{render\_widget}]{ratatui-frame}
+La ricostruzione dell'interfaccia avviene inizialmente in memoria. La closure passata a \code{terminal.draw} riceve un \code{Frame}, attraverso il quale vengono renderizzati i widget. Il frame fornisce accesso all'area di disegno e a un buffer intermedio: \code{frame.render\_widget} fa scrivere il contenuto del widget in questo buffer, senza produrre immediatamente l'output sul terminale~\cite[metodo \code{render\_widget}]{ratatui-frame}.
 
-Il tipo \code{Buffer} rappresenta una griglia di celle. Ogni \code{Cell} conserva un simbolo e informazioni di stile, come i colori del testo e dello sfondo. Il buffer descrive il contenuto desiderato della schermata, indipendentemente dalle operazioni con cui il backend lo visualizza sul terminale.~\cite{ratatui-buffer} È una struttura in memoria, distinta dall'alternate screen del terminale introdotto nella sezione~\ref{sec:ratatui}.
+Il tipo \code{Buffer} rappresenta una griglia di celle. Ogni \code{Cell} conserva un simbolo e informazioni di stile, come i colori del testo e dello sfondo. Il buffer descrive il contenuto desiderato della schermata, indipendentemente dalle operazioni con cui il backend lo visualizza sul terminale~\cite{ratatui-buffer}. È una struttura in memoria, distinta dall'alternate screen del terminale introdotto nella sezione~\ref{sec:ratatui}.
 
-Ratatui conserva la rappresentazione precedente in un secondo buffer: terminata la closure di disegno, confronta i due buffer e invia al backend soltanto le differenze, riducendo le operazioni di output sul terminale.~\cite{ratatui-rendering-internals} Ricostruire l'intera vista a ogni disegno, come richiede il paradigma immediate mode, non comporta quindi riscrivere l'intero terminale.
+Ratatui conserva la rappresentazione precedente in un secondo buffer: terminata la closure di disegno, confronta i due buffer e invia al backend soltanto le differenze, riducendo le operazioni di output sul terminale~\cite{ratatui-rendering-internals}. Ricostruire l'intera vista a ogni disegno, come richiede il paradigma immediate mode, non comporta quindi riscrivere l'intero terminale.
 
 Il buffer risultante permette anche di verificare la vista nei test, come illustrato nella sezione~\ref{sec:test-vista}.
