@@ -76,7 +76,7 @@ Il file \code{Cargo.toml} contiene i metadati del package e le dichiarazioni del
 
 Il Pomodoro Timer è organizzato in un \emph{package}, descritto da un file \code{Cargo.toml} e composto da uno o più crate. Un \emph{crate} è un'unità di compilazione di Rust e può essere di due tipi: un \textbf{binary crate}, che produce un programma eseguibile, oppure un \textbf{library crate}, che fornisce funzionalità utilizzabili da altri crate.
 
-Ogni crate possiede un file sorgente iniziale, chiamato \emph{crate root}, dal quale il compilatore parte per costruire il relativo albero dei moduli~\cite{crates}.
+Ogni crate possiede un file sorgente iniziale, chiamato \emph{crate root}, dal quale il compilatore parte per costruire il relativo albero dei moduli~\cite[sezione 7.1]{rust-book}.
 
 Per convenzione, \code{src/main.rs} è il crate root del binario principale e \code{src/lib.rs} è quello della libreria. Il binario e la libreria sono due \emph{target} di Cargo, cioè elementi che possono essere compilati; anche i test di integrazione sono target~\cite{targets}.
 
@@ -91,13 +91,13 @@ La figura~\ref{fig:struttura-con-lib} mostra la disposizione dei file e delle ca
     \label{fig:struttura-con-lib}
 \end{figure}
 
-Questa organizzazione permette ai test di integrazione di importare l'API della libreria e verificarne il comportamento come utilizzatori esterni. L'eseguibile può invece essere verificato avviandolo come processo, come illustrato nel capitolo~\ref{cap:testing}~\cite{tests}.
+Questa organizzazione permette ai test di integrazione di importare l'API della libreria e verificarne il comportamento come utilizzatori esterni. L'eseguibile può invece essere verificato avviandolo come processo, come illustrato nel capitolo~\ref{cap:testing}~\cite[sezione 11.3]{rust-book}.
 
 \Needspace{10\baselineskip}
 \subsection{Moduli e organizzazione dei sorgenti}
 \label{sec:moduli}
 
-All'interno di ciascun crate, i moduli organizzano gli elementi del programma e ne controllano la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}~\cite{modules}.
+All'interno di ciascun crate, i moduli organizzano gli elementi del programma e ne controllano la visibilità. È utile distinguere due operazioni: dichiarare un modulo mediante \code{mod} e portare un nome nello scope mediante \code{use}~\cite[sezione 7.2]{rust-book}.
 
 La semplice presenza di file Rust nella directory \code{src/}, come \code{timer.rs} e \code{config.rs}, non li include automaticamente nel crate: i moduli corrispondenti devono essere collegati al suo albero dei moduli.
 
@@ -109,7 +109,7 @@ pub mod timer;
 \end{minted}
 \end{listatobreve}
 
-Nel progetto, il contenuto del modulo si trova in \code{src/timer.rs}. La dichiarazione usa il nome del modulo, senza l'estensione \code{.rs}~\cite{modules,module-files}.
+Nel progetto, il contenuto del modulo si trova in \code{src/timer.rs}. La dichiarazione usa il nome del modulo, senza l'estensione \code{.rs}~\cite[sezione 7.2]{rust-book}~\cite{module-files}.
 
 I moduli possono a loro volta dichiarare sottomoduli con la stessa sintassi. Nel progetto, \code{src/timer.rs} contiene:
 
@@ -121,7 +121,7 @@ pub mod update;
 
 Questa dichiarazione introduce \code{update} come sottomodulo di \code{timer}, con il contenuto in \code{src/timer/update.rs}. La gerarchia dipende quindi dal modulo in cui compare la dichiarazione, mentre \code{pub} ne specifica la visibilità~\cite{module-files,visibility}.
 
-La parola chiave \code{use} svolge un ruolo diverso: consente di riferirsi a un elemento attraverso un nome più breve nello scope corrente, rispettando le regole di visibilità. Non sostituisce la dichiarazione \code{mod} necessaria a includere un modulo locale definito in un altro file~\cite{modules}.
+La parola chiave \code{use} svolge un ruolo diverso: consente di riferirsi a un elemento attraverso un nome più breve nello scope corrente, rispettando le regole di visibilità. Non sostituisce la dichiarazione \code{mod} necessaria a includere un modulo locale definito in un altro file~\cite[sezione 7.2]{rust-book}.
 
 \Needspace{12\baselineskip}
 L'albero dei moduli del library crate del Pomodoro Timer è il seguente. La rappresentazione è ottenuta con lo strumento \code{cargo-modules}, nascondendo funzioni, tipi e trait~\cite{cargo-modules}.
@@ -138,7 +138,7 @@ crate pomodoro_timer
 \end{lstlisting}
 \end{listatobreve}
 
-Il binary crate contiene invece soltanto il modulo radice. I nomi dei file \code{main.rs} e \code{lib.rs} non introducono ulteriori livelli nell'albero dei rispettivi crate~\cite{modules}.
+Il binary crate contiene invece soltanto il modulo radice. I nomi dei file \code{main.rs} e \code{lib.rs} non introducono ulteriori livelli nell'albero dei rispettivi crate~\cite[sezione 7.2]{rust-book}.
 
 Nell'albero tutti i moduli risultano pubblici; rendere pubblico un modulo non rende però automaticamente pubblici gli elementi che contiene~\cite{visibility}.
 

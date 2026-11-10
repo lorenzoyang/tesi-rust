@@ -8,16 +8,16 @@ Come mostrato nel capitolo~\ref{cap:progettazione}, il sistema dei tipi permette
 
 I test automatici affiancano i controlli del compilatore verificando il comportamento del programma in scenari ripetibili. Aiutano a individuare errori logici e regressioni, ma il loro esito riguarda soltanto i casi e le proprietà controllati: non dimostra, in generale, l'assenza di errori. Nel Pomodoro Timer, le verifiche riguardano le regole del timer, l'interpretazione degli eventi, la configurazione, la vista, la collaborazione tra moduli e gli errori di avvio.
 
-Il supporto di base ai test è integrato in Rust e non richiede un framework esterno. Nel progetto, \code{cargo test} compila ed esegue i test unitari, di integrazione e della documentazione, presentati nelle sezioni seguenti~\cite{rust-writing-tests,targets,rustdoc-documentation-tests}.
+Il supporto di base ai test è integrato in Rust e non richiede un framework esterno. Nel progetto, \code{cargo test} compila ed esegue i test unitari, di integrazione e della documentazione, presentati nelle sezioni seguenti~\cite[sezione 11.1]{rust-book}~\cite{targets,rustdoc-documentation-tests}.
 
 Nei listati sono omessi gli import, le funzioni di supporto e gli altri elementi non necessari alla spiegazione, e il codice è riformattato per la larghezza della pagina. I frammenti vanno quindi letti nel contesto dei rispettivi sorgenti.
 
 \section{Organizzazione dei test nel progetto}
 \label{sec:organizzazione-test}
 
-I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:responsabilita} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre~\cite{tests}.
+I test unitari (\emph{unit tests}) sono normalmente raccolti in un sottomodulo \code{tests}, vicino al codice da verificare. Le regole di visibilità illustrate nella sezione~\ref{sec:responsabilita} consentono a questo sottomodulo di accedere anche agli elementi privati del modulo padre~\cite[sezione 11.3]{rust-book}.
 
-L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test~\cite{tests,rust-writing-tests}.
+L'attributo \code{\#[cfg(test)]} include il sottomodulo soltanto nella compilazione del crate in modalità di test; \code{\#[test]} identifica le funzioni da eseguire. La libreria standard fornisce le macro \code{assert!} e \code{assert\_eq!}, che controllano rispettivamente una condizione e l'uguaglianza tra due valori. Nei test qui presentati, un'asserzione fallita genera un panic e fa fallire il test~\cite[sezioni 11.1 e 11.3]{rust-book}.
 
 I test di integrazione (\emph{integration tests}) risiedono nella directory \code{tests/}, secondo le convenzioni di Cargo illustrate nella sezione~\ref{sec:cargo}. I file \code{tests/integration.rs} e \code{tests/startup.rs} sono compilati come crate separati: possono utilizzare l'API pubblica della libreria, ma non accedere direttamente ai suoi elementi privati~\cite[sezione Integration tests]{targets}.
 

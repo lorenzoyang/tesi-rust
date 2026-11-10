@@ -174,7 +174,7 @@ L'accesso non è riservato esclusivamente a \code{update}: è consentito anche a
 
 In \code{lib.rs}, la dichiarazione \code{pub use timer::update;} riesporta il modulo alla radice della libreria, rendendolo accessibile anche tramite \code{pomodoro\_timer::update}. Il binario e i test di integrazione possono quindi importare la funzione omonima da \code{pomodoro\_timer::update::update}. La riesportazione non sposta il modulo: \code{update} resta figlio di \code{timer} e mantiene l'accesso ai campi privati del modello~\cite{visibility}.
 
-Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}~\cite{tests}.
+Le stesse regole di visibilità consentono ai test unitari in un sottomodulo di accedere agli elementi privati, come discusso nel capitolo~\ref{cap:testing}~\cite[sezione 11.3]{rust-book}.
 
 \section{Un adattamento della Elm Architecture}
 \label{sec:elm-architecture}
