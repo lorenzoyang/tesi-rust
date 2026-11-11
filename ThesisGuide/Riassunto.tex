@@ -1,0 +1,101 @@
+% !TEX program = pdflatex
+% Riassunto di una pagina dell'elaborato finale, richiesto per la consegna.
+% Documento autonomo: non dipende da Thesis.tex né da Typesetting.tex.
+% Compilazione: latexmk -pdf -interaction=nonstopmode -halt-on-error Riassunto.tex
+\documentclass[11pt,a4paper,parskip=half]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+% Stessi caratteri della tesi (ClassicThesis): Palatino e Bera Mono.
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.85]{beramono}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{a4paper,hmargin=2.3cm,vmargin=2cm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Riassunto: Progettazione, sviluppo e testing in Rust: un caso di studio},
+  pdfauthor={Lorenzo Yang},
+  pdflang={it-IT}}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+\frenchspacing
+\pagestyle{empty}
+
+\begin{center}
+  {\scshape Università degli Studi di Firenze}\\
+  Scuola di Scienze Matematiche, Fisiche e Naturali\\
+  Corso di Laurea in Informatica\\[1ex]
+  {\small Riassunto dell'elaborato finale -- Anno Accademico 2025--2026}\\[2.5ex]
+  {\Large\bfseries Progettazione, sviluppo e testing in Rust:\\[0.3ex]
+    un caso di studio}\\[2.5ex]
+  \begin{tabular}{@{}rl@{}}
+    Candidato: & Lorenzo Yang \\
+    Relatore:  & Prof.\ Lorenzo Bettini
+      (\href{mailto:lorenzo.bettini@unifi.it}{\code{lorenzo.bettini@unifi.it}}) \\
+  \end{tabular}
+\end{center}
+
+% \hrule in modo verticale: con parskip=half una \rule larga \linewidth
+% dentro un paragrafo sporgerebbe di 1em (\parfillskip di KOMA-Script).
+\hrule height 0.4pt
+\vspace{1ex}
+
+Rust è un linguaggio compilato, pensato anche per la programmazione di
+sistema, che affida al compilatore la verifica di proprietà altrove
+controllate soltanto durante l'esecuzione o lasciate alla disciplina del
+programmatore: la memoria è gestita senza \emph{garbage collector} attraverso
+regole di proprietà, un riferimento valido non può essere nullo e gli errori
+recuperabili compaiono nelle firme delle funzioni. La tesi esamina come queste
+caratteristiche influenzino la progettazione, lo sviluppo e il testing di un
+programma, chiedendosi quali proprietà siano garantite dai controlli del
+compilatore e quali restino responsabilità del programmatore e dei test
+automatici.
+
+La domanda è affrontata attraverso un caso di studio volutamente piccolo: un
+Pomodoro Timer, applicazione con interfaccia testuale eseguita nel terminale,
+che alterna fasi di concentrazione e di pausa mediante un conto alla rovescia,
+reagisce ai comandi dell'utente e valida un file di configurazione opzionale.
+Dopo una sintesi delle caratteristiche del linguaggio condotta per confronto
+con Java (proprietà e prestito, \code{struct}, \code{enum} e \emph{pattern
+matching}, \code{Option} e \code{Result}, trait, generici e closure), la tesi
+presenta i requisiti dell'applicazione e gli strumenti utilizzati: Cargo,
+l'organizzazione del codice in crate e moduli e la libreria Ratatui.
+
+Nella progettazione, lo stato del timer è rappresentato con tipi di dato
+algebrici: associando i dati alle varianti di un \code{enum}, combinazioni
+incoerenti come un timer in esecuzione privo del riferimento temporale non
+sono rappresentabili. I campi del modello sono privati e le transizioni sono
+concentrate in un'unica funzione di aggiornamento; il ciclo applicativo segue
+un adattamento della Elm Architecture (modello, aggiornamento, vista), in cui
+l'aggiornamento modifica il modello attraverso un prestito mutabile anziché
+produrne uno nuovo.
+
+Il testing usa gli strumenti integrati nel linguaggio: test unitari, test
+della documentazione e test di integrazione, compreso l'avvio dell'eseguibile
+come processo separato. La funzione di aggiornamento riceve l'istante corrente
+come argomento e il ciclo riceve come parametri le operazioni di lettura degli
+eventi, di rilevazione del tempo e di disegno; insieme al buffer in memoria in
+cui Ratatui costruisce l'interfaccia, queste scelte permettono di verificare le
+regole del timer, il ciclo applicativo e la vista senza un terminale
+interattivo né attese reali.
+
+Il caso di studio mostra dove passa il confine. Il compilatore verifica ciò
+che i tipi esprimono: l'assenza di un valore e la possibilità di un errore
+compaiono nelle firme, la modifica del modello richiede un accesso esclusivo e
+ogni \code{match} deve coprire tutti i casi. Non verifica invece l'intervallo
+ammesso per le durate, il calcolo del tempo residuo, la correttezza delle
+transizioni e il contenuto dei messaggi di errore, che dipendono dalla logica
+applicativa e sono affidati ai test. Il prezzo delle garanzie è l'esplicitezza:
+i contratti vanno definiti nei tipi prima di comporre le operazioni e
+modificarli può richiedere di adeguare il codice che ne dipende.
+
+Queste osservazioni valgono entro i limiti di un programma piccolo e
+sequenziale: un approfondimento naturale sarebbe una variante concorrente
+dell'applicazione, in cui i vincoli del sistema di proprietà incidono
+maggiormente sulla progettazione.
+
+\end{document}
