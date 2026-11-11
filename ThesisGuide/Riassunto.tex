@@ -1,48 +1,57 @@
 % !TEX program = pdflatex
 % Riassunto di una pagina dell'elaborato finale, richiesto per la consegna.
-% Documento autonomo: non dipende da Thesis.tex né da Typesetting.tex.
+% Documento autonomo: riprende lo stile di Thesis.tex (ClassicThesis) senza
+% dipendere da Typesetting.tex, che richiede minted e listings.
 % Compilazione: latexmk -pdf -interaction=nonstopmode -halt-on-error Riassunto.tex
-\documentclass[11pt,a4paper,parskip=half]{scrartcl}
+\documentclass[11pt,a4paper]{scrartcl}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[italian]{babel}
-% Stessi caratteri della tesi (ClassicThesis): Palatino e Bera Mono.
-\usepackage[sc]{mathpazo}
-\usepackage[scaled=0.85]{beramono}
-\usepackage{microtype}
+% Stesso stile della tesi: Palatino con interlinea 1.05, Bera Mono, maiuscolo
+% spaziato per i titoli e colori dei collegamenti.
+\usepackage[beramono]{classicthesis}
+% Una pagina sola: margini più stretti di quelli della tesi.
 \usepackage{geometry}
 \geometry{a4paper,hmargin=2.3cm,vmargin=2cm}
-\usepackage[hidelinks]{hyperref}
 \hypersetup{
   pdftitle={Riassunto: Progettazione, sviluppo e testing in Rust: un caso di studio},
   pdfauthor={Lorenzo Yang},
   pdflang={it-IT}}
 
-\newcommand{\code}[1]{\texttt{#1}}
+% Codice in linea come in Typesetting.tex.
+\definecolor{inlinecode}{RGB}{35,60,85}
+\DeclareRobustCommand{\code}[1]{\leavevmode{\upshape\ttfamily\bfseries\color{inlinecode}#1}}
 
 \begin{document}
 \frenchspacing
 \pagestyle{empty}
 
+% Intestazione ricalcata sul frontespizio (FrontMatter/TitlePage.tex).
 \begin{center}
-  {\scshape Università degli Studi di Firenze}\\
+  \spacedlowsmallcaps{Università degli Studi di Firenze}\\[0.5ex]
   Scuola di Scienze Matematiche, Fisiche e Naturali\\
   Corso di Laurea in Informatica\\[1ex]
   {\small Riassunto dell'elaborato finale -- Anno Accademico 2025--2026}\\[2.5ex]
-  {\Large\bfseries Progettazione, sviluppo e testing in Rust:\\[0.3ex]
-    un caso di studio}\\[2.5ex]
+  {\large\color{Maroon}%
+    \spacedallcaps{Progettazione, sviluppo e testing in Rust:}\\
+    \spacedallcaps{un caso di studio}}\\[2.5ex]
   \begin{tabular}{@{}rl@{}}
-    Candidato: & Lorenzo Yang \\
-    Relatore:  & Prof.\ Lorenzo Bettini
-      (\href{mailto:lorenzo.bettini@unifi.it}{\code{lorenzo.bettini@unifi.it}}) \\
+    Candidato: & \spacedlowsmallcaps{Lorenzo Yang}
+      (\href{mailto:lorenzo.yang@edu.unifi.it}{\texttt{lorenzo.yang@edu.unifi.it}}) \\
+    Relatore:  & \textit{Lorenzo Bettini}
+      (\href{mailto:lorenzo.bettini@unifi.it}{\texttt{lorenzo.bettini@unifi.it}}) \\
   \end{tabular}
 \end{center}
 
-% \hrule in modo verticale: con parskip=half una \rule larga \linewidth
-% dentro un paragrafo sporgerebbe di 1em (\parfillskip di KOMA-Script).
 \hrule height 0.4pt
-\vspace{1ex}
+\vspace{2.5ex}
+
+% Capoversi separati da uno spazio verticale invece del rientro.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.2ex plus 0.3ex minus 0.2ex}
+% Interlinea leggermente più ampia di quella della tesi (1.05).
+\linespread{1.08}\selectfont
 
 Rust è un linguaggio compilato, pensato anche per la programmazione di
 sistema, che affida al compilatore la verifica di proprietà altrove
