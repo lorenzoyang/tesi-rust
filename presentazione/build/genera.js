@@ -156,7 +156,7 @@ const PAROLE_CHIAVE = new Set([
 
 // Una riga di codice -> frammenti colorati. Gli spazi diventano spazi non
 // separabili: il codice non va a capo e i rientri sono conservati.
-function evidenzia(riga, chiaro) {
+function evidenzia(riga, chiaro, grassetto = false) {
   const normale = chiaro ? C.accent6 : TESTO;
   const chiave = chiaro ? C.accent2 : ACCENTO;
   const commento = chiaro ? C.accent4 : GRIGIO;
@@ -167,16 +167,16 @@ function evidenzia(riga, chiaro) {
     const testo = p.replace(/ /g, " ");
     const ultimo = out[out.length - 1];
     if (ultimo && ultimo.options.color === colore) ultimo.text += testo;
-    else out.push({ text: testo, options: { color: colore } });
+    else out.push({ text: testo, options: grassetto && colore !== commento ? { color: colore, bold: true } : { color: colore } });
   }
   if (out.length === 0) out.push({ text: " ", options: { color: normale } });
   return out;
 }
 
-function righeDiCodice(righe, chiaro) {
+function righeDiCodice(righe, chiaro, grassetto = false) {
   const out = [];
   righe.forEach((riga, i) => {
-    const pezzi = evidenzia(riga, chiaro);
+    const pezzi = evidenzia(riga, chiaro, grassetto);
     if (i < righe.length - 1) pezzi[pezzi.length - 1].options.breakLine = true;
     out.push(...pezzi);
   });
@@ -206,30 +206,80 @@ function codice(slide, { x, y, w, righe, etichetta, corpo = 15 }) {
 }
 
 // Esito della compilazione sotto un riquadro di codice.
-function esito(slide, { x, y, w, errore, testo }) {
-  const larg = errore ? 1.42 : 1.02;
+// Le etichette descrivono sempre il codice del riquadro sopra:
+//   "errore"  NON COMPILA, rosso ruggine: il compilatore rifiuta il codice;
+//   "ma"      COMPILA, MA, grigio con contorno: il compilatore lo accetta,
+//             ma il problema resta (in esecuzione o nella logica);
+//   "compila" COMPILA, verde: il codice è corretto.
+// Il verde compare soltanto qui, come colore con un significato preciso.
+const VERDE = "3D7A4F";
+const ESITI = {
+  errore: { testo: "NON COMPILA", larg: 1.42, fondo: ACCENTO, colore: BIANCO },
+  ma: { testo: "COMPILA, MA", larg: 1.42, fondo: BIANCO, colore: GRIGIO, bordo: GRIGIO },
+  compila: { testo: "COMPILA", larg: 1.02, fondo: VERDE, colore: BIANCO },
+};
+function esito(slide, { x, y, w, tipo, testo }) {
+  const e = ESITI[tipo];
+  if (!e) throw new Error(`esito sconosciuto: ${tipo}`);
+  const larg = e.larg;
   const forma = {
     shape: pres.ShapeType.roundRect, x, y, w: larg, h: 0.3, rectRadius: 0.15,
-    fill: { color: errore ? ACCENTO : BIANCO },
-    color: errore ? BIANCO : GRIGIO, bold: true, fontSize: 10.5, charSpacing: 1,
+    fill: { color: e.fondo },
+    color: e.colore, bold: true, fontSize: 10.5, charSpacing: 1,
     align: "center", valign: "middle", margin: 0, lang: "it-IT",
   };
-  if (!errore) forma.line = { color: GRIGIO, width: 1 };
-  slide.addText(errore ? "NON COMPILA" : "COMPILA", forma);
+  if (e.bordo) forma.line = { color: e.bordo, width: 1 };
+  slide.addText(e.testo, forma);
   scrivi(slide, testo, { x: x + larg + 0.15, y, w: w - larg - 0.15, h: 0.3, fontSize: 14.5, valign: "middle" });
 }
 
-// Riquadro chiaro «nel timer»: firma reale del progetto e una nota.
+// Riquadro chiaro «nel timer»: codice reale del progetto, con una nota sotto
+// oppure con i commenti nel codice stesso (slide 4 e 5).
 function nelTimer(slide, { x, y, w, h, righe, nota, corpo = 14 }) {
   scheda(slide, { x, y, w, h, nome: "Riquadro nel timer" });
   slide.addText("// nel timer", { x: x + 0.22, y: y + 0.14, w: w - 0.44, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
   const hCodice = righe.length * altezzaRiga(corpo);
-  slide.addText(righeDiCodice(righe, false), {
+  slide.addText(righeDiCodice(righe, false, true), {
     x: x + 0.22, y: y + 0.47, w: w - 0.44, h: hCodice,
-    fontFace: MONO, fontSize: corpo, color: TESTO, bold: true, lineSpacingMultiple: INTERLINEA,
+    fontFace: MONO, fontSize: corpo, color: TESTO, lineSpacingMultiple: INTERLINEA,
     margin: 0, valign: "top", isTextBox: true,
   });
   if (nota) scrivi(slide, nota, { x: x + 0.22, y: y + 0.55 + hCodice, w: w - 0.44, h: h - 0.65 - hCodice, fontSize: 15, color: GRIGIO });
+}
+
+// Slide 4 e 5: tre fasce nell'ordine del discorso. In alto il concetto, al
+// centro Rust e Java affiancati con i loro esiti alla stessa altezza, in fondo
+// il riquadro «nel timer» a tutta larghezza, nella stessa posizione in entrambe.
+const Y_CONFRONTO = 3.25;
+const Y_NEL_TIMER = 5.5;
+const H_NEL_TIMER = 1.22;
+const W_COLONNA = (LARGH - 0.21) / 2; // 5,96: come le colonne della slide 7
+
+// Fascia del concetto: una scheda chiara a tutta larghezza, divisa in colonne.
+// Ogni voce ha un titolo (in monospazio color ruggine se `mono`) e una riga di testo.
+function concetto(slide, { y = Y0, h = 0.85, voci }) {
+  scheda(slide, { x: X0, y, w: LARGH, h, nome: "Scheda concetto" });
+  const margine = 0.3;
+  const wCol = (LARGH - 2 * margine) / voci.length;
+  voci.forEach((v, i) => {
+    const x = X0 + margine + i * wCol;
+    const w = wCol - 0.25;
+    if (v.mono) {
+      slide.addText(v.titolo, { x, y: y + 0.12, w, h: 0.34, fontFace: MONO, fontSize: 18, bold: true, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+    } else {
+      scrivi(slide, v.titolo, { x, y: y + 0.12, w, h: 0.34, fontSize: 17, bold: true, valign: "middle" });
+    }
+    scrivi(slide, v.testo, { x, y: y + 0.46, w, h: 0.3, fontSize: 15.5, color: GRIGIO, valign: "middle" });
+  });
+}
+
+// Fascia del confronto: due riquadri di codice affiancati, ciascuno con il suo esito.
+function confronto(slide, colonne) {
+  colonne.forEach((c, i) => {
+    const x = X0 + i * (W_COLONNA + 0.21);
+    const h = codice(slide, { x, y: Y_CONFRONTO, w: W_COLONNA, etichetta: c.etichetta, righe: c.righe });
+    esito(slide, { x, y: Y_CONFRONTO + h + 0.1, w: W_COLONNA, tipo: c.tipo, testo: c.testo });
+  });
 }
 
 function freccia(slide, { x, y, w = 0, h = 0, flipH = false, flipV = false, punta = true, colore = GRIGIO }) {
@@ -338,32 +388,40 @@ pres.addSection({ title: "Il linguaggio" });
     titolo: "Ownership: ogni valore ha un solo proprietario",
     messaggio: "Il rilascio spetta a un solo proprietario: è automatico e prevedibile.",
   });
-  const wSx = 7.2;
-  let y = Y0;
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
-    'let s1 = String::from("ciao");',
-    "let s2 = s1;       // la proprietà passa a s2",
-    'println!("{s1}");  // errore: s1 non è più utilizzabile',
+  concetto(s, { voci: [
+    { titolo: "Un solo proprietario", testo: "ogni valore ne ha uno alla volta" },
+    { titolo: "Rilascio a fine blocco", testo: "senza garbage collector" },
+    { titolo: "Assegnazione = move", testo: "la proprietà passa a `s2`" },
   ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: true, testo: "`error[E0382]`: uso di un valore dopo il trasferimento" });
-  y += 0.75;
-  const ySeconda = y; // seconda riga: il riquadro Java e la scheda a destra partono alla stessa altezza
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Java", righe: [
-    'String s1 = "ciao";',
-    "String s2 = s1;          // copia il riferimento",
-    "System.out.println(s1);  // valido: stesso oggetto",
-  ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: false, testo: "due riferimenti allo stesso oggetto; lo libera il garbage collector" });
-
-  const xDx = 8.1;
-  const wDx = 4.63;
-  elenco(s, [
-    "Ogni valore ha un solo proprietario.",
-    "A fine blocco il valore è rilasciato, senza garbage collector.",
-    "L'assegnazione trasferisce la proprietà: è un move.",
-  ], { x: xDx, y: Y0, w: wDx, h: 2.15, fontSize: 18 });
-  // La scheda finisce dove finisce l'esito sotto il riquadro Java (y + 0,1 + 0,3).
-  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["let mut timer = Timer::new(config);"], nota: "la variabile `timer` di `main` lo possiede; le altre funzioni lo ricevono in prestito." });
+  confronto(s, [
+    {
+      etichetta: "Rust",
+      righe: [
+        'let s1 = String::from("ciao");',
+        "let s2 = s1;       // la proprietà passa a s2",
+        'println!("{s1}");  // errore: s1 non è valida',
+      ],
+      tipo: "errore",
+      testo: "`error[E0382]`: uso dopo il trasferimento",
+    },
+    {
+      etichetta: "Java",
+      righe: [
+        'String s1 = "ciao";',
+        "String s2 = s1;         // copia il riferimento",
+        "System.out.println(s1); // valido",
+      ],
+      tipo: "compila",
+      testo: "lo libera il garbage collector",
+    },
+  ]);
+  nelTimer(s, {
+    x: X0, y: Y_NEL_TIMER, w: LARGH, h: H_NEL_TIMER,
+    righe: [
+      "let mut timer = Timer::new(config);   // il timer appartiene alla variabile timer",
+      "match tui::run(&mut timer) { .. }     // le altre funzioni lo ricevono in prestito",
+    ],
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -376,36 +434,41 @@ pres.addSection({ title: "Il linguaggio" });
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
     messaggio: "Un valore si può prestare: in lettura a molti, in scrittura a uno solo.",
   });
-  const wSx = 7.2;
-  let y = Y0;
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
-    "let mut v = vec![1, 2, 3];",
-    "let first = &v[0];  // prestito condiviso",
-    "v.push(4);          // errore: serve un prestito mutabile",
-    'println!("{first}");',
+  concetto(s, { voci: [
+    { titolo: "&T", mono: true, testo: "prestito condiviso: molti lettori" },
+    { titolo: "&mut T", mono: true, testo: "prestito mutabile: un solo scrittore" },
   ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: true, testo: "`error[E0502]`: prestito mutabile durante un prestito condiviso" });
-  y += 0.75;
-  const ySeconda = y; // seconda riga: il riquadro Java e la scheda a destra partono alla stessa altezza
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Java", righe: [
-    "for (Integer x : list) {",
-    "    list.add(4);    // modifica durante il ciclo",
-    "}",
-  ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: false, testo: "ma in esecuzione: `ConcurrentModificationException`" });
-
-  const xDx = 8.1;
-  const wDx = 4.63;
-  // Prima riga: la scheda della regola è alta quanto il riquadro Rust con il suo esito.
-  const hRegola = ySeconda - 0.35 - Y0;
-  scheda(s, { x: xDx, y: Y0, w: wDx, h: hRegola, nome: "Scheda regola" });
-  [["&T", "prestito condiviso", "molti lettori"], ["&mut T", "prestito mutabile", "un solo scrittore"]].forEach(([tipo, nome, chi], i) => {
-    const yy = Y0 + (hRegola - 1.43) / 2 + i * 0.78;
-    s.addText(tipo, { x: xDx + 0.22, y: yy, w: 1.2, h: 0.65, fontFace: MONO, fontSize: 19, bold: true, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-    scrivi(s, nome, { x: xDx + 1.45, y: yy + 0.02, w: wDx - 1.65, h: 0.32, fontSize: 17, bold: true, valign: "middle" });
-    scrivi(s, chi, { x: xDx + 1.45, y: yy + 0.33, w: wDx - 1.65, h: 0.3, fontSize: 16, color: GRIGIO, valign: "middle" });
+  confronto(s, [
+    {
+      etichetta: "Rust",
+      righe: [
+        "let mut v = vec![1, 2, 3];",
+        "let first = &v[0];  // prestito condiviso",
+        "v.push(4);          // errore: v è in prestito",
+        'println!("{first}");',
+      ],
+      tipo: "errore",
+      testo: "`error[E0502]`: due prestiti in conflitto",
+    },
+    {
+      etichetta: "Java",
+      righe: [
+        "for (Integer x : list) {",
+        "    list.add(4);  // modifica nel ciclo",
+        "}",
+        "// lancia ConcurrentModificationException",
+      ],
+      tipo: "ma",
+      testo: "l'errore compare solo in esecuzione",
+    },
+  ]);
+  nelTimer(s, {
+    x: X0, y: Y_NEL_TIMER, w: LARGH, h: H_NEL_TIMER,
+    righe: [
+      "fn update(timer: &mut Timer, ..)   // prestito mutabile: modifica il timer",
+      "fn view(timer: &Timer, ..)         // prestito condiviso: lo legge soltanto",
+    ],
   });
-  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["fn update(timer: &mut Timer, ..)", "fn view(timer: &Timer, ..)"], nota: "`update` modifica il modello; `view` lo legge soltanto." });
 }
 
 // ---------------------------------------------------------------------------
@@ -428,14 +491,14 @@ pres.addSection({ title: "Il linguaggio" });
     "}                 // qui x viene rilasciata",
     'println!("{r}");  // errore: r indicherebbe x',
   ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: true, testo: "`error[E0597]`: `x` non vive abbastanza a lungo" });
+  esito(s, { x: X0, y: y + 0.1, w: wSx, tipo: "errore", testo: "`error[E0597]`: `x` non vive abbastanza a lungo" });
   y += 0.75;
   const ySeconda = y; // seconda riga: il riquadro e la scheda a destra partono alla stessa altezza
   y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
     "fn first_word(text: &str) -> &str            // dedotto",
     "fn first_word<'a>(text: &'a str) -> &'a str  // annotato",
   ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: false, testo: "le due firme sono equivalenti" });
+  esito(s, { x: X0, y: y + 0.1, w: wSx, tipo: "compila", testo: "le due firme sono equivalenti" });
 
   const xDx = 8.1;
   const wDx = 4.63;
@@ -494,38 +557,46 @@ pres.addSection({ title: "Il linguaggio" });
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
     messaggio: "I dati stanno dentro la variante a cui appartengono.",
   });
-  const wSx = 5.9;
-  const hSx = codice(s, { x: X0, y: Y0, w: wSx, etichetta: "Rust · nel timer", righe: [
-    "enum TimerState {",
-    "    Ready,",
-    "    Running {",
-    "        remaining: Duration,",
-    "        last_update: Instant,",
-    "    },",
-    "    Paused {",
-    "        remaining: Duration,",
-    "    },",
-    "    Completed,",
-    "}",
+  concetto(s, { voci: [
+    { titolo: "In Java", testo: "un `enum` elenca costanti" },
+    { titolo: "In Rust", testo: "ogni variante porta i propri dati" },
+    { titolo: "Nel timer", testo: "`Running` richiede entrambi i dati" },
   ] });
-  esito(s, { x: X0, y: Y0 + hSx + 0.1, w: wSx, errore: true, testo: "`Running` senza `last_update`: `error[E0063]`" });
-
-  const xDx = 6.8;
-  const wDx = 5.93;
-  scrivi(s, "L'alternativa: campi che possono mancare", { x: xDx, y: Y0, w: wDx, h: 0.4, fontFace: TITOLI, fontSize: 19, valign: "middle" });
-  const hDx = codice(s, { x: xDx, y: Y0 + 0.5, w: wDx, etichetta: "Rust · ipotesi", righe: [
-    "struct Timer {",
-    "    state: StateKind,",
-    "    remaining: Option<Duration>,",
-    "    last_update: Option<Instant>,",
-    "}",
-  ] });
-  esito(s, { x: xDx, y: Y0 + 0.5 + hDx + 0.1, w: wDx, errore: false, testo: "anche con stato in esecuzione e istante assente" });
-  elenco(s, [
-    "Java: un `enum` elenca costanti.",
-    "Rust: ogni variante porta i propri dati.",
-    "`Running` richiede sempre tempo residuo e ultimo istante.",
-  ], { x: xDx, y: Y0 + 0.5 + hDx + 0.62, w: wDx, h: 1.6, fontSize: 17, spazio: 6 });
+  // Stesso tentativo nei due riquadri: un timer in esecuzione senza istante.
+  confronto(s, [
+    {
+      etichetta: "Rust · nel timer",
+      righe: [
+        "enum TimerState {",
+        "    Ready,",
+        "    Running { remaining: Duration,",
+        "              last_update: Instant },",
+        "    Paused { remaining: Duration },",
+        "    Completed,",
+        "}",
+        "// Running senza last_update",
+        "let s = TimerState::Running { remaining };",
+      ],
+      tipo: "errore",
+      testo: "`error[E0063]`: manca il campo `last_update`",
+    },
+    {
+      etichetta: "Rust · alternativa",
+      righe: [
+        "// campi che possono mancare",
+        "struct Timer {",
+        "    state: StateKind,",
+        "    remaining: Option<Duration>,",
+        "    last_update: Option<Instant>,",
+        "}",
+        "// in esecuzione, ma senza istante",
+        "let t = Timer { state: StateKind::Running,",
+        "    remaining: None, last_update: None };",
+      ],
+      tipo: "ma",
+      testo: "lo stato è incoerente",
+    },
+  ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -551,16 +622,22 @@ pres.addSection({ title: "Il linguaggio" });
     "    TimerState::Completed => /* avvia l'altra fase */,",
     "};",
   ] });
-  esito(s, { x: X0, y: Y0 + h + 0.1, w: wSx, errore: true, testo: "se aggiungo uno stato e non lo gestisco: `error[E0004]`" });
+  // Ipotesi, non esito del codice mostrato: un commento, non un'etichetta.
+  s.addText("// se aggiungo uno stato e non lo gestisco: error[E0004]", { x: X0, y: Y0 + h + 0.1, w: wSx, h: 0.3, fontFace: MONO, fontSize: 14, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
 
   const xDx = 8.35;
   const wDx = 4.38;
-  elenco(s, [
+  // Punti distribuiti in modo uniforme dalla prima all'ultima riga del codice.
+  const voci = [
     "Il `match` estrae i dati della variante.",
     "Deve coprire tutti i casi: è esaustivo.",
     "Un ramo `_` copre anche i casi futuri.",
     "Java 21: interfacce `sealed` e `switch`.",
-  ], { x: xDx, y: Y0, w: wDx, h: 3.3, fontSize: 18, spazio: 16 });
+  ];
+  const hVoce = 0.36;
+  const yPrima = Y0 + 0.24;
+  const passo = (h - 0.48 - hVoce) / (voci.length - 1);
+  voci.forEach((voce, i) => elenco(s, [voce], { x: xDx, y: yPrima + i * passo, w: wDx, h: hVoce, fontSize: 18, spazio: 0 }));
   scheda(s, { x: X0, y: 6.02, w: LARGH, h: 0.7, nome: "Scheda confine" });
   scrivi(s, "Il compilatore verifica che i casi ci siano tutti. Che ogni ramo sia corretto lo verificano i test.", {
     x: X0 + 0.3, y: 6.02, w: LARGH - 0.6, h: 0.7, fontSize: 17, valign: "middle",
