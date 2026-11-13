@@ -317,7 +317,7 @@ pres.addSection({ title: "Apertura" });
     x: X0 + 0.3, y: Y0 + 0.17, w: LARGH - 0.6, h: 0.95, fontFace: TITOLI, fontSize: 21, para: { paraSpaceAfter: 4 },
   });
   elenco(s, [
-    "Pomodoro Timer: un'applicazione per il terminale, con interfaccia testuale.",
+    "Pomodoro Timer: un'applicazione per il terminale, con interfaccia testuale costruita con Ratatui.",
     "Due fasi, concentrazione e pausa, con un conto alla rovescia.",
     "Comandi: Spazio avvia, sospende e riprende; `r` azzera; `q` esce.",
     "File di configurazione opzionale, controllato all'avvio.",
@@ -334,7 +334,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 1 di 6",
+    etichetta: "// il linguaggio · 1 di 7",
     titolo: "Ownership: ogni valore ha un solo proprietario",
     messaggio: "Il rilascio spetta a un solo proprietario: è automatico e prevedibile.",
   });
@@ -363,7 +363,7 @@ pres.addSection({ title: "Il linguaggio" });
     "L'assegnazione trasferisce la proprietà: è un move.",
   ], { x: xDx, y: Y0, w: wDx, h: 2.15, fontSize: 18 });
   // La scheda finisce dove finisce l'esito sotto il riquadro Java (y + 0,1 + 0,3).
-  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["let mut timer = Timer::new(config);"], nota: "`main` possiede il timer; le altre funzioni lo ricevono in prestito." });
+  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["let mut timer = Timer::new(config);"], nota: "la variabile `timer` di `main` lo possiede; le altre funzioni lo ricevono in prestito." });
 }
 
 // ---------------------------------------------------------------------------
@@ -372,7 +372,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 2 di 6",
+    etichetta: "// il linguaggio · 2 di 7",
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
     messaggio: "Un valore si può prestare: in lettura a molti, in scrittura a uno solo.",
   });
@@ -409,12 +409,52 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 6. Option e Result
+// 6. Lifetime
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 3 di 6",
+    etichetta: "// il linguaggio · 3 di 7",
+    titolo: "Lifetime: un prestito non dura più del valore",
+    messaggio: "Un riferimento non si può usare dopo il rilascio del valore.",
+  });
+  const wSx = 7.2;
+  let y = Y0;
+  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
+    "let r;",
+    "{",
+    "    let x = 5;",
+    "    r = &x;",
+    "}                 // qui x viene rilasciata",
+    'println!("{r}");  // errore: r indicherebbe x',
+  ] });
+  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: true, testo: "`error[E0597]`: `x` non vive abbastanza a lungo" });
+  y += 0.75;
+  const ySeconda = y; // seconda riga: il riquadro e la scheda a destra partono alla stessa altezza
+  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
+    "fn first_word(text: &str) -> &str            // dedotto",
+    "fn first_word<'a>(text: &'a str) -> &'a str  // annotato",
+  ] });
+  esito(s, { x: X0, y: y + 0.1, w: wSx, errore: false, testo: "le due firme sono equivalenti" });
+
+  const xDx = 8.1;
+  const wDx = 4.63;
+  elenco(s, [
+    "Ogni riferimento ha una durata di validità: il lifetime.",
+    "Java: il garbage collector non libera un oggetto ancora in uso.",
+    "`'a` descrive il vincolo, ma non allunga la vita del valore.",
+  ], { x: xDx, y: Y0, w: wDx, h: ySeconda - 0.25 - Y0, fontSize: 18 });
+  // La scheda finisce dove finisce l'esito sotto il secondo riquadro (y + 0,1 + 0,3).
+  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["pub fn label(self) -> &'static str"], nota: "«Concentrazione», «Pausa»: stringhe letterali, valide per tutto il programma." });
+}
+
+// ---------------------------------------------------------------------------
+// 7. Option e Result
+// ---------------------------------------------------------------------------
+{
+  const s = nuovaSlide({
+    sezione: "Il linguaggio",
+    etichetta: "// il linguaggio · 4 di 7",
     titolo: "Option e Result: assenza ed errori nelle firme",
     messaggio: "Ciò che può mancare o fallire è dichiarato nel tipo restituito.",
   });
@@ -445,12 +485,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 7. Enum con dati
+// 8. Enum con dati
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 4 di 6",
+    etichetta: "// il linguaggio · 5 di 7",
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
     messaggio: "I dati stanno dentro la variante a cui appartengono.",
   });
@@ -489,12 +529,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 8. Pattern matching
+// 9. Pattern matching
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 5 di 6",
+    etichetta: "// il linguaggio · 6 di 7",
     titolo: "Pattern matching: il compilatore controlla tutti i casi",
     messaggio: "Dimenticare un caso è un errore di compilazione.",
   });
@@ -528,12 +568,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 9. Trait
+// 10. Trait
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 6 di 6",
+    etichetta: "// il linguaggio · 7 di 7",
     titolo: "Trait: più di un'interfaccia",
     messaggio: "Il ruolo ricorda le interfacce di Java, con tre differenze.",
   });
@@ -567,7 +607,7 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 10. L'architettura
+// 11. L'architettura
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Il caso di studio" });
 {
@@ -629,7 +669,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 11. Test integrati nel linguaggio
+// 12. Test integrati nel linguaggio
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -647,7 +687,7 @@ pres.addSection({ title: "Il caso di studio" });
   const tipi = [
     { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Nel timer: le regole delle transizioni, il ciclo, la vista."] },
     { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel timer: l'esempio d'uso di `update`."] },
-    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria dall'esterno.", "Nel timer: un ciclo completo, e l'avvio dell'eseguibile con una configurazione errata."] },
+    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria dall'esterno.", "Nel timer: l'avvio dell'eseguibile con una configurazione errata."] },
   ];
   const w = 3.91;
   const yC = 3.05;
@@ -664,7 +704,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 12. Progettare per il test
+// 13. Progettare per il test
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -700,8 +740,8 @@ pres.addSection({ title: "Il caso di studio" });
   );
 
   // Linea del tempo del test del ciclo.
-  s.addText("// il test del ciclo: un minuto simulato", { x: X0, y: 4.72, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-  const yL = 5.78;
+  s.addText("// il test del ciclo: un minuto simulato", { x: X0, y: 4.58, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  const yL = 5.58; // linea del tempo un po' più in alto, per lasciare spazio alla riga sulla vista
   freccia(s, { x: X0 + 0.3, y: yL, w: LARGH - 0.6, colore: C.accent5 });
   const tappe = [
     { t: "0 s", evento: "Spazio", effetto: "il timer parte" },
@@ -716,10 +756,13 @@ pres.addSection({ title: "Il caso di studio" });
     s.addText(p.evento, { x: cx - 1.3, y: yL + 0.17, w: 2.6, h: 0.28, fontFace: MONO, fontSize: 13, color: ACCENTO, margin: 0, align: "center", valign: "middle", isTextBox: true });
     s.addText(p.effetto, { x: cx - 1.3, y: yL + 0.46, w: 2.6, h: 0.32, fontSize: 16, color: TESTO, margin: 0, align: "center", valign: "middle", isTextBox: true, lang: "it-IT" });
   });
+  scrivi(s, "Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.", {
+    x: X0, y: 6.54, w: LARGH, h: 0.36, fontSize: 16, color: GRIGIO, valign: "middle",
+  });
 }
 
 // ---------------------------------------------------------------------------
-// 13. Il confine
+// 14. Il confine
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Risultati" });
 {
@@ -753,7 +796,7 @@ pres.addSection({ title: "Risultati" });
 }
 
 // ---------------------------------------------------------------------------
-// 14. Conclusioni
+// 15. Conclusioni
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({

@@ -3,10 +3,10 @@
 **Progettazione, sviluppo e testing in Rust: un caso di studio**
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
-- **Slide:** 14
-- **Parole:** 1992 (circa 142 per slide)
-- **Durata:** 16:36 a 120 parole al minuto, 18:07 a 110 parole al minuto
-- **Punto di controllo:** all'inizio della slide 8 («Pattern matching: il compilatore controlla tutti i casi») dovresti essere intorno al minuto 8:02
+- **Slide:** 15
+- **Parole:** 2094 (circa 140 per slide)
+- **Durata:** 17:27 a 120 parole al minuto, 19:02 a 110 parole al minuto
+- **Punto di controllo:** all'inizio della slide 8 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:51
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
 «Inizio» indica il minuto in cui la slide dovrebbe cominciare, a 120 parole al
@@ -44,7 +44,7 @@ Questa idea ritorna in tutto il linguaggio: molti controlli passano dall'esecuzi
 
 Da qui nasce la domanda della mia tesi. Che cosa garantisce il compilatore? E che cosa resta al programmatore e ai test automatici?
 
-Per rispondere ho sviluppato un caso di studio: un Pomodoro Timer. È un'applicazione per il terminale, con un'interfaccia testuale. Alterna due fasi, la concentrazione e la pausa, con un conto alla rovescia.
+Per rispondere ho sviluppato un caso di studio: un Pomodoro Timer. È un'applicazione per il terminale, con un'interfaccia testuale costruita con la libreria Ratatui. Alterna due fasi, la concentrazione e la pausa, con un conto alla rovescia.
 
 Il tasto Spazio avvia, sospende e riprende il timer. Il tasto erre lo azzera, il tasto q lo chiude. Un file di configurazione, controllato all'avvio, permette di cambiare le durate.
 
@@ -54,7 +54,7 @@ Presento prima le funzionalità di Rust a confronto con Java, e dove le ho usate
 
 ## 4. Ownership: ogni valore ha un solo proprietario
 
-**Inizio:** 2:49 · **Parole chiave:** un proprietario, move, non compila, main possiede
+**Inizio:** 2:51 · **Parole chiave:** un proprietario, move, non compila, main possiede
 
 La prima funzionalità è l'ownership. In Rust ogni valore ha un proprietario, cioè la variabile che lo possiede. Il proprietario è uno solo alla volta. Quando il proprietario esce dal suo blocco di codice, il valore viene rilasciato automaticamente.
 
@@ -64,11 +64,11 @@ In Java la stessa assegnazione copia il riferimento. Le due variabili indicano l
 
 In Rust invece il rilascio spetta a un solo proprietario. Così la memoria non può essere liberata due volte, e il momento del rilascio è prevedibile.
 
-Nel mio progetto il proprietario del timer è la funzione main. Le altre funzioni lo ricevono soltanto in prestito.
+Nel mio progetto il timer appartiene alla variabile timer, dichiarata nella funzione main. Le altre funzioni lo ricevono soltanto in prestito.
 
 ## 5. Borrowing: molti lettori oppure un solo scrittore
 
-**Inizio:** 4:00 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view
+**Inizio:** 4:03 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view
 
 Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permette il prestito, in inglese borrowing. È come prestare un libro: chi lo riceve lo usa, ma il libro resta mio.
 
@@ -80,9 +80,23 @@ In Java un errore simile, cioè modificare una lista durante un ciclo, compare s
 
 Nel mio progetto la regola è visibile nelle firme. La funzione update riceve il timer con un prestito mutabile, perché lo modifica. La funzione view lo riceve con un prestito condiviso, perché lo legge soltanto.
 
-## 6. Option e Result: assenza ed errori nelle firme
+## 6. Lifetime: un prestito non dura più del valore
 
-**Inizio:** 5:19 · **Parole chiave:** null, Option, Result, punto interrogativo
+**Inizio:** 5:22 · **Parole chiave:** durata, uso dopo il rilascio, deduzione, apostrofo static
+
+C'è un'ultima regola sui prestiti: un riferimento non può durare più del valore a cui punta. Questa durata si chiama lifetime.
+
+All'inizio ho citato due errori del C. Il doppio rilascio lo esclude l'ownership. L'uso dopo il rilascio lo escludono i prestiti e i lifetime. Nell'esempio, la variabile ics viene rilasciata alla fine del blocco, ma erre la indica ancora. Il programma non compila.
+
+In Java il problema non si pone: il garbage collector non libera un oggetto ancora in uso.
+
+Di solito il compilatore deduce i lifetime da solo. Quando non può, si scrive un'annotazione, come apostrofo a. L'annotazione descrive il vincolo, ma non allunga la vita del valore.
+
+Nel timer, la funzione label restituisce stringhe letterali, come «Concentrazione». Il loro lifetime è apostrofo static: valgono per tutto il programma.
+
+## 7. Option e Result: assenza ed errori nelle firme
+
+**Inizio:** 6:28 · **Parole chiave:** null, Option, Result, punto interrogativo
 
 Passo a due situazioni comuni: un valore che manca e un'operazione che fallisce.
 
@@ -94,9 +108,9 @@ Passiamo agli errori. In Java un'eccezione unchecked non compare nella firma del
 
 Nel timer, la funzione che crea la configurazione restituisce un Result. Se i minuti sono fuori dall'intervallo, restituisce un errore e il programma non parte.
 
-## 7. Enum con dati: gli stati incoerenti non si possono scrivere
+## 8. Enum con dati: gli stati incoerenti non si possono scrivere
 
-**Inizio:** 6:42 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
+**Inizio:** 7:51 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
 
 Arrivo alla funzionalità che preferisco: gli enum. In Java un enum è un elenco di costanti. In Rust ogni variante di un enum può contenere dati propri, diversi da quelli delle altre. Anche Option e Result sono enum della libreria standard.
 
@@ -106,9 +120,9 @@ Pensiamo all'alternativa: un campo per lo stato, più alcuni campi che possono m
 
 Con l'enum questa combinazione non si può nemmeno scrivere. Per costruire la variante Running, il compilatore chiede sempre entrambi i dati. Lo stato incoerente non è rappresentabile.
 
-## 8. Pattern matching: il compilatore controlla tutti i casi
+## 9. Pattern matching: il compilatore controlla tutti i casi
 
-**Inizio:** 8:02 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
+**Inizio:** 9:11 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
 
 Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
 
@@ -120,9 +134,9 @@ Anche Java, dalla versione ventuno, offre uno strumento simile, con le interfacc
 
 Il compilatore verifica la presenza di tutti i casi. Non verifica il contenuto di ogni ramo: questo resta ai test.
 
-## 9. Trait: più di un'interfaccia
+## 10. Trait: più di un'interfaccia
 
-**Inizio:** 9:23 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
+**Inizio:** 10:32 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
 
 Chiudo la parte sul linguaggio con i trait. Un trait definisce i metodi che un tipo deve offrire. Il ruolo ricorda le interfacce di Java, ma ci sono tre differenze.
 
@@ -132,21 +146,21 @@ La seconda: alcuni trait si implementano in automatico con l'attributo derive. I
 
 La terza riguarda i generici. In Java i tipi generici vengono cancellati in compilazione. In Rust il compilatore genera una versione specializzata del codice per ogni tipo concreto. Le chiamate sono risolte in compilazione, senza costi aggiuntivi in esecuzione: è un'astrazione a costo zero. Quando il tipo è noto solo in esecuzione, uso la parola chiave dyn.
 
-## 10. L'architettura: modello, aggiornamento, vista
+## 11. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 10:48 · **Parole chiave:** tre ruoli, ciclo, main presta, scelta di progetto
+**Inizio:** 11:57 · **Parole chiave:** tre ruoli, ciclo, main presta, scelta di progetto
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
 Il ciclo è sempre lo stesso. Il programma legge un tasto, oppure aspetta al massimo cento millisecondi. Traduce il tasto in un messaggio. Poi chiama update, e infine ridisegna la vista.
 
-Qui ritornano ownership e borrowing. La funzione main possiede il timer. Lo presta in modo esclusivo a update, e poi in sola lettura a view. Le firme mostrano quale funzione può modificare lo stato.
+Come abbiamo visto, main possiede il timer e lo presta a update e a view.
 
 Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Qui update modifica quello esistente, con il prestito mutabile. È una scelta di progetto: Rust non la impone.
 
-## 11. Test integrati nel linguaggio
+## 12. Test integrati nel linguaggio
 
-**Inizio:** 11:57 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 12:56 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -154,13 +168,13 @@ I test unitari stanno accanto al codice che verificano. Controllano per esempio 
 
 I test della documentazione sono gli esempi scritti nei commenti. Cargo li compila e li esegue, così gli esempi restano corretti.
 
-I test di integrazione usano la libreria dall'esterno, attraverso la sua interfaccia pubblica. Uno scenario collega configurazione, tasti, modello e vista per un ciclo completo. Un altro test avvia l'eseguibile vero con una configurazione sbagliata, e controlla il codice di uscita e il messaggio di errore.
+I test di integrazione usano la libreria dall'esterno. Un test avvia l'eseguibile vero con una configurazione sbagliata, e controlla il codice di uscita e il messaggio di errore.
 
 I test però verificano solo i casi che ho scritto: non dimostrano la correttezza generale del programma.
 
-## 12. Progettare per il test: un minuto senza attese
+## 13. Progettare per il test: un minuto senza attese
 
-**Inizio:** 13:05 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer
+**Inizio:** 13:56 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -170,11 +184,11 @@ Seconda scelta: il ciclo applicativo riceve come parametri tre operazioni: legge
 
 Guardiamo la linea del tempo del test. All'istante zero premo Spazio e il timer parte. A dieci secondi restano cinquanta secondi. A sessanta secondi il timer è completato. A sessantuno premo q e il ciclo termina. Il test simula un minuto intero senza nessuna attesa reale.
 
-Anche la vista si verifica così: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
+Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
 
-## 13. Il confine: compilatore e test
+## 14. Il confine: compilatore e test
 
-**Inizio:** 14:20 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
+**Inizio:** 15:11 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -184,9 +198,9 @@ Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l
 
 Restano al programmatore anche le decisioni di progetto. Compilatore e test non sono quindi alternativi: coprono parti diverse del programma.
 
-## 14. Conclusioni e sviluppi futuri
+## 15. Conclusioni e sviluppi futuri
 
-**Inizio:** 15:29 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 16:20 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 
