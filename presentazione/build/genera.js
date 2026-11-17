@@ -479,7 +479,7 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 3 di 6",
     titolo: "Option e Result: assenza ed errori nelle firme",
-    messaggio: "Ciò che può mancare o fallire è dichiarato nel tipo restituito.",
+    messaggio: "Ciò che può mancare o fallire in modo previsto è dichiarato nel tipo restituito.",
   });
   const w = 5.96;
   const colonne = [
@@ -758,7 +758,7 @@ pres.addSection({ title: "Il caso di studio" });
   intestazione(1, "Il tempo è un argomento", Y0);
   codice(s, { x: X0, y: Y0 + 0.46, w: wSx, righe: ["update(&mut timer, Message::Tick, now)"] });
   intestazione(2, "Il ciclo riceve tre operazioni", Y0 + 1.42);
-  scrivi(s, "Sono closure, cioè funzioni passate come valori: lo stesso ciclo vale per il programma reale e per il test.", {
+  scrivi(s, "Sono funzioni passate come valori, per esempio closure: lo stesso ciclo vale per il programma reale e per il test.", {
     x: X0 + 0.38, y: Y0 + 1.84, w: wSx - 0.38, h: 0.75, fontSize: 15.5,
   });
 
@@ -766,11 +766,12 @@ pres.addSection({ title: "Il caso di studio" });
   const testa = (t) => ({ text: t, options: { bold: true, fontSize: 14, color: TESTO, fill: { color: TEMA.colors.lt2 } } });
   const mono = (t) => ({ text: t, options: { fontFace: MONO, fontSize: 14, bold: true, color: ACCENTO } });
   const cella = (t) => ({ text: t, options: { fontSize: 15, color: TESTO } });
+  const cellaCodice = (t) => ({ text: t, options: { fontFace: MONO, fontSize: 14, color: TESTO } });
   s.addTable(
     [
       [testa("Parametro del ciclo"), testa("Programma reale"), testa("Test")],
       [mono("read_event"), cella("tastiera"), cella("eventi già pronti")],
-      [mono("now"), cella("orologio di sistema"), cella("istanti costruiti")],
+      [mono("now"), cellaCodice("Instant::now"), cella("istanti costruiti")],
       [mono("draw"), cella("terminale"), cella("copie del modello")],
     ],
     { x: 6.6, y: Y0, w: 6.13, colW: [2.03, 2.05, 2.05], rowH: 0.52, border: bordo, valign: "middle", margin: [4, 9, 4, 9], lang: "it-IT" }
