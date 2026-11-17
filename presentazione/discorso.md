@@ -4,9 +4,9 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 15
-- **Parole:** 2094 (circa 140 per slide)
-- **Durata:** 17:27 a 120 parole al minuto, 19:02 a 110 parole al minuto
-- **Punto di controllo:** all'inizio della slide 8 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:51
+- **Parole:** 2095 (circa 140 per slide)
+- **Durata:** 17:28 a 120 parole al minuto, 19:03 a 110 parole al minuto
+- **Punto di controllo:** all'inizio della slide 8 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:52
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
 «Inizio» indica il minuto in cui la slide dovrebbe cominciare, a 120 parole al
@@ -16,17 +16,17 @@ PowerPoint.
 
 ## 1. Copertina
 
-**Inizio:** 0:00 · **Parole chiave:** nome, titolo, relatore, tre attività
+**Inizio:** 0:00 · **Parole chiave:** titolo, relatore e ringraziamento, tre attività
 
-Buongiorno a tutti. Mi chiamo Lorenzo Yang.
+Buongiorno a tutti.
 
-Oggi presento la mia tesi, che ha come titolo «Progettazione, sviluppo e testing in Rust: un caso di studio». Il relatore è il professor Lorenzo Bettini.
+Oggi presento la mia tesi, che ha come titolo «Progettazione, sviluppo e testing in Rust: un caso di studio». Il relatore è il professor Lorenzo Bettini, che ringrazio per avermi seguito.
 
 Vi mostro che cosa cambia quando si progetta, si scrive e si verifica un programma in Rust.
 
 ## 2. Perché Rust: una terza strada per la memoria
 
-**Inizio:** 0:25 · **Parole chiave:** C a mano, Java garbage collector, Rust regole, compilazione
+**Inizio:** 0:26 · **Parole chiave:** C a mano, Java garbage collector, Rust regole, compilazione
 
 Comincio dal motivo per cui Rust è interessante. Ogni programma usa memoria, e qualcuno deve liberarla quando non serve più.
 
@@ -40,7 +40,7 @@ Questa idea ritorna in tutto il linguaggio: molti controlli passano dall'esecuzi
 
 ## 3. La domanda della tesi e il caso di studio
 
-**Inizio:** 1:38 · **Parole chiave:** domanda, Pomodoro Timer, comandi, piccolo di proposito
+**Inizio:** 1:39 · **Parole chiave:** domanda, Pomodoro Timer, comandi, piccolo di proposito
 
 Da qui nasce la domanda della mia tesi. Che cosa garantisce il compilatore? E che cosa resta al programmatore e ai test automatici?
 
@@ -54,7 +54,7 @@ Presento prima le funzionalità di Rust a confronto con Java, e dove le ho usate
 
 ## 4. Ownership: ogni valore ha un solo proprietario
 
-**Inizio:** 2:51 · **Parole chiave:** un proprietario, move, non compila, main possiede
+**Inizio:** 2:52 · **Parole chiave:** un proprietario, move, non compila, main possiede
 
 La prima funzionalità è l'ownership. In Rust ogni valore ha un proprietario, cioè la variabile che lo possiede. Il proprietario è uno solo alla volta. Quando il proprietario esce dal suo blocco di codice, il valore viene rilasciato automaticamente.
 
@@ -68,7 +68,7 @@ Nel mio progetto il timer appartiene alla variabile timer, dichiarata nella funz
 
 ## 5. Borrowing: molti lettori oppure un solo scrittore
 
-**Inizio:** 4:03 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view
+**Inizio:** 4:04 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view
 
 Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permette il prestito, in inglese borrowing. È come prestare un libro: chi lo riceve lo usa, ma il libro resta mio.
 
@@ -82,7 +82,7 @@ Nel mio progetto la regola è visibile nelle firme. La funzione update riceve il
 
 ## 6. Lifetime: un prestito non dura più del valore
 
-**Inizio:** 5:22 · **Parole chiave:** durata, uso dopo il rilascio, deduzione, apostrofo static
+**Inizio:** 5:23 · **Parole chiave:** durata, uso dopo il rilascio, deduzione, apostrofo static
 
 C'è un'ultima regola sui prestiti: un riferimento non può durare più del valore a cui punta. Questa durata si chiama lifetime.
 
@@ -110,7 +110,7 @@ Nel timer, la funzione che crea la configurazione restituisce un Result. Se i mi
 
 ## 8. Enum con dati: gli stati incoerenti non si possono scrivere
 
-**Inizio:** 7:51 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
+**Inizio:** 7:52 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
 
 Arrivo alla funzionalità che preferisco: gli enum. In Java un enum è un elenco di costanti. In Rust ogni variante di un enum può contenere dati propri, diversi da quelli delle altre. Anche Option e Result sono enum della libreria standard.
 
@@ -122,7 +122,7 @@ Con l'enum questa combinazione non si può nemmeno scrivere. Per costruire la va
 
 ## 9. Pattern matching: il compilatore controlla tutti i casi
 
-**Inizio:** 9:11 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
+**Inizio:** 9:12 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
 
 Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
 
@@ -160,7 +160,7 @@ Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Qui u
 
 ## 12. Test integrati nel linguaggio
 
-**Inizio:** 12:56 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 12:57 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -200,7 +200,7 @@ Restano al programmatore anche le decisioni di progetto. Compilatore e test non 
 
 ## 15. Conclusioni e sviluppi futuri
 
-**Inizio:** 16:20 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 16:21 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 
