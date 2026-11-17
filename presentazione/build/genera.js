@@ -91,11 +91,10 @@ function leggiDiscorso() {
   const testo = fs.readFileSync(DISCORSO, "utf8").replace(/\r\n/g, "\n");
   const note = {};
   for (const m of testo.matchAll(/^## (\d+)\. .+\n([\s\S]*?)(?=^## \d+\. |(?![\s\S]))/gm)) {
+    // Nelle note va soltanto il testo da pronunciare: la riga «Inizio» con le
+    // parole chiave resta in discorso.md.
     const righe = m[2].trim().split("\n");
-    const meta = righe.find((r) => r.startsWith("**Inizio:**")) || "";
-    const chiave = (meta.match(/\*\*Parole chiave:\*\* (.+)$/) || [])[1] || "";
-    const corpo = righe.filter((r) => !r.startsWith("**Inizio:**")).join("\n").trim();
-    note[Number(m[1])] = (chiave ? `Parole chiave: ${chiave}\n\n` : "") + corpo;
+    note[Number(m[1])] = righe.filter((r) => !r.startsWith("**Inizio:**")).join("\n").trim();
   }
   return note;
 }
@@ -253,7 +252,7 @@ function nelTimer(slide, { x, y, w, h, righe, nota, corpo = 14 }) {
 const Y_CONFRONTO = 3.25;
 const Y_NEL_TIMER = 5.5;
 const H_NEL_TIMER = 1.22;
-const W_COLONNA = (LARGH - 0.21) / 2; // 5,96: come le colonne della slide 7
+const W_COLONNA = (LARGH - 0.21) / 2; // 5,96: come le colonne della slide 6
 
 // Fascia del concetto: una scheda chiara a tutta larghezza, divisa in colonne.
 // Ogni voce ha un titolo (in monospazio color ruggine se `mono`) e una riga di testo.
@@ -384,7 +383,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 1 di 7",
+    etichetta: "// il linguaggio · 1 di 6",
     titolo: "Ownership: ogni valore ha un solo proprietario",
     messaggio: "Il rilascio spetta a un solo proprietario: è automatico e prevedibile.",
   });
@@ -430,13 +429,14 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 2 di 7",
+    etichetta: "// il linguaggio · 2 di 6",
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
     messaggio: "Un valore si può prestare: in lettura a molti, in scrittura a uno solo.",
   });
   concetto(s, { voci: [
     { titolo: "&T", mono: true, testo: "prestito condiviso: molti lettori" },
     { titolo: "&mut T", mono: true, testo: "prestito mutabile: un solo scrittore" },
+    { titolo: "'a", mono: true, testo: "lifetime: non dura più del valore" },
   ] });
   confronto(s, [
     {
@@ -472,52 +472,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 6. Lifetime
+// 6. Option e Result
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 3 di 7",
-    titolo: "Lifetime: un prestito non dura più del valore",
-    messaggio: "Un riferimento non si può usare dopo il rilascio del valore.",
-  });
-  const wSx = 7.2;
-  let y = Y0;
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
-    "let r;",
-    "{",
-    "    let x = 5;",
-    "    r = &x;",
-    "}                 // qui x viene rilasciata",
-    'println!("{r}");  // errore: r indicherebbe x',
-  ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, tipo: "errore", testo: "`error[E0597]`: `x` non vive abbastanza a lungo" });
-  y += 0.75;
-  const ySeconda = y; // seconda riga: il riquadro e la scheda a destra partono alla stessa altezza
-  y += codice(s, { x: X0, y, w: wSx, etichetta: "Rust", righe: [
-    "fn first_word(text: &str) -> &str            // dedotto",
-    "fn first_word<'a>(text: &'a str) -> &'a str  // annotato",
-  ] });
-  esito(s, { x: X0, y: y + 0.1, w: wSx, tipo: "compila", testo: "le due firme sono equivalenti" });
-
-  const xDx = 8.1;
-  const wDx = 4.63;
-  elenco(s, [
-    "Ogni riferimento ha una durata di validità: il lifetime.",
-    "Java: il garbage collector non libera un oggetto ancora in uso.",
-    "`'a` descrive il vincolo, ma non allunga la vita del valore.",
-  ], { x: xDx, y: Y0, w: wDx, h: ySeconda - 0.25 - Y0, fontSize: 18 });
-  // La scheda finisce dove finisce l'esito sotto il secondo riquadro (y + 0,1 + 0,3).
-  nelTimer(s, { x: xDx, y: ySeconda, w: wDx, h: y + 0.4 - ySeconda, righe: ["pub fn label(self) -> &'static str"], nota: "«Concentrazione», «Pausa»: stringhe letterali, valide per tutto il programma." });
-}
-
-// ---------------------------------------------------------------------------
-// 7. Option e Result
-// ---------------------------------------------------------------------------
-{
-  const s = nuovaSlide({
-    sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 4 di 7",
+    etichetta: "// il linguaggio · 3 di 6",
     titolo: "Option e Result: assenza ed errori nelle firme",
     messaggio: "Ciò che può mancare o fallire è dichiarato nel tipo restituito.",
   });
@@ -548,12 +508,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 8. Enum con dati
+// 7. Enum con dati
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 5 di 7",
+    etichetta: "// il linguaggio · 4 di 6",
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
     messaggio: "I dati stanno dentro la variante a cui appartengono.",
   });
@@ -600,12 +560,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 9. Pattern matching
+// 8. Pattern matching
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 6 di 7",
+    etichetta: "// il linguaggio · 5 di 6",
     titolo: "Pattern matching: il compilatore controlla tutti i casi",
     messaggio: "Dimenticare un caso è un errore di compilazione.",
   });
@@ -645,12 +605,12 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 10. Trait
+// 9. Trait
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 7 di 7",
+    etichetta: "// il linguaggio · 6 di 6",
     titolo: "Trait: più di un'interfaccia",
     messaggio: "Il ruolo ricorda le interfacce di Java, con tre differenze.",
   });
@@ -684,7 +644,7 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 11. L'architettura
+// 10. L'architettura
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Il caso di studio" });
 {
@@ -746,7 +706,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 12. Test integrati nel linguaggio
+// 11. Test integrati nel linguaggio
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -781,7 +741,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 13. Progettare per il test
+// 12. Progettare per il test
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -839,7 +799,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 14. Il confine
+// 13. Il confine
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Risultati" });
 {
@@ -873,7 +833,7 @@ pres.addSection({ title: "Risultati" });
 }
 
 // ---------------------------------------------------------------------------
-// 15. Conclusioni
+// 14. Conclusioni
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
