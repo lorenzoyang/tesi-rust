@@ -4,9 +4,9 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 14
-- **Parole:** 2051 (circa 147 per slide)
-- **Durata:** 17:06 a 120 parole al minuto, 18:39 a 110 parole al minuto
-- **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:01
+- **Parole:** 2067 (circa 148 per slide)
+- **Durata:** 17:14 a 120 parole al minuto, 18:47 a 110 parole al minuto
+- **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:04
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
 «Inizio» indica il minuto in cui la slide dovrebbe cominciare, a 120 parole al
@@ -42,11 +42,11 @@ Questa idea ritorna in tutto il linguaggio: molti controlli passano dall'esecuzi
 
 **Inizio:** 1:41 · **Parole chiave:** domanda, Pomodoro Timer, comandi, piccolo di proposito
 
-Da qui nasce la domanda della mia tesi. Che cosa garantisce il compilatore? E che cosa resta al programmatore e ai test automatici?
+Da qui nasce la domanda della mia tesi. Che cosa garantisce il compilatore? E che cosa resta al programmatore e ai test automatici? In altre parole: dove passa il confine?
 
 Per rispondere ho sviluppato un caso di studio: un Pomodoro Timer. È un'applicazione per il terminale, con un'interfaccia testuale costruita con la libreria Ratatui. Alterna due fasi, la concentrazione e la pausa, con un conto alla rovescia.
 
-Il tasto Spazio avvia, sospende e riprende il timer. Il tasto erre lo azzera, il tasto q lo chiude. Un file di configurazione, controllato all'avvio, permette di cambiare le durate.
+Il tasto Spazio avvia, sospende e riprende il timer. Il tasto r lo azzera, il tasto q lo chiude. Un file di configurazione, controllato all'avvio, permette di cambiare le durate.
 
 Il programma è piccolo di proposito, perché è lo strumento dell'analisi. Contiene però ciò che mi interessa: uno stato che cambia nel tempo, i comandi dell'utente e gli errori da segnalare.
 
@@ -54,7 +54,7 @@ Presento prima le funzionalità di Rust a confronto con Java, e dove le ho usate
 
 ## 4. Ownership: ogni valore ha un solo proprietario
 
-**Inizio:** 2:54 · **Parole chiave:** un proprietario, move, non compila, main possiede
+**Inizio:** 2:57 · **Parole chiave:** un proprietario, move, non compila, main possiede
 
 La prima funzionalità è l'ownership. In Rust ogni valore ha un proprietario, di solito una variabile. Il proprietario è uno solo alla volta. Quando il proprietario esce dal suo blocco di codice, il valore viene rilasciato automaticamente.
 
@@ -68,7 +68,7 @@ Nel mio progetto il timer appartiene alla variabile timer, dichiarata nella funz
 
 ## 5. Borrowing: molti lettori oppure un solo scrittore
 
-**Inizio:** 4:07 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view, lifetime
+**Inizio:** 4:11 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view, lifetime
 
 Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permette il prestito, in inglese borrowing.
 
@@ -84,7 +84,7 @@ Infine, ogni prestito ha una durata, detta lifetime. Il compilatore controlla ch
 
 ## 6. Option e Result: assenza ed errori nelle firme
 
-**Inizio:** 5:30 · **Parole chiave:** null, Option, Result, punto interrogativo
+**Inizio:** 5:33 · **Parole chiave:** null, Option, Result, punto interrogativo
 
 Passo a due situazioni comuni: un valore che manca e un'operazione che fallisce.
 
@@ -98,19 +98,19 @@ Nel timer, la funzione che crea la configurazione restituisce un Result. Se i mi
 
 ## 7. Enum con dati: gli stati incoerenti non si possono scrivere
 
-**Inizio:** 7:01 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
+**Inizio:** 7:04 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
 
-Arrivo alla funzionalità che preferisco: gli enum. In Java un enum è un insieme fisso di costanti: ogni costante è un unico oggetto. In Rust ogni variante può contenere dati propri, diversi da quelli delle altre, e può rappresentare molti valori distinti.
+Veniamo agli enum. In Java un enum è un insieme fisso di costanti: ogni costante è un unico oggetto. In Rust ogni variante può contenere dati propri, diversi da quelli delle altre, e può rappresentare molti valori distinti.
 
 Vediamo lo stato del timer: pronto, in esecuzione, sospeso oppure completato. Quando è in esecuzione servono due dati: il tempo residuo e l'istante dell'ultimo aggiornamento. Quando è sospeso serve solo il tempo residuo. Negli altri due stati non serve nessun dato. Con un enum scrivo esattamente questo: i dati stanno dentro la variante a cui appartengono.
 
-Pensiamo all'alternativa: un campo per lo stato, più alcuni campi che possono mancare. In quel modo potrei creare un timer in esecuzione senza quell'istante. Sarebbe uno stato incoerente, e lo scoprirei solo in esecuzione.
+Pensiamo all'alternativa: un campo per lo stato, più alcuni campi che possono mancare. In quel modo potrei creare un timer in esecuzione senza quell'istante. Sarebbe uno stato incoerente, e lo scoprirei solo a runtime.
 
 Con l'enum questa combinazione non si può nemmeno scrivere. Per costruire la variante Running, il compilatore chiede sempre entrambi i dati. Lo stato incoerente non è rappresentabile.
 
 ## 8. Pattern matching: il compilatore controlla tutti i casi
 
-**Inizio:** 8:20 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
+**Inizio:** 8:21 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
 
 Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
 
@@ -118,25 +118,25 @@ Qui vedete che cosa succede quando l'utente preme Spazio. Se il timer è pronto,
 
 Il match deve essere esaustivo, cioè deve coprire tutti i casi. Se domani aggiungo un quinto stato, questo codice non compila più. Il compilatore mi indica i punti da aggiornare. C'è un'eccezione: un ramo generico, scritto con il trattino basso, copre anche i casi futuri.
 
-Anche Java, dalla versione ventuno, offre uno strumento simile, con le interfacce sealed e lo switch. È un'aggiunta successiva. In Rust è il meccanismo di base: anche Option e Result sono enum.
+Anche Java, dalla versione ventuno, offre uno strumento simile, con le interfacce sealed e lo switch. In Java è un'aggiunta recente. In Rust è il meccanismo di base: anche Option e Result sono enum.
 
 Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.
 
 ## 9. Trait: più di un'interfaccia
 
-**Inizio:** 9:44 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
+**Inizio:** 9:46 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
 
 Chiudo la parte sul linguaggio con i trait. Un trait definisce i metodi che un tipo deve offrire. Il ruolo ricorda le interfacce di Java, ma ci sono tre differenze.
 
-La prima: l'implementazione è un blocco separato dalla definizione del tipo. In Java una classe elenca le sue interfacce nella dichiarazione. In Rust posso implementare un trait anche per un tipo che esiste già, con alcune regole di coerenza. Nel timer, per esempio, implemento il trait Display della libreria standard per il tipo degli errori di configurazione. Così main può stampare il messaggio.
+La prima: l'implementazione è un blocco separato dalla definizione del tipo. In Rust posso implementare un trait anche per un tipo che esiste già, con alcune regole di coerenza. In Java una classe elenca le sue interfacce nella dichiarazione. Nel timer, per esempio, implemento il trait Display della libreria standard per il tipo degli errori di configurazione. Così main può stampare il messaggio.
 
 La seconda: alcuni trait si implementano in automatico con l'attributo derive. Il compilatore genera il codice per il confronto, la copia o la stampa di debug.
 
-La terza riguarda i generici. In Java i tipi generici vengono cancellati in compilazione. In Rust il compilatore genera una versione specializzata del codice per ogni tipo concreto. Le chiamate sono risolte in compilazione, senza costi aggiuntivi in esecuzione: è un'astrazione a costo zero. Nel timer, il ciclo applicativo riceve le sue operazioni in questo modo. Quando il tipo è noto solo in esecuzione, si usa la parola chiave dyn.
+La terza riguarda i generici. In Java i tipi generici vengono cancellati in compilazione. In Rust il compilatore genera una versione specializzata del codice per ogni tipo concreto. Le chiamate sono risolte in compilazione, senza costi aggiuntivi in esecuzione: è un'astrazione a costo zero. Nel timer, il ciclo applicativo, che vedremo tra poco, riceve le sue operazioni in questo modo. Quando il tipo è noto solo in esecuzione, si usa la parola chiave dyn.
 
 ## 10. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 11:18 · **Parole chiave:** tre ruoli, ciclo, prestito mutabile, scelta di progetto
+**Inizio:** 11:23 · **Parole chiave:** tre ruoli, ciclo, prestito mutabile, scelta di progetto
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -146,7 +146,7 @@ Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Qui u
 
 ## 11. Test integrati nel linguaggio
 
-**Inizio:** 12:16 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 12:20 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -154,13 +154,13 @@ I test unitari stanno accanto al codice che verificano. Controllano per esempio 
 
 I test della documentazione sono gli esempi scritti nella documentazione del codice. Cargo li compila e li esegue, così gli esempi restano corretti.
 
-I test di integrazione usano la libreria dall'esterno. Un test avvia l'eseguibile vero con una configurazione sbagliata, e controlla il codice di uscita e il messaggio di errore.
+I test di integrazione usano la libreria dall'esterno. Un test, invece, avvia l'eseguibile vero con una configurazione sbagliata, e controlla il codice di uscita e il messaggio di errore.
 
 I test però verificano solo i casi che ho scritto: non dimostrano la correttezza generale del programma.
 
 ## 12. Progettare per il test: un minuto senza attese
 
-**Inizio:** 13:16 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 13:21 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -174,19 +174,19 @@ Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memo
 
 ## 13. Il confine: compilatore e test
 
-**Inizio:** 14:37 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
+**Inizio:** 14:42 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
 Da una parte c'è ciò che il compilatore verifica, cioè ciò che i tipi esprimono. Un timer in esecuzione senza l'istante dell'ultimo aggiornamento non è rappresentabile. L'assenza di un valore e gli errori previsti compaiono nelle firme. La modifica del modello richiede un accesso esclusivo. Ogni match deve coprire tutti i casi.
 
-Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, in esecuzione. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
+Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, a runtime. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
 
 Restano al programmatore anche le decisioni di progetto, per esempio dove concentrare le transizioni. In sintesi, compilatore e test non sono alternativi: coprono parti diverse del programma.
 
 ## 14. Conclusioni e sviluppi futuri
 
-**Inizio:** 15:50 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 15:54 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 
@@ -194,7 +194,7 @@ La prima riguarda il prezzo di queste garanzie, che è l'esplicitezza. I contrat
 
 La seconda: progettazione e testing si sono rivelati strettamente legati. Le scelte che rendono il timer verificabile sono visibili nelle firme delle funzioni.
 
-La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari. Il timer non richiede codice unsafe, e non ho misurato le prestazioni.
+La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari. Il timer non richiede codice unsafe, quindi la tesi ne parla solo brevemente. Non ho misurato le prestazioni.
 
 Uno sviluppo naturale è una variante concorrente del timer, per esempio con la lettura degli eventi in un thread separato. Lì i vincoli dell'ownership incidono di più sulla progettazione. Resta anche da misurare la copertura dei test.
 
