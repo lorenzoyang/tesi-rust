@@ -232,27 +232,27 @@ function esito(slide, { x, y, w, tipo, testo }) {
   scrivi(slide, testo, { x: x + larg + 0.15, y, w: w - larg - 0.15, h: 0.3, fontSize: 14.5, valign: "middle" });
 }
 
-// Riquadro chiaro «nel timer»: codice reale del progetto, con una nota sotto
-// oppure con i commenti nel codice stesso (slide 4 e 5).
-function nelTimer(slide, { x, y, w, h, righe, nota, corpo = 14 }) {
-  scheda(slide, { x, y, w, h, nome: "Riquadro nel timer" });
-  slide.addText("// nel timer", { x: x + 0.22, y: y + 0.14, w: w - 0.44, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+// Riquadro chiaro per il codice del progetto e la sua provenienza.
+function riquadroProgetto(slide, { x, y, w, h, righe, nota, corpo = 14, etichetta }) {
+  scheda(slide, { x, y, w, h, nome: "Riquadro del progetto" });
+  if (etichetta) {
+    slide.addText(etichetta, { x: x + 0.22, y: y + 0.14, w: w - 0.44, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  }
   const hCodice = righe.length * altezzaRiga(corpo);
+  const yCodice = etichetta ? 0.47 : (h - hCodice) / 2;
   slide.addText(righeDiCodice(righe, false, true), {
-    x: x + 0.22, y: y + 0.47, w: w - 0.44, h: hCodice,
+    x: x + 0.22, y: y + yCodice, w: w - 0.44, h: hCodice,
     fontFace: MONO, fontSize: corpo, color: TESTO, lineSpacingMultiple: INTERLINEA,
     margin: 0, valign: "top", isTextBox: true,
   });
-  if (nota) scrivi(slide, nota, { x: x + 0.22, y: y + 0.55 + hCodice, w: w - 0.44, h: h - 0.65 - hCodice, fontSize: 15, color: GRIGIO });
+  if (nota) scrivi(slide, nota, { x: x + 0.22, y: y + yCodice + 0.08 + hCodice, w: w - 0.44, h: h - yCodice - 0.18 - hCodice, fontSize: 15, color: GRIGIO });
 }
 
-// Slide 4 e 5: tre fasce nell'ordine del discorso. In alto il concetto, al
-// centro due riquadri affiancati con i testi sotto alla stessa altezza (nella 4
-// Rust e Java, nella 5 il codice e la memoria), in fondo il riquadro «nel
-// timer» a tutta larghezza, nella stessa posizione in entrambe.
+// Slide 4 e 5: in alto il concetto, al centro il confronto e in fondo il
+// riquadro del progetto a tutta larghezza, nella stessa posizione in entrambe.
 const Y_CONFRONTO = 3.25;
-const Y_NEL_TIMER = 5.5;
-const H_NEL_TIMER = 1.22;
+const Y_PROGETTO = 5.5;
+const H_PROGETTO = 1.22;
 const W_COLONNA = (LARGH - 0.21) / 2; // 5,96: come le colonne della slide 6
 
 // Fascia del concetto: una scheda chiara a tutta larghezza, divisa in colonne.
@@ -415,11 +415,11 @@ pres.addSection({ title: "Il linguaggio" });
       testo: "lo libera il garbage collector",
     },
   ]);
-  nelTimer(s, {
-    x: X0, y: Y_NEL_TIMER, w: LARGH, h: H_NEL_TIMER,
+  riquadroProgetto(s, {
+    x: X0, y: Y_PROGETTO, w: LARGH, h: H_PROGETTO, etichetta: "// nella funzione main",
     righe: [
       "let mut timer = Timer::new(config);   // il timer appartiene alla variabile timer",
-      "match tui::run(&mut timer) { .. }     // le altre funzioni lo ricevono in prestito",
+      "match tui::run(&mut timer) { .. }     // tui::run riceve un prestito mutabile",
     ],
   });
 }
@@ -446,9 +446,9 @@ pres.addSection({ title: "Il linguaggio" });
     x: X0, y: Y_CONFRONTO, w: W_COLONNA, etichetta: "Rust",
     righe: [
       "let mut v = vec![1, 2, 3];",
-      "let first = &v[0];    // lettore",
+      "let primo = &v[0];    // lettore",
       "v.push(4);            // scrittore: errore",
-      'println!("{first}");  // ancora in uso',
+      'println!("{primo}");  // ancora in uso',
     ],
   });
   const yEsito = Y_CONFRONTO + hCodice + 0.1;
@@ -462,7 +462,7 @@ pres.addSection({ title: "Il linguaggio" });
   const xCelle = xM + 1.65;
   const xNota = xCelle + 4 * wCella + 0.18;
   [
-    { nome: "first", celle: ["1", "2", "3"], nota: "vecchia posizione", vecchia: true, y: Y_CONFRONTO + 0.52 },
+    { nome: "primo", celle: ["1", "2", "3"], nota: "vecchia posizione", vecchia: true, y: Y_CONFRONTO + 0.52 },
     { nome: "v", celle: ["1", "2", "3", "4"], nota: "nuova posizione", vecchia: false, y: Y_CONFRONTO + 1.04 },
   ].forEach((r) => {
     s.addText(r.nome, { x: xM + 0.25, y: r.y, w: 0.62, h: hCella, fontFace: MONO, fontSize: 15, bold: true, color: TESTO, margin: 0, valign: "middle", isTextBox: true });
@@ -478,12 +478,12 @@ pres.addSection({ title: "Il linguaggio" });
     });
     scrivi(s, r.nota, { x: xNota, y: r.y, w: xM + W_COLONNA - 0.25 - xNota, h: hCella, fontSize: 14, color: r.vecchia ? ACCENTO : GRIGIO, valign: "middle" });
   });
-  scrivi(s, "`first` punterebbe a memoria non più valida", { x: xM, y: yEsito, w: W_COLONNA, h: 0.3, fontSize: 14.5, valign: "middle" });
-  nelTimer(s, {
-    x: X0, y: Y_NEL_TIMER, w: LARGH, h: H_NEL_TIMER,
+  scrivi(s, "`primo` punterebbe a memoria non più valida", { x: xM, y: yEsito, w: W_COLONNA, h: 0.3, fontSize: 14.5, valign: "middle" });
+  riquadroProgetto(s, {
+    x: X0, y: Y_PROGETTO, w: LARGH, h: H_PROGETTO,
     righe: [
-      "fn update(timer: &mut Timer, ..)   // prestito mutabile: modifica il timer",
-      "fn view(timer: &Timer, ..)         // prestito condiviso: lo legge soltanto",
+      "fn update(timer: &mut Timer, ..)   // src/timer/update.rs, prestito mutabile per modificare il timer",
+      "fn view(timer: &Timer, ..)         // src/ui.rs, prestito condiviso per leggere il timer",
     ],
   });
 }
@@ -504,6 +504,7 @@ pres.addSection({ title: "Il linguaggio" });
       titolo: "Un valore può mancare",
       java: "In Java: `null`, con `NullPointerException` in esecuzione.",
       righe: ["enum Option<T> {", "    Some(T),  // c'è un valore", "    None,     // non c'è", "}"],
+      provenienza: "// src/input.rs",
       firma: ["fn message_from_event(event: Event)", "    -> Option<Message>"],
       nota: "Non tutti i tasti sono comandi: per un tasto non previsto il risultato è `None`.",
     },
@@ -511,8 +512,9 @@ pres.addSection({ title: "Il linguaggio" });
       titolo: "Un'operazione può fallire",
       java: "In Java: un'eccezione unchecked non compare nella firma.",
       righe: ["enum Result<T, E> {", "    Ok(T),    // successo", "    Err(E),   // errore", "}"],
+      provenienza: "// src/config.rs, blocco impl Config",
       firma: ["fn new(focus_minutes: i64, break_minutes: i64)", "    -> Result<Self, ConfigError>"],
-      nota: "Minuti fuori da 1–180: `Err`, e il programma non parte. L'operatore `?` propaga l'errore al chiamante.",
+      nota: "Se i minuti sono fuori dall'intervallo 1–180, la funzione restituisce `Err` e l'avvio si interrompe.",
     },
   ];
   colonne.forEach((c, i) => {
@@ -520,7 +522,7 @@ pres.addSection({ title: "Il linguaggio" });
     scrivi(s, c.titolo, { x, y: Y0, w, h: 0.4, fontFace: TITOLI, fontSize: 20, valign: "middle" });
     scrivi(s, c.java, { x, y: Y0 + 0.43, w, h: 0.35, fontSize: 16, color: GRIGIO, valign: "middle" });
     const h = codice(s, { x, y: Y0 + 0.92, w, etichetta: "Rust", righe: c.righe });
-    nelTimer(s, { x, y: Y0 + 0.92 + h + 0.18, w, h: 1.85, righe: c.firma, nota: c.nota });
+    riquadroProgetto(s, { x, y: Y0 + 0.92 + h + 0.18, w, h: 1.85, righe: c.firma, nota: c.nota, etichetta: c.provenienza });
   });
 }
 
@@ -537,21 +539,21 @@ pres.addSection({ title: "Il linguaggio" });
   concetto(s, { voci: [
     { titolo: "In Java", testo: "un `enum` elenca costanti" },
     { titolo: "In Rust", testo: "ogni variante porta i propri dati" },
-    { titolo: "Nel timer", testo: "`Running` richiede entrambi i dati" },
+    { titolo: "Nel progetto", testo: "`Running` richiede entrambi i dati" },
   ] });
   // Stesso tentativo nei due riquadri: un timer in esecuzione senza istante.
   confronto(s, [
     {
-      etichetta: "Rust · nel timer",
+      etichetta: "Rust",
       righe: [
-        "enum TimerState {",
+        "enum TimerState {  // src/timer.rs",
         "    Ready,",
         "    Running { remaining: Duration,",
         "              last_update: Instant },",
         "    Paused { remaining: Duration },",
         "    Completed,",
         "}",
-        "// Running senza last_update",
+        "// esempio: Running senza last_update",
         "let s = TimerState::Running { remaining };",
       ],
       tipo: "errore",
@@ -609,7 +611,6 @@ pres.addSection({ title: "Il linguaggio" });
     "Il `match` estrae i dati della variante.",
     "Deve coprire tutti i casi: è esaustivo.",
     "Un ramo `_` copre anche i casi futuri.",
-    "Java 21: interfacce `sealed` e `switch`.",
   ];
   const hVoce = 0.36;
   const yPrima = Y0 + 0.24;
@@ -628,35 +629,31 @@ pres.addSection({ title: "Il linguaggio" });
   const s = nuovaSlide({
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 6 di 6",
-    titolo: "Trait: più di un'interfaccia",
-    messaggio: "Il ruolo ricorda le interfacce di Java, con tre differenze.",
+    titolo: "I trait nel Pomodoro Timer",
+    messaggio: "Un trait descrive che cosa deve saper fare un tipo.",
   });
   const righe = [
     {
-      titolo: "Implementazione separata dal tipo",
-      testo: "Java: la classe dichiara `implements`. Rust: un blocco `impl` a parte, anche per un tipo già esistente.",
+      titolo: "Mostrare gli errori di configurazione",
+      testo: "Con `Display` il programma stampa l’errore.",
+      file: "src/config.rs",
       codice: ["impl fmt::Display for ConfigError {", "    // il messaggio di errore per l'utente", "}"],
     },
     {
-      titolo: "Codice generato con derive",
-      testo: "Confronto, copia e stampa di debug: li scrive il compilatore.",
-      codice: ["#[derive(Debug, Clone, Copy, PartialEq, Eq)]", "pub enum TimerState { .. }"],
-    },
-    {
-      titolo: "Generici specializzati in compilazione",
-      testo: "Java cancella i tipi generici. Rust genera una versione per ogni tipo: astrazione a costo zero. `dyn` se il tipo è noto solo in esecuzione.",
-      codice: ["fn run_loop(.., mut now: impl FnMut() -> Instant, ..)", "// una versione per ogni tipo concreto"],
+      titolo: "L’orologio del ciclo",
+      testo: ["Il ciclo può richiamare `now` più volte.", "Nell’app, `now` legge l’orologio.", "Nei test restituisce istanti prestabiliti."],
+      file: "src/tui.rs",
+      codice: ["// parametro di run_loop", "mut now: impl FnMut() -> Instant,"],
     },
   ];
   const wSx = 5.05;
   const xDx = 5.85;
   const wDx = LARGH - (xDx - X0);
   righe.forEach((r, i) => {
-    const y = Y0 + i * 1.56;
-    s.addText(String(i + 1), { x: X0, y, w: 0.4, h: 0.42, bold: true, fontSize: 22, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-    scrivi(s, r.titolo, { x: X0 + 0.42, y, w: wSx - 0.42, h: 0.42, fontFace: TITOLI, fontSize: 18, valign: "middle" });
-    scrivi(s, r.testo, { x: X0 + 0.42, y: y + 0.46, w: wSx - 0.42, h: 0.95, fontSize: 15.5 });
-    codice(s, { x: xDx, y, w: wDx, righe: r.codice, etichetta: i === 0 ? "Rust · nel timer" : undefined });
+    const y = Y0 + 0.38 + i * 1.85;
+    scrivi(s, r.titolo, { x: X0, y, w: wSx, h: 0.42, fontFace: TITOLI, fontSize: 20, valign: "middle" });
+    scrivi(s, r.testo, { x: X0, y: y + 0.51, w: wSx, h: 1.0, fontSize: 17 });
+    codice(s, { x: xDx, y, w: wDx, righe: r.codice, etichetta: `Rust · ${r.file}` });
   });
 }
 
@@ -739,9 +736,9 @@ pres.addSection({ title: "Il caso di studio" });
   scrivi(s, "Un solo comando esegue tre tipi di test, senza un framework esterno.", { x: X0 + 3.0, y: Y0, w: LARGH - 3.0, h: 0.62, fontSize: 18, valign: "middle" });
 
   const tipi = [
-    { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Nel timer: le regole delle transizioni, il ciclo, la vista."] },
-    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel timer: l'esempio d'uso di `update`."] },
-    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria dall'esterno.", "Nel timer: l'avvio dell'eseguibile con una configurazione errata."] },
+    { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Nel progetto verificano le transizioni, il ciclo e la vista."] },
+    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel progetto eseguono l'esempio d'uso di `update`."] },
+    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria dall'esterno.", "Nel progetto verificano l'avvio dell'eseguibile con una configurazione errata."] },
   ];
   const w = 3.91;
   const yC = 3.05;
