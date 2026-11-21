@@ -4,9 +4,9 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 14
-- **Parole:** 2067 (circa 148 per slide)
-- **Durata:** 17:14 a 120 parole al minuto, 18:47 a 110 parole al minuto
-- **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:04
+- **Parole:** 2153 (circa 154 per slide)
+- **Durata:** 17:57 a 120 parole al minuto, 19:34 a 110 parole al minuto
+- **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:47
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
 «Inizio» indica il minuto in cui la slide dovrebbe cominciare, a 120 parole al
@@ -68,15 +68,15 @@ Nel mio progetto il timer appartiene alla variabile timer, dichiarata nella funz
 
 ## 5. Borrowing: molti lettori oppure un solo scrittore
 
-**Inizio:** 4:11 · **Parole chiave:** prestito, lettori e scrittore, vettore, update e view, lifetime
+**Inizio:** 4:11 · **Parole chiave:** prestito, lettori e scrittore, first e push, vecchia posizione, update e view, lifetime
 
-Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permette il prestito, in inglese borrowing.
+Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permette di prestare un valore, senza cederne la proprietà. In inglese si chiama borrowing.
 
 Il prestito condiviso, scritto con la e commerciale, permette solo di leggere. Il prestito mutabile, scritto e commerciale mut, permette anche di modificare. La regola è questa: nello stesso momento possono esistere molti lettori, oppure un solo scrittore.
 
-Nell'esempio prendo in prestito il primo elemento di un vettore, poi provo ad aggiungere un elemento. Il vettore potrebbe spostare i suoi dati, e il mio riferimento indicherebbe memoria non più valida. Il compilatore rifiuta il programma.
+Vediamo la regola con un esempio classico. La variabile first prende in prestito il primo elemento del vettore: è un lettore. Subito dopo chiamo push, che aggiunge un elemento. Push modifica il vettore, quindi richiede un prestito mutabile: è uno scrittore. Però first serve ancora nell'ultima riga, quindi il suo prestito non è finito. Ci sarebbero un lettore e uno scrittore nello stesso momento. Per questo il compilatore rifiuta il programma.
 
-In Java un errore simile, cioè modificare una lista durante un ciclo, compare solo in esecuzione.
+Il compilatore non sa come il vettore gestisca la memoria: applica soltanto la regola. Eppure, in questo modo, evita un errore reale. Quando il vettore cresce, può spostare i suoi elementi in un'altra zona di memoria. A quel punto first punterebbe ancora alla vecchia posizione, che non è più valida. Grazie alla regola, questo errore viene fermato già in compilazione.
 
 Nel mio progetto la regola è visibile nelle firme. La funzione update riceve il timer con un prestito mutabile, perché lo modifica. La funzione view lo riceve con un prestito condiviso, perché lo legge soltanto.
 
@@ -84,7 +84,7 @@ Infine, ogni prestito ha una durata, detta lifetime. Il compilatore controlla ch
 
 ## 6. Option e Result: assenza ed errori nelle firme
 
-**Inizio:** 5:33 · **Parole chiave:** null, Option, Result, punto interrogativo
+**Inizio:** 6:16 · **Parole chiave:** null, Option, Result, punto interrogativo
 
 Passo a due situazioni comuni: un valore che manca e un'operazione che fallisce.
 
@@ -98,7 +98,7 @@ Nel timer, la funzione che crea la configurazione restituisce un Result. Se i mi
 
 ## 7. Enum con dati: gli stati incoerenti non si possono scrivere
 
-**Inizio:** 7:04 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
+**Inizio:** 7:47 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
 
 Veniamo agli enum. In Java un enum è un insieme fisso di costanti: ogni costante è un unico oggetto. In Rust ogni variante può contenere dati propri, diversi da quelli delle altre, e può rappresentare molti valori distinti.
 
@@ -110,7 +110,7 @@ Con l'enum questa combinazione non si può nemmeno scrivere. Per costruire la va
 
 ## 8. Pattern matching: il compilatore controlla tutti i casi
 
-**Inizio:** 8:21 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
+**Inizio:** 9:05 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
 
 Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
 
@@ -124,7 +124,7 @@ Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo 
 
 ## 9. Trait: più di un'interfaccia
 
-**Inizio:** 9:46 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
+**Inizio:** 10:29 · **Parole chiave:** blocco separato, derive, generici specializzati, dyn
 
 Chiudo la parte sul linguaggio con i trait. Un trait definisce i metodi che un tipo deve offrire. Il ruolo ricorda le interfacce di Java, ma ci sono tre differenze.
 
@@ -136,7 +136,7 @@ La terza riguarda i generici. In Java i tipi generici vengono cancellati in comp
 
 ## 10. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 11:23 · **Parole chiave:** tre ruoli, ciclo, prestito mutabile, scelta di progetto
+**Inizio:** 12:06 · **Parole chiave:** tre ruoli, ciclo, prestito mutabile, scelta di progetto
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -146,7 +146,7 @@ Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Qui u
 
 ## 11. Test integrati nel linguaggio
 
-**Inizio:** 12:20 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 13:03 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -160,7 +160,7 @@ I test però verificano solo i casi che ho scritto: non dimostrano la correttezz
 
 ## 12. Progettare per il test: un minuto senza attese
 
-**Inizio:** 13:21 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 14:04 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -174,7 +174,7 @@ Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memo
 
 ## 13. Il confine: compilatore e test
 
-**Inizio:** 14:42 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
+**Inizio:** 15:25 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -186,7 +186,7 @@ Restano al programmatore anche le decisioni di progetto, per esempio dove concen
 
 ## 14. Conclusioni e sviluppi futuri
 
-**Inizio:** 15:54 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 16:38 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 

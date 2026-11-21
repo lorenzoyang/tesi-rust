@@ -247,8 +247,9 @@ function nelTimer(slide, { x, y, w, h, righe, nota, corpo = 14 }) {
 }
 
 // Slide 4 e 5: tre fasce nell'ordine del discorso. In alto il concetto, al
-// centro Rust e Java affiancati con i loro esiti alla stessa altezza, in fondo
-// il riquadro «nel timer» a tutta larghezza, nella stessa posizione in entrambe.
+// centro due riquadri affiancati con i testi sotto alla stessa altezza (nella 4
+// Rust e Java, nella 5 il codice e la memoria), in fondo il riquadro «nel
+// timer» a tutta larghezza, nella stessa posizione in entrambe.
 const Y_CONFRONTO = 3.25;
 const Y_NEL_TIMER = 5.5;
 const H_NEL_TIMER = 1.22;
@@ -438,30 +439,46 @@ pres.addSection({ title: "Il linguaggio" });
     { titolo: "&mut T", mono: true, testo: "prestito mutabile: un solo scrittore" },
     { titolo: "'a", mono: true, testo: "lifetime: non dura più del valore" },
   ] });
-  confronto(s, [
-    {
-      etichetta: "Rust",
-      righe: [
-        "let mut v = vec![1, 2, 3];",
-        "let first = &v[0];  // prestito condiviso",
-        "v.push(4);          // errore: v è in prestito",
-        'println!("{first}");',
-      ],
-      tipo: "errore",
-      testo: "`error[E0502]`: due prestiti in conflitto",
-    },
-    {
-      etichetta: "Java",
-      righe: [
-        "for (Integer x : list) {",
-        "    list.add(4);  // modifica nel ciclo",
-        "}",
-        "// lancia ConcurrentModificationException",
-      ],
-      tipo: "ma",
-      testo: "l'errore compare solo in esecuzione",
-    },
-  ]);
+  // A sinistra il codice con il suo esito. A destra, alla stessa altezza, che
+  // cosa succederebbe in memoria se il compilatore accettasse il codice: è
+  // un'ipotesi, quindi un commento e non un'etichetta di esito.
+  const hCodice = codice(s, {
+    x: X0, y: Y_CONFRONTO, w: W_COLONNA, etichetta: "Rust",
+    righe: [
+      "let mut v = vec![1, 2, 3];",
+      "let first = &v[0];    // lettore",
+      "v.push(4);            // scrittore: errore",
+      'println!("{first}");  // ancora in uso',
+    ],
+  });
+  const yEsito = Y_CONFRONTO + hCodice + 0.1;
+  esito(s, { x: X0, y: yEsito, w: W_COLONNA, tipo: "errore", testo: "`error[E0502]`: due prestiti in conflitto" });
+
+  const xM = X0 + W_COLONNA + 0.21;
+  scheda(s, { x: xM, y: Y_CONFRONTO, w: W_COLONNA, h: hCodice, nome: "Scheda memoria" });
+  s.addText("// se il programma compilasse", { x: xM + 0.25, y: Y_CONFRONTO + 0.14, w: W_COLONNA - 0.5, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  const hCella = 0.38;
+  const wCella = 0.45;
+  const xCelle = xM + 1.65;
+  const xNota = xCelle + 4 * wCella + 0.18;
+  [
+    { nome: "first", celle: ["1", "2", "3"], nota: "vecchia posizione", vecchia: true, y: Y_CONFRONTO + 0.52 },
+    { nome: "v", celle: ["1", "2", "3", "4"], nota: "nuova posizione", vecchia: false, y: Y_CONFRONTO + 1.04 },
+  ].forEach((r) => {
+    s.addText(r.nome, { x: xM + 0.25, y: r.y, w: 0.62, h: hCella, fontFace: MONO, fontSize: 15, bold: true, color: TESTO, margin: 0, valign: "middle", isTextBox: true });
+    freccia(s, { x: xM + 0.95, y: r.y + hCella / 2, w: 0.6, colore: r.vecchia ? ACCENTO : GRIGIO });
+    // La vecchia posizione è già rilasciata: contorno tratteggiato e testo grigio.
+    r.celle.forEach((c, j) => {
+      s.addText(c, {
+        shape: pres.ShapeType.rect, x: xCelle + j * wCella, y: r.y, w: wCella, h: hCella,
+        fill: { color: BIANCO }, line: { color: r.vecchia ? GRIGIO : TESTO, width: 1, dashType: r.vecchia ? "dash" : "solid" },
+        fontFace: MONO, fontSize: 14, color: r.vecchia ? GRIGIO : TESTO, align: "center", valign: "middle", margin: 0,
+        objectName: `Cella ${r.nome} ${j}`,
+      });
+    });
+    scrivi(s, r.nota, { x: xNota, y: r.y, w: xM + W_COLONNA - 0.25 - xNota, h: hCella, fontSize: 14, color: r.vecchia ? ACCENTO : GRIGIO, valign: "middle" });
+  });
+  scrivi(s, "`first` punterebbe a memoria non più valida", { x: xM, y: yEsito, w: W_COLONNA, h: 0.3, fontSize: 14.5, valign: "middle" });
   nelTimer(s, {
     x: X0, y: Y_NEL_TIMER, w: LARGH, h: H_NEL_TIMER,
     righe: [
