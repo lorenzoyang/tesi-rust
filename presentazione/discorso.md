@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 14
-- **Parole:** 1935 (circa 138 per slide)
-- **Durata:** 16:08 a 120 parole al minuto, 17:35 a 110 parole al minuto
+- **Parole:** 1987 (circa 142 per slide)
+- **Durata:** 16:34 a 120 parole al minuto, 18:04 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 6:59
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -118,15 +118,17 @@ Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo 
 
 ## 9. I trait nel Pomodoro Timer
 
-**Inizio:** 9:25 · **Parole chiave:** Display, orologio, FnMut, istanti nei test
+**Inizio:** 9:25 · **Parole chiave:** Display, trait su tipi di libreria, orologio, FnMut, istanti nei test
 
 Un trait dice che cosa un tipo deve saper fare. Nel mio timer, per esempio, implemento Display per gli errori di configurazione. Così, se imposto la concentrazione a zero minuti, il programma può mostrare un messaggio che spiega il problema.
+
+I trait mi danno più flessibilità delle interfacce Java nel modo in cui posso aggiungere una capacità a un tipo esistente. In Rust posso implementare un trait che ho definito io direttamente per un tipo di libreria. In Java, per usare quel tipo attraverso una mia interfaccia, potrei ricorrere a un adattatore.
 
 L’altro esempio è l’orologio. Nella firma del ciclo, FnMut indica che posso richiamare più volte l’operazione che ricevo. Ogni chiamata mi dà un istante. Nell’app passo la funzione che legge l’orologio. Nei test passo una funzione che restituisce gli istanti che ho scelto in anticipo. Tra poco vedremo come uso questa scelta per simulare un minuto del timer.
 
 ## 10. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 10:14 · **Parole chiave:** tre ruoli, ciclo, scelta di progetto, prestiti di update e view
+**Inizio:** 10:40 · **Parole chiave:** tre ruoli, ciclo, scelta di progetto, prestiti di update e view
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -136,7 +138,7 @@ Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel m
 
 ## 11. Test integrati nel linguaggio
 
-**Inizio:** 11:18 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 11:44 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -150,7 +152,7 @@ I test però verificano solo i casi che ho scritto: non dimostrano la correttezz
 
 ## 12. Progettare per il test: un minuto senza attese
 
-**Inizio:** 12:22 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 12:48 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -164,7 +166,7 @@ Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memo
 
 ## 13. Il confine: compilatore e test
 
-**Inizio:** 13:43 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
+**Inizio:** 14:09 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, parti diverse
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -176,7 +178,7 @@ Restano al programmatore anche le decisioni di progetto, per esempio dove concen
 
 ## 14. Conclusioni e sviluppi futuri
 
-**Inizio:** 14:49 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 15:15 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 
