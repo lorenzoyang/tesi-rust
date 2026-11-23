@@ -860,18 +860,18 @@ pres.addSection({ title: "Risultati" });
   const blocchi = [
     { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti si scrivono nei tipi, prima di comporre le operazioni.", "Cambiare un tipo richiede di adeguare il codice che lo usa."] },
     { titolo: "Progettazione e testing", testo: ["Sono legati: le scelte che rendono il timer verificabile sono visibili nelle firme.", "Il tempo è un argomento; le operazioni del ciclo sono parametri."] },
-    { titolo: "Limiti e sviluppi futuri", testo: ["Il programma è piccolo e sequenziale.", "Sviluppo naturale: una variante concorrente; misurare la copertura dei test."] },
+    { titolo: "Limiti e sviluppi futuri", testo: ["Il programma è piccolo e sequenziale.", "Il codice unsafe resta fuori dall'analisi.", "Sviluppo naturale: una variante concorrente; misurare la copertura dei test."] },
   ];
   const w = 3.91;
   blocchi.forEach((b, i) => {
     const x = X0 + i * (w + 0.2);
-    scheda(s, { x, y: Y0, w, h: 3.0, nome: `Scheda ${b.titolo}` });
+    scheda(s, { x, y: Y0, w, h: 3.45, nome: `Scheda ${b.titolo}` });
     s.addText(String(i + 1), { x: x + 0.28, y: Y0 + 0.2, w: 0.4, h: 0.45, bold: true, fontSize: 24, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     scrivi(s, b.titolo, { x: x + 0.28, y: Y0 + 0.68, w: w - 0.56, h: 0.42, fontFace: TITOLI, fontSize: 18.5, valign: "middle" });
-    scrivi(s, b.testo, { x: x + 0.28, y: Y0 + 1.22, w: w - 0.56, h: 1.65, fontSize: 16, para: { paraSpaceAfter: 7 } });
+    scrivi(s, b.testo, { x: x + 0.28, y: Y0 + 1.22, w: w - 0.56, h: 2.08, fontSize: 16, para: { paraSpaceAfter: 7 } });
   });
-  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 5.6, w: LARGH, h: 0.6, fontFace: TITOLI, fontSize: 28, color: ACCENTO, valign: "middle" });
-  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.22, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
+  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 5.75, w: LARGH, h: 0.6, fontFace: TITOLI, fontSize: 28, color: ACCENTO, valign: "middle" });
+  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.37, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
 }
 
 // ---------------------------------------------------------------------------
