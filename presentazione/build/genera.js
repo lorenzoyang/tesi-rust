@@ -384,7 +384,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 1 di 6",
+    etichetta: "// il linguaggio · 1 di 5",
     titolo: "Ownership: ogni valore ha un solo proprietario",
     messaggio: "Il rilascio spetta a un solo proprietario: è automatico e prevedibile.",
   });
@@ -430,7 +430,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 2 di 6",
+    etichetta: "// il linguaggio · 2 di 5",
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
     messaggio: "Un valore si può prestare: in lettura a molti, in scrittura a uno solo.",
   });
@@ -494,7 +494,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 3 di 6",
+    etichetta: "// il linguaggio · 3 di 5",
     titolo: "Option e Result: assenza ed errori nelle firme",
     messaggio: "Ciò che può mancare o fallire in modo previsto è dichiarato nel tipo restituito.",
   });
@@ -532,7 +532,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 4 di 6",
+    etichetta: "// il linguaggio · 4 di 5",
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
     messaggio: "I dati stanno dentro la variante a cui appartengono.",
   });
@@ -584,7 +584,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 5 di 6",
+    etichetta: "// il linguaggio · 5 di 5",
     titolo: "Pattern matching: il compilatore controlla tutti i casi",
     messaggio: "Dimenticare un caso è un errore di compilazione.",
   });
@@ -623,42 +623,7 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 9. Trait
-// ---------------------------------------------------------------------------
-{
-  const s = nuovaSlide({
-    sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 6 di 6",
-    titolo: "I trait nel Pomodoro Timer",
-    messaggio: "Un trait descrive che cosa deve saper fare un tipo.",
-  });
-  const righe = [
-    {
-      titolo: "Mostrare gli errori di configurazione",
-      testo: "Con `Display` il programma stampa l'errore.",
-      file: "src/config.rs",
-      codice: ["impl fmt::Display for ConfigError {", "    // il messaggio di errore per l'utente", "}"],
-    },
-    {
-      titolo: "L'orologio del ciclo",
-      testo: ["Il ciclo può richiamare `now` più volte.", "Nell'app, `now` legge l'orologio.", "Nei test restituisce istanti prestabiliti."],
-      file: "src/tui.rs",
-      codice: ["// parametro di run_loop", "mut now: impl FnMut() -> Instant,"],
-    },
-  ];
-  const wSx = 5.05;
-  const xDx = 5.85;
-  const wDx = LARGH - (xDx - X0);
-  righe.forEach((r, i) => {
-    const y = Y0 + 0.38 + i * 1.85;
-    scrivi(s, r.titolo, { x: X0, y, w: wSx, h: 0.42, fontFace: TITOLI, fontSize: 20, valign: "middle" });
-    scrivi(s, r.testo, { x: X0, y: y + 0.51, w: wSx, h: 1.0, fontSize: 17 });
-    codice(s, { x: xDx, y, w: wDx, righe: r.codice, etichetta: `Rust · ${r.file}` });
-  });
-}
-
-// ---------------------------------------------------------------------------
-// 10. L'architettura
+// 9. L'architettura
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Il caso di studio" });
 {
@@ -720,7 +685,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 11. Test integrati nel linguaggio
+// 10. Test integrati nel linguaggio
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -755,7 +720,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 12. Progettare per il test
+// 11. Progettare per il test
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -816,7 +781,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 13. Il confine
+// 12. Il confine
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Risultati" });
 {
@@ -850,7 +815,7 @@ pres.addSection({ title: "Risultati" });
 }
 
 // ---------------------------------------------------------------------------
-// 14. Conclusioni
+// 13. Conclusioni
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({

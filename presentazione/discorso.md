@@ -3,9 +3,9 @@
 **Progettazione, sviluppo e testing in Rust: un caso di studio**
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
-- **Slide:** 14
-- **Parole:** 2033 (circa 145 per slide)
-- **Durata:** 16:57 a 120 parole al minuto, 18:29 a 110 parole al minuto
+- **Slide:** 13
+- **Parole:** 1872 (circa 144 per slide)
+- **Durata:** 15:36 a 120 parole al minuto, 17:01 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -116,19 +116,9 @@ Il match deve essere esaustivo, cioè deve coprire tutti i casi. Se domani aggiu
 
 Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.
 
-## 9. I trait nel Pomodoro Timer
+## 9. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 9:29 · **Parole chiave:** Display, blocco separato, orologio, FnMut, istanti nei test
-
-Un trait dice che cosa un tipo deve saper fare. Nel mio timer, per esempio, implemento Display per gli errori di configurazione. Così, se imposto la concentrazione a zero minuti, il programma può mostrare un messaggio che spiega il problema.
-
-Rispetto alle interfacce Java, i trait offrono una flessibilità in più. In Java una classe dichiara le sue interfacce nella propria definizione. In Rust l'implementazione di un trait è un blocco separato dal tipo. Così posso implementare un mio trait anche per un tipo di libreria. In Java, per farlo, servirebbe un adattatore.
-
-L’altro esempio è l’orologio. Nella firma del ciclo, FnMut indica che posso richiamare più volte l’operazione che ricevo. L’operazione può anche cambiare il proprio stato. Ogni chiamata mi dà un istante. Nell’app passo la funzione che legge l’orologio. Nei test passo una funzione che restituisce, uno dopo l’altro, gli istanti che ho scelto in anticipo. Tra poco vedremo come uso questa scelta per simulare un minuto del timer.
-
-## 10. L'architettura: modello, aggiornamento, vista
-
-**Inizio:** 10:50 · **Parole chiave:** tre ruoli, ciclo, scelta di progetto, prestiti di update e view
+**Inizio:** 9:29 · **Parole chiave:** tre ruoli, ciclo, scelta di progetto, prestiti di update e view
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -136,9 +126,9 @@ Il ciclo è sempre lo stesso. Il programma aspetta un tasto, al massimo per cent
 
 Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel mio timer ho scelto di modificare il modello esistente. Per farlo, update lo riceve con un prestito mutabile. Poi view lo riceve con un prestito condiviso e legge lo stato aggiornato.
 
-## 11. Test integrati nel linguaggio
+## 10. Test integrati nel linguaggio
 
-**Inizio:** 11:54 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 10:34 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -150,9 +140,9 @@ I test di integrazione verificano dall’esterno il comportamento della libreria
 
 I test però verificano solo i casi che ho scritto: non dimostrano la correttezza generale del programma.
 
-## 12. Progettare per il test: un minuto senza attese
+## 11. Progettare per il test: un minuto senza attese
 
-**Inizio:** 12:58 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 11:37 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -164,9 +154,9 @@ Guardiamo la linea del tempo del test. Qui la fase dura un minuto. All'istante z
 
 Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
 
-## 13. Il confine: compilatore e test
+## 12. Il confine: compilatore e test
 
-**Inizio:** 14:20 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
+**Inizio:** 13:00 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -176,9 +166,9 @@ Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l
 
 Restano al programmatore anche le decisioni di progetto, per esempio dove concentrare le transizioni.
 
-## 14. Conclusioni e sviluppi futuri
+## 13. Conclusioni e sviluppi futuri
 
-**Inizio:** 15:26 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 14:06 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
 
 Concludo con tre osservazioni.
 
