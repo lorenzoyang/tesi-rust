@@ -347,7 +347,7 @@ pres.addSection({ title: "Apertura" });
     scrivi(s, c.come, { x: x + 0.3, y: Y0 + 0.9, w: w - 0.6, h: 0.4, fontSize: 19, bold: true, color: c.scuro ? BIANCO : TESTO, valign: "middle" });
     scrivi(s, c.righe, { x: x + 0.3, y: Y0 + 1.45, w: w - 0.6, h: 1.7, fontSize: 17, color: c.scuro ? C.accent6 : TESTO, para: { paraSpaceAfter: 8 } });
   });
-  scrivi(s, "L'idea che ritorna in tutto il linguaggio: i controlli passano dall'esecuzione alla compilazione.", {
+  scrivi(s, "L'idea che ritorna in tutto il linguaggio: molti controlli passano dall'esecuzione alla compilazione.", {
     x: X0, y: 5.8, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
   });
 }
@@ -635,13 +635,13 @@ pres.addSection({ title: "Il linguaggio" });
   const righe = [
     {
       titolo: "Mostrare gli errori di configurazione",
-      testo: "Con `Display` il programma stampa l’errore.",
+      testo: "Con `Display` il programma stampa l'errore.",
       file: "src/config.rs",
       codice: ["impl fmt::Display for ConfigError {", "    // il messaggio di errore per l'utente", "}"],
     },
     {
-      titolo: "L’orologio del ciclo",
-      testo: ["Il ciclo può richiamare `now` più volte.", "Nell’app, `now` legge l’orologio.", "Nei test restituisce istanti prestabiliti."],
+      titolo: "L'orologio del ciclo",
+      testo: ["Il ciclo può richiamare `now` più volte.", "Nell'app, `now` legge l'orologio.", "Nei test restituisce istanti prestabiliti."],
       file: "src/tui.rs",
       codice: ["// parametro di run_loop", "mut now: impl FnMut() -> Instant,"],
     },
@@ -737,8 +737,8 @@ pres.addSection({ title: "Il caso di studio" });
 
   const tipi = [
     { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Nel progetto verificano le transizioni, il ciclo e la vista."] },
-    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel progetto eseguono l'esempio d'uso di `update`."] },
-    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria dall'esterno.", "Nel progetto verificano l'avvio dell'eseguibile con una configurazione errata."] },
+    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel progetto, per esempio, l'uso di `update`."] },
+    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria e l'eseguibile dall'esterno.", "Nel progetto verificano l'avvio dell'eseguibile con una configurazione errata."] },
   ];
   const w = 3.91;
   const yC = 3.05;
@@ -771,9 +771,11 @@ pres.addSection({ title: "Il caso di studio" });
   };
   intestazione(1, "Il tempo è un argomento", Y0);
   codice(s, { x: X0, y: Y0 + 0.46, w: wSx, righe: ["update(&mut timer, Message::Tick, now)"] });
-  intestazione(2, "Il ciclo riceve tre operazioni", Y0 + 1.42);
+  // Il punto 2 sale un poco e l'etichetta della linea del tempo scende: così
+  // l'etichetta non sembra la riga finale del paragrafo sopra.
+  intestazione(2, "Il ciclo riceve tre operazioni", Y0 + 1.32);
   scrivi(s, "Sono funzioni passate come valori, per esempio closure: lo stesso ciclo vale per il programma reale e per il test.", {
-    x: X0 + 0.38, y: Y0 + 1.84, w: wSx - 0.38, h: 0.75, fontSize: 15.5,
+    x: X0 + 0.38, y: Y0 + 1.74, w: wSx - 0.38, h: 0.75, fontSize: 15.5,
   });
 
   const bordo = { type: "solid", pt: 0.75, color: TEMA.colors.accent5 };
@@ -792,7 +794,7 @@ pres.addSection({ title: "Il caso di studio" });
   );
 
   // Linea del tempo del test del ciclo.
-  s.addText("// il test del ciclo: un minuto simulato", { x: X0, y: 4.58, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  s.addText("// il test del ciclo: un minuto simulato", { x: X0, y: 4.66, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
   const yL = 5.58; // linea del tempo un po' più in alto, per lasciare spazio alla riga sulla vista
   freccia(s, { x: X0 + 0.3, y: yL, w: LARGH - 0.6, colore: C.accent5 });
   const tappe = [

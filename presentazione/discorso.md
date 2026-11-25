@@ -70,7 +70,7 @@ Trasferire la proprietà a ogni utilizzo sarebbe scomodo. Per questo Rust permet
 
 Il prestito condiviso, scritto con la e commerciale, permette solo di leggere. Il prestito mutabile, scritto e commerciale mut, permette anche di modificare. La regola è questa: nello stesso momento possono esistere molti lettori, oppure un solo scrittore.
 
-Vediamo la regola con un esempio classico. Prendo in prestito il primo elemento del vettore e salvo il riferimento nella variabile primo. È il lettore. Subito dopo chiamo push, che aggiunge un elemento. Push modifica il vettore, quindi richiede un prestito mutabile: è uno scrittore. Però primo serve ancora nell'ultima riga, quindi il suo prestito non è finito. Ci sarebbero un lettore e uno scrittore nello stesso momento. Per questo il compilatore rifiuta il programma.
+Vediamo la regola con un esempio classico. Prendo in prestito il primo elemento del vettore e salvo il riferimento nella variabile primo. È il lettore. Subito dopo chiamo push, che aggiunge un elemento. Push modifica il vettore, quindi richiede un prestito mutabile: è lo scrittore. Però primo serve ancora nell'ultima riga, quindi il suo prestito non è finito. Ci sarebbero un lettore e uno scrittore nello stesso momento. Per questo il compilatore rifiuta il programma.
 
 Il compilatore non sa come il vettore gestisca la memoria: applica soltanto la regola. Eppure, in questo modo, evita un errore reale. Quando il vettore cresce, può spostare i suoi elementi in un'altra zona di memoria. A quel punto primo punterebbe ancora alla vecchia posizione, che non è più valida. Grazie alla regola, questo errore viene fermato già in compilazione.
 
@@ -110,7 +110,7 @@ A sinistra, invece, i dati stanno dentro la variante Running. Se provo a crearla
 
 Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
 
-Qui vedete che cosa succede quando l'utente preme Spazio. Se il timer è pronto, parte. Se è in esecuzione, viene sospeso, e il match estrae il tempo residuo per conservarlo. Se è sospeso, riprende. Se è completato, avvia l'altra fase.
+Qui vedete che cosa succede quando l'utente preme Spazio. Se il timer è pronto, parte. Se è in esecuzione, viene sospeso, e il match estrae il tempo residuo per conservarlo. Se è sospeso, riprende. Se è completato, parte l'altra fase.
 
 Il match deve essere esaustivo, cioè deve coprire tutti i casi. Se domani aggiungo un quinto stato, questo codice non compila più. Il compilatore mi indica i punti da aggiornare. C'è un'eccezione: un ramo generico, scritto con il trattino basso, copre anche i casi futuri. In quel caso il compilatore non mi avvisa.
 
