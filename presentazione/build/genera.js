@@ -248,11 +248,10 @@ function riquadroProgetto(slide, { x, y, w, h, righe, nota, corpo = 14, etichett
   if (nota) scrivi(slide, nota, { x: x + 0.22, y: y + yCodice + 0.08 + hCodice, w: w - 0.44, h: h - yCodice - 0.18 - hCodice, fontSize: 15, color: GRIGIO });
 }
 
-// Slide 4 e 5: in alto il concetto, al centro il confronto e in fondo il
-// riquadro del progetto a tutta larghezza, nella stessa posizione in entrambe.
+// Slide 4 e 5: in alto il concetto, al centro il confronto e in fondo l'ultimo
+// punto del discorso, nella stessa posizione in entrambe.
 const Y_CONFRONTO = 3.25;
-const Y_PROGETTO = 5.5;
-const H_PROGETTO = 1.22;
+const Y_FONDO = 5.5;
 const W_COLONNA = (LARGH - 0.21) / 2; // 5,96: come le colonne della slide 6
 
 // Fascia del concetto: una scheda chiara a tutta larghezza, divisa in colonne.
@@ -335,9 +334,9 @@ pres.addSection({ title: "Apertura" });
     messaggio: "Chi libera la memoria quando non serve più?",
   });
   const colonne = [
-    { nome: "C", come: "Rilascio manuale", righe: ["Decide il programmatore.", "Errori possibili: doppio rilascio, uso dopo il rilascio."] },
-    { nome: "Java", come: "Garbage collector", righe: ["Decide il garbage collector, durante l'esecuzione.", "Lavoro aggiuntivo e possibili pause."] },
-    { nome: "Rust", come: "Ownership", righe: ["Regole verificate dal compilatore.", "Regola violata: il programma non compila. Nessun costo in esecuzione."], scuro: true },
+    { nome: "C", come: "Rilascio a mano", righe: ["La libera il programmatore.", "Errore facile: liberata due volte, oppure usata dopo il rilascio."] },
+    { nome: "Java", come: "Garbage collector", righe: ["Se ne occupa durante l'esecuzione: il programmatore non deve pensarci.", "Lavora mentre il programma gira: può introdurre pause."] },
+    { nome: "Rust", come: "Ownership", righe: ["Regole che il compilatore verifica.", "Regola non rispettata: il programma non viene compilato.", "Nessun costo durante l'esecuzione."], scuro: true },
   ];
   const w = 3.91;
   colonne.forEach((c, i) => {
@@ -348,7 +347,10 @@ pres.addSection({ title: "Apertura" });
     scrivi(s, c.righe, { x: x + 0.3, y: Y0 + 1.45, w: w - 0.6, h: 1.7, fontSize: 17, color: c.scuro ? C.accent6 : TESTO, para: { paraSpaceAfter: 8 } });
   });
   scrivi(s, "L'idea che ritorna in tutto il linguaggio: molti controlli passano dall'esecuzione alla compilazione.", {
-    x: X0, y: 5.8, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
+    x: X0, y: 5.72, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
+  });
+  scrivi(s, "Molte decisioni devono essere scritte nei tipi, prima che il programma parta.", {
+    x: X0, y: 6.22, w: LARGH, h: 0.4, fontSize: 17, color: GRIGIO, valign: "middle",
   });
 }
 
@@ -360,7 +362,7 @@ pres.addSection({ title: "Apertura" });
     sezione: "Apertura",
     etichetta: "// la domanda",
     titolo: "La domanda della tesi e il caso di studio",
-    messaggio: "Un programma piccolo, per osservare dove passa il confine.",
+    messaggio: "Dove passa il confine?",
   });
   scheda(s, { x: X0, y: Y0, w: LARGH, h: 1.25, nome: "Scheda domanda" });
   scrivi(s, ["Che cosa garantisce il compilatore?", "Che cosa resta al programmatore e ai test automatici?"], {
@@ -369,12 +371,12 @@ pres.addSection({ title: "Apertura" });
   elenco(s, [
     "Pomodoro Timer: un'applicazione per il terminale, con interfaccia testuale costruita con Ratatui.",
     "Due fasi, concentrazione e pausa, con un conto alla rovescia.",
-    "Comandi: Spazio avvia, sospende e riprende; `r` azzera; `q` esce.",
-    "File di configurazione opzionale, controllato all'avvio.",
+    "Comandi: Spazio avvia, sospende e riprende; `r` azzera; `q` chiude il programma.",
+    "File di configurazione, controllato all'avvio: permette di cambiare le durate.",
   ], { x: X0, y: 3.75, w: 5.55, h: 2.9, fontSize: 18 });
   const wImg = 6.2;
   s.addImage({ path: immagine("timer.png"), x: 6.53, y: 3.72, w: wImg, h: (wImg * 640) / 1650, altText: "Schermata del Pomodoro Timer all'avvio" });
-  scrivi(s, "Il Pomodoro Timer all'avvio, nella fase di concentrazione.", { x: 6.64, y: 6.2, w: wImg - 0.11, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
+  scrivi(s, "Piccolo di proposito: uno stato che cambia nel tempo, i comandi dell'utente e gli errori da segnalare.", { x: 6.64, y: 6.2, w: wImg - 0.11, h: 0.5, fontSize: 14, color: GRIGIO });
 }
 
 // ---------------------------------------------------------------------------
@@ -386,11 +388,11 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 1 di 5",
     titolo: "Ownership: ogni valore ha un solo proprietario",
-    messaggio: "Il rilascio spetta a un solo proprietario: è automatico e prevedibile.",
+    messaggio: "Per vedere che cosa controlla il compilatore, si parte dall'ownership.",
   });
   concetto(s, { voci: [
-    { titolo: "Un solo proprietario", testo: "ogni valore ne ha uno alla volta" },
-    { titolo: "Rilascio a fine blocco", testo: "senza garbage collector" },
+    { titolo: "Un solo proprietario", testo: "uno solo alla volta, di solito una variabile" },
+    { titolo: "Rilascio a fine blocco", testo: "il valore è rilasciato automaticamente" },
     { titolo: "Assegnazione = move", testo: "la proprietà passa a `s2`" },
   ] });
   confronto(s, [
@@ -399,10 +401,10 @@ pres.addSection({ title: "Il linguaggio" });
       righe: [
         'let s1 = String::from("ciao");',
         "let s2 = s1;       // la proprietà passa a s2",
-        'println!("{s1}");  // errore: s1 non è valida',
+        'println!("{s1}");  // s1 non è più utilizzabile',
       ],
       tipo: "errore",
-      testo: "`error[E0382]`: uso dopo il trasferimento",
+      testo: "`error[E0382]`: `s1` usata dopo il move",
     },
     {
       etichetta: "Java",
@@ -412,15 +414,15 @@ pres.addSection({ title: "Il linguaggio" });
         "System.out.println(s1); // valido",
       ],
       tipo: "compila",
-      testo: "lo libera il garbage collector",
+      testo: "il garbage collector decide quando liberarlo",
     },
   ]);
-  riquadroProgetto(s, {
-    x: X0, y: Y_PROGETTO, w: LARGH, h: H_PROGETTO, etichetta: "// nella funzione main",
-    righe: [
-      "let mut timer = Timer::new(config);   // il timer appartiene alla variabile timer",
-      "match tui::run(&mut timer) { .. }     // tui::run riceve un prestito mutabile",
-    ],
+  // In fondo la conclusione, come nell'ultimo paragrafo del discorso.
+  scrivi(s, "Il rilascio spetta a un solo proprietario.", {
+    x: X0, y: Y_FONDO, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
+  });
+  scrivi(s, "La memoria non può essere liberata due volte, e il momento del rilascio è prevedibile.", {
+    x: X0, y: Y_FONDO + 0.5, w: LARGH, h: 0.4, fontSize: 17, color: GRIGIO, valign: "middle",
   });
 }
 
@@ -432,12 +434,12 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 2 di 5",
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
-    messaggio: "Un valore si può prestare: in lettura a molti, in scrittura a uno solo.",
+    messaggio: "Rust permette di prestare un valore, senza cederne la proprietà.",
   });
   concetto(s, { voci: [
-    { titolo: "&T", mono: true, testo: "prestito condiviso: molti lettori" },
-    { titolo: "&mut T", mono: true, testo: "prestito mutabile: un solo scrittore" },
-    { titolo: "'a", mono: true, testo: "lifetime: non dura più del valore" },
+    { titolo: "&T", mono: true, testo: "condiviso: permette solo di leggere" },
+    { titolo: "&mut T", mono: true, testo: "mutabile: permette anche di modificare" },
+    { titolo: "La regola", testo: "molti lettori, oppure un solo scrittore" },
   ] });
   // A sinistra il codice con il suo esito. A destra, alla stessa altezza, che
   // cosa succederebbe in memoria se il compilatore accettasse il codice: è
@@ -452,11 +454,11 @@ pres.addSection({ title: "Il linguaggio" });
     ],
   });
   const yEsito = Y_CONFRONTO + hCodice + 0.1;
-  esito(s, { x: X0, y: yEsito, w: W_COLONNA, tipo: "errore", testo: "`error[E0502]`: due prestiti in conflitto" });
+  esito(s, { x: X0, y: yEsito, w: W_COLONNA, tipo: "errore", testo: "`error[E0502]`: lettore e scrittore insieme" });
 
   const xM = X0 + W_COLONNA + 0.21;
   scheda(s, { x: xM, y: Y_CONFRONTO, w: W_COLONNA, h: hCodice, nome: "Scheda memoria" });
-  s.addText("// se il programma compilasse", { x: xM + 0.25, y: Y_CONFRONTO + 0.14, w: W_COLONNA - 0.5, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  s.addText("// se compilasse: il vettore cresce e sposta gli elementi", { x: xM + 0.25, y: Y_CONFRONTO + 0.14, w: W_COLONNA - 0.5, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
   const hCella = 0.38;
   const wCella = 0.45;
   const xCelle = xM + 1.65;
@@ -478,14 +480,11 @@ pres.addSection({ title: "Il linguaggio" });
     });
     scrivi(s, r.nota, { x: xNota, y: r.y, w: xM + W_COLONNA - 0.25 - xNota, h: hCella, fontSize: 14, color: r.vecchia ? ACCENTO : GRIGIO, valign: "middle" });
   });
-  scrivi(s, "`primo` punterebbe a memoria non più valida", { x: xM, y: yEsito, w: W_COLONNA, h: 0.3, fontSize: 14.5, valign: "middle" });
-  riquadroProgetto(s, {
-    x: X0, y: Y_PROGETTO, w: LARGH, h: H_PROGETTO,
-    righe: [
-      "fn update(timer: &mut Timer, ..)   // src/timer/update.rs, prestito mutabile per modificare il timer",
-      "fn view(timer: &Timer, ..)         // src/ui.rs, prestito condiviso per leggere il timer",
-    ],
-  });
+  scrivi(s, "`primo` punterebbe ancora alla vecchia posizione, non più valida", { x: xM, y: yEsito, w: W_COLONNA, h: 0.3, fontSize: 14.5, valign: "middle" });
+  // In fondo il lifetime, che il discorso nomina per ultimo.
+  concetto(s, { y: Y_FONDO, voci: [
+    { titolo: "'a", mono: true, testo: "lifetime: ogni prestito ha una durata; un riferimento non è usato dopo il rilascio del valore" },
+  ] });
 }
 
 // ---------------------------------------------------------------------------
@@ -496,25 +495,25 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 3 di 5",
     titolo: "Option e Result: assenza ed errori nelle firme",
-    messaggio: "Ciò che può mancare o fallire in modo previsto è dichiarato nel tipo restituito.",
+    messaggio: "Due situazioni comuni: un valore che manca e un'operazione che fallisce.",
   });
   const w = 5.96;
   const colonne = [
     {
       titolo: "Un valore può mancare",
       java: "In Java: `null`, con `NullPointerException` in esecuzione.",
-      righe: ["enum Option<T> {", "    Some(T),  // c'è un valore", "    None,     // non c'è", "}"],
+      righe: ["enum Option<T> {", "    Some(T),  // contiene un valore", "    None,     // niente", "}", "// per usarlo devo considerare anche None"],
       provenienza: "// src/input.rs",
       firma: ["fn message_from_event(event: Event)", "    -> Option<Message>"],
-      nota: "Non tutti i tasti sono comandi: per un tasto non previsto il risultato è `None`.",
+      nota: "Traduce un tasto in un comando: non tutti i tasti sono comandi.",
     },
     {
       titolo: "Un'operazione può fallire",
       java: "In Java: un'eccezione unchecked non compare nella firma.",
-      righe: ["enum Result<T, E> {", "    Ok(T),    // successo", "    Err(E),   // errore", "}"],
+      righe: ["enum Result<T, E> {", "    Ok(T),    // successo", "    Err(E),   // errore", "}", "// non recuperabili: panic, non nella firma"],
       provenienza: "// src/config.rs, blocco impl Config",
       firma: ["fn new(focus_minutes: i64, break_minutes: i64)", "    -> Result<Self, ConfigError>"],
-      nota: "Se i minuti sono fuori dall'intervallo 1–180, la funzione restituisce `Err` e l'avvio si interrompe.",
+      nota: "Con la concentrazione a zero minuti, la funzione restituisce `Err`.",
     },
   ];
   colonne.forEach((c, i) => {
@@ -522,7 +521,7 @@ pres.addSection({ title: "Il linguaggio" });
     scrivi(s, c.titolo, { x, y: Y0, w, h: 0.4, fontFace: TITOLI, fontSize: 20, valign: "middle" });
     scrivi(s, c.java, { x, y: Y0 + 0.43, w, h: 0.35, fontSize: 16, color: GRIGIO, valign: "middle" });
     const h = codice(s, { x, y: Y0 + 0.92, w, etichetta: "Rust", righe: c.righe });
-    riquadroProgetto(s, { x, y: Y0 + 0.92 + h + 0.18, w, h: 1.85, righe: c.firma, nota: c.nota, etichetta: c.provenienza });
+    riquadroProgetto(s, { x, y: Y0 + 0.92 + h + 0.18, w, h: 1.72, righe: c.firma, nota: c.nota, etichetta: c.provenienza });
   });
 }
 
@@ -534,12 +533,12 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 4 di 5",
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
-    messaggio: "I dati stanno dentro la variante a cui appartengono.",
+    messaggio: "Option e Result sono due esempi di enum; gli stati del timer formano l'enum TimerState.",
   });
   concetto(s, { voci: [
-    { titolo: "In Java", testo: "un `enum` elenca costanti" },
-    { titolo: "In Rust", testo: "ogni variante porta i propri dati" },
-    { titolo: "Nel progetto", testo: "`Running` richiede entrambi i dati" },
+    { titolo: "Enum in Java", testo: "ogni costante è un unico oggetto" },
+    { titolo: "Enum in Rust", testo: "una variante può contenere dati propri" },
+    { titolo: "Due valori", testo: "della stessa variante, con dati diversi" },
   ] });
   // Stesso tentativo nei due riquadri: un timer in esecuzione senza istante.
   confronto(s, [
@@ -557,18 +556,18 @@ pres.addSection({ title: "Il linguaggio" });
         "let s = TimerState::Running { remaining };",
       ],
       tipo: "errore",
-      testo: "`error[E0063]`: manca il campo `last_update`",
+      testo: "`error[E0063]`: manca `last_update`",
     },
     {
       etichetta: "Rust · alternativa",
       righe: [
-        "// campi che possono mancare",
+        "// stato e dati in campi separati",
         "struct Timer {",
         "    state: StateKind,",
         "    remaining: Option<Duration>,",
         "    last_update: Option<Instant>,",
         "}",
-        "// in esecuzione, ma senza istante",
+        "// in esecuzione, senza istante",
         "let t = Timer { state: StateKind::Running,",
         "    remaining: None, last_update: None };",
       ],
@@ -586,7 +585,7 @@ pres.addSection({ title: "Il linguaggio" });
     sezione: "Il linguaggio",
     etichetta: "// il linguaggio · 5 di 5",
     titolo: "Pattern matching: il compilatore controlla tutti i casi",
-    messaggio: "Dimenticare un caso è un errore di compilazione.",
+    messaggio: "Un enum si usa insieme al pattern matching, con il costrutto match.",
   });
   const wSx = 7.5;
   const h = codice(s, { x: X0, y: Y0, w: wSx, etichetta: "Rust · tasto Spazio", righe: [
@@ -602,22 +601,22 @@ pres.addSection({ title: "Il linguaggio" });
     "};",
   ] });
   // Ipotesi, non esito del codice mostrato: un commento, non un'etichetta.
-  s.addText("// se aggiungo uno stato e non lo gestisco: error[E0004]", { x: X0, y: Y0 + h + 0.1, w: wSx, h: 0.3, fontFace: MONO, fontSize: 14, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  s.addText("// se aggiungo un quinto stato: error[E0004]", { x: X0, y: Y0 + h + 0.1, w: wSx, h: 0.3, fontFace: MONO, fontSize: 14, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
 
   const xDx = 8.35;
   const wDx = 4.38;
   // Punti distribuiti in modo uniforme dalla prima all'ultima riga del codice.
   const voci = [
-    "Il `match` estrae i dati della variante.",
-    "Deve coprire tutti i casi: è esaustivo.",
-    "Un ramo `_` copre anche i casi futuri.",
+    "Un pattern per ogni variante: il `match` ne estrae i dati.",
+    "Esaustivo: deve coprire tutti i casi.",
+    "Un ramo `_` copre anche i casi futuri: il compilatore non avvisa.",
   ];
   const hVoce = 0.36;
   const yPrima = Y0 + 0.24;
   const passo = (h - 0.48 - hVoce) / (voci.length - 1);
   voci.forEach((voce, i) => elenco(s, [voce], { x: xDx, y: yPrima + i * passo, w: wDx, h: hVoce, fontSize: 18, spazio: 0 }));
   scheda(s, { x: X0, y: 6.02, w: LARGH, h: 0.7, nome: "Scheda confine" });
-  scrivi(s, "Il compilatore verifica che i casi ci siano tutti. Che ogni ramo sia corretto lo verificano i test.", {
+  scrivi(s, "Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.", {
     x: X0 + 0.3, y: 6.02, w: LARGH - 0.6, h: 0.7, fontSize: 17, valign: "middle",
   });
 }
@@ -631,14 +630,21 @@ pres.addSection({ title: "Il caso di studio" });
     sezione: "Il caso di studio",
     etichetta: "// il caso di studio · progettazione",
     titolo: "L'architettura: modello, aggiornamento, vista",
-    messaggio: "Un adattamento della Elm Architecture, con tre ruoli distinti.",
+    messaggio: "Un adattamento della Elm Architecture, che distingue tre ruoli.",
   });
-  const yF = 2.75;
+  // Nell'ordine del discorso: i tre ruoli, poi il ciclo, poi l'adattamento
+  // (in basso a sinistra) e i due prestiti (in basso a destra).
+  concetto(s, { voci: [
+    { titolo: "Modello", testo: "contiene lo stato: il tipo `Timer`" },
+    { titolo: "Aggiornamento", testo: "`update` concentra le transizioni" },
+    { titolo: "Vista", testo: "`view` disegna l'interfaccia" },
+  ] });
+  const yF = 3.85;
   const hF = 0.9;
   const wF = 2.45;
   const passi = [
-    { nome: "Evento", sotto: "un tasto, o 100 ms di attesa" },
-    { nome: "Messaggio", sotto: "il comando da eseguire" },
+    { nome: "Evento", sotto: "un tasto, al massimo 100 ms" },
+    { nome: "Messaggio", sotto: "un comando, oppure Tick" },
     { nome: "update", sotto: "aggiorna il modello", mono: true },
     { nome: "view", sotto: "disegna l'interfaccia", mono: true },
   ];
@@ -650,37 +656,38 @@ pres.addSection({ title: "Il caso di studio" });
     if (i < passi.length - 1) freccia(s, { x: xF(i) + wF + 0.1, y: yF + hF / 2, w: 0.577 });
   });
   // Ritorno: dalla vista di nuovo alla lettura dell'evento.
-  const yR = 2.33;
+  const yR = 3.45;
   const xA = xF(3) + wF / 2;
   const xB = xF(0) + wF / 2;
   freccia(s, { x: xA, y: yR, h: yF - yR, punta: false });
   freccia(s, { x: xB, y: yR, w: xA - xB, punta: false });
   freccia(s, { x: xB, y: yR, h: yF - yR - 0.04 });
-  s.addText("il ciclo si ripete", { x: 5.6, y: yR - 0.3, w: 2.2, h: 0.26, fontSize: 13, color: GRIGIO, margin: 0, align: "center", valign: "middle", isTextBox: true, lang: "it-IT" });
+  s.addText("il ciclo è sempre lo stesso", { x: 5.37, y: yR - 0.3, w: 2.6, h: 0.26, fontSize: 13, color: GRIGIO, margin: 0, align: "center", valign: "middle", isTextBox: true, lang: "it-IT" });
 
-  // Il modello, prestato alle due funzioni.
-  const xM = xF(2);
-  const wM = xF(3) + wF - xM;
-  const yM = 4.65;
-  scheda(s, { x: xM, y: yM, w: wM, h: 0.95, colore: SCURO, nome: "Modello Timer" });
-  s.addText("Timer", { x: xM + 0.3, y: yM + 0.1, w: 1.6, h: 0.75, fontFace: MONO, fontSize: 21, bold: true, color: C.accent2, margin: 0, valign: "middle", isTextBox: true });
-  scrivi(s, "il modello: lo possiede `main`, che lo presta alle due funzioni", { x: xM + 1.8, y: yM + 0.1, w: wM - 2.05, h: 0.75, fontSize: 15, color: C.accent6, valign: "middle" });
+  // In basso a sinistra: l'adattamento rispetto alla Elm Architecture originale.
+  elenco(s, [
+    "Elm Architecture originale: l'aggiornamento produce un nuovo modello.",
+    "Nel timer: scelta di modificare il modello esistente.",
+  ], { x: X0, y: 5.05, w: 5.3, h: 1.5, fontSize: 17, spazio: 7 });
+
+  // In basso a destra: il modello, ricevuto in prestito dalle due funzioni.
+  // Riquadro chiaro, largo solo quanto serve a raccogliere le due frecce; il
+  // bordo ruggine lo lega alle frecce dei prestiti.
   const xU = xF(2) + wF / 2;
   const xV = xF(3) + wF / 2;
+  const xM = xU - 0.45;
+  const wM = xV - xU + 0.9;
+  const yM = yF + hF + 0.95;
+  s.addShape(pres.ShapeType.roundRect, { x: xM, y: yM, w: wM, h: 0.6, rectRadius: 0.07, fill: { color: CHIARO }, line: { color: ACCENTO, width: 1.25 }, objectName: "Modello Timer" });
+  s.addText([
+    { text: "Timer", options: { fontFace: MONO, fontSize: 20, bold: true, color: ACCENTO } },
+    { text: "   il modello", options: { fontSize: 15, color: GRIGIO, lang: "it-IT" } },
+  ], { x: xM, y: yM, w: wM, h: 0.6, margin: 0, align: "center", valign: "middle", isTextBox: true });
   freccia(s, { x: xU, y: yF + hF + 0.05, h: yM - yF - hF - 0.05, flipV: true, colore: ACCENTO });
   freccia(s, { x: xV, y: yF + hF + 0.05, h: yM - yF - hF - 0.05, flipV: true, colore: ACCENTO });
-  [[xU, "&mut Timer", "accesso esclusivo"], [xV, "&Timer", "sola lettura"]].forEach(([x, tipo, nota]) => {
-    s.addText(tipo, { x: x - 2.2, y: 3.78, w: 2.05, h: 0.32, fontFace: MONO, fontSize: 15, bold: true, color: ACCENTO, margin: 0, align: "right", valign: "middle", isTextBox: true });
-    s.addText(nota, { x: x - 2.2, y: 4.1, w: 2.05, h: 0.28, fontSize: 13.5, color: GRIGIO, margin: 0, align: "right", valign: "middle", isTextBox: true, lang: "it-IT" });
-  });
-
-  elenco(s, [
-    "Modello: `Timer` contiene lo stato.",
-    "Aggiornamento: `update` concentra le transizioni.",
-    "Vista: `view` disegna a partire dallo stato.",
-  ], { x: X0, y: 4.2, w: 5.55, h: 1.7, fontSize: 17, spazio: 7 });
-  scrivi(s, "Adattamento: `update` modifica il modello esistente, invece di crearne uno nuovo. È una scelta di progetto: Rust non la impone.", {
-    x: X0, y: 5.95, w: LARGH, h: 0.7, fontSize: 16, color: GRIGIO,
+  [[xU, "&mut Timer", "prestito mutabile"], [xV, "&Timer", "prestito condiviso"]].forEach(([x, tipo, nota]) => {
+    s.addText(tipo, { x: x - 2.2, y: yF + hF + 0.13, w: 2.05, h: 0.32, fontFace: MONO, fontSize: 15, bold: true, color: ACCENTO, margin: 0, align: "right", valign: "middle", isTextBox: true });
+    s.addText(nota, { x: x - 2.2, y: yF + hF + 0.45, w: 2.05, h: 0.28, fontSize: 13.5, color: GRIGIO, margin: 0, align: "right", valign: "middle", isTextBox: true, lang: "it-IT" });
   });
 }
 
@@ -692,18 +699,18 @@ pres.addSection({ title: "Il caso di studio" });
     sezione: "Il caso di studio",
     etichetta: "// il caso di studio · testing",
     titolo: "Test integrati nel linguaggio",
-    messaggio: "Il compilatore non verifica la logica del timer: servono i test.",
+    messaggio: "Il compilatore non verifica la logica del timer: servono i test automatici.",
   });
   s.addShape(pres.ShapeType.roundRect, { x: X0, y: Y0, w: 2.75, h: 0.62, rectRadius: 0.07, fill: { color: SCURO }, objectName: "Riquadro comando" });
   s.addText([{ text: "$ ", options: { color: C.accent4 } }, { text: "cargo test", options: { color: C.accent6 } }], {
     x: X0 + 0.25, y: Y0, w: 2.3, h: 0.62, fontFace: MONO, fontSize: 18, margin: 0, valign: "middle", isTextBox: true,
   });
-  scrivi(s, "Un solo comando esegue tre tipi di test, senza un framework esterno.", { x: X0 + 3.0, y: Y0, w: LARGH - 3.0, h: 0.62, fontSize: 18, valign: "middle" });
+  scrivi(s, "Senza un framework esterno: un solo comando esegue tre tipi di test.", { x: X0 + 3.0, y: Y0, w: LARGH - 3.0, h: 0.62, fontSize: 18, valign: "middle" });
 
   const tipi = [
-    { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Nel progetto verificano le transizioni, il ciclo e la vista."] },
-    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi della documentazione sono compilati ed eseguiti.", "Nel progetto, per esempio, l'uso di `update`."] },
-    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Usano la libreria e l'eseguibile dall'esterno.", "Nel progetto verificano l'avvio dell'eseguibile con una configurazione errata."] },
+    { titolo: "Test unitari", dove: "#[cfg(test)] mod tests", testo: ["Stanno accanto al codice che verificano.", "Controllano per esempio le regole del timer."] },
+    { titolo: "Test della documentazione", dove: "/// esempi nei commenti", testo: ["Gli esempi scritti nella documentazione del codice.", "Cargo li compila e li esegue: gli esempi restano corretti."] },
+    { titolo: "Test di integrazione", dove: "tests/*.rs", testo: ["Verificano dall'esterno la libreria e l'eseguibile.", "Per esempio: avvio con una configurazione sbagliata, codice di uscita e messaggio di errore."] },
   ];
   const w = 3.91;
   const yC = 3.05;
@@ -714,7 +721,7 @@ pres.addSection({ title: "Il caso di studio" });
     s.addText(t.dove, { x: x + 0.28, y: yC + 0.66, w: w - 0.56, h: 0.28, fontFace: MONO, fontSize: 12.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     scrivi(s, t.testo, { x: x + 0.28, y: yC + 1.1, w: w - 0.56, h: 1.7, fontSize: 16, para: { paraSpaceAfter: 7 } });
   });
-  scrivi(s, "I test verificano i casi scritti: non dimostrano la correttezza generale del programma.", {
+  scrivi(s, "I test verificano solo i casi scritti: non dimostrano la correttezza generale del programma.", {
     x: X0, y: 5.98, w: LARGH, h: 0.4, fontSize: 16, color: GRIGIO, valign: "middle",
   });
 }
@@ -727,19 +734,19 @@ pres.addSection({ title: "Il caso di studio" });
     sezione: "Il caso di studio",
     etichetta: "// il caso di studio · testing",
     titolo: "Progettare per il test: un minuto senza attese",
-    messaggio: "Il tempo e il terminale entrano come parametri: nei test si sostituiscono.",
+    messaggio: "Un timer dipende dal tempo e dal terminale: come si verifica senza aspettare venticinque minuti?",
   });
   const wSx = 5.6;
   const intestazione = (n, testo, y) => {
     s.addText(String(n), { x: X0, y, w: 0.35, h: 0.38, bold: true, fontSize: 21, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     scrivi(s, testo, { x: X0 + 0.38, y, w: wSx - 0.38, h: 0.38, fontFace: TITOLI, fontSize: 18, valign: "middle" });
   };
-  intestazione(1, "Il tempo è un argomento", Y0);
+  intestazione(1, "`update` non legge l'orologio", Y0);
   codice(s, { x: X0, y: Y0 + 0.46, w: wSx, righe: ["update(&mut timer, Message::Tick, now)"] });
   // Il punto 2 sale un poco e l'etichetta della linea del tempo scende: così
   // l'etichetta non sembra la riga finale del paragrafo sopra.
   intestazione(2, "Il ciclo riceve tre operazioni", Y0 + 1.32);
-  scrivi(s, "Sono funzioni passate come valori, per esempio closure: lo stesso ciclo vale per il programma reale e per il test.", {
+  scrivi(s, "Leggere un evento, leggere l'orologio e disegnare: funzioni passate come valori, per esempio closure.", {
     x: X0 + 0.38, y: Y0 + 1.74, w: wSx - 0.38, h: 0.75, fontSize: 15.5,
   });
 
@@ -752,20 +759,20 @@ pres.addSection({ title: "Il caso di studio" });
     [
       [testa("Parametro del ciclo"), testa("Programma reale"), testa("Test")],
       [mono("read_event"), cella("tastiera"), cella("eventi già pronti")],
-      [mono("now"), cellaCodice("Instant::now"), cella("istanti costruiti")],
-      [mono("draw"), cella("terminale"), cella("copie del modello")],
+      [mono("now"), cellaCodice("Instant::now"), cella("istanti già pronti")],
+      [mono("draw"), cella("terminale"), cella("copia del modello")],
     ],
     { x: 6.6, y: Y0, w: 6.13, colW: [2.03, 2.05, 2.05], rowH: 0.52, border: bordo, valign: "middle", margin: [4, 9, 4, 9], lang: "it-IT" }
   );
 
   // Linea del tempo del test del ciclo.
-  s.addText("// il test del ciclo: un minuto simulato", { x: X0, y: 4.66, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  s.addText("// la linea del tempo del test: la fase dura un minuto", { x: X0, y: 4.66, w: 8, h: 0.28, fontFace: MONO, fontSize: 12, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
   const yL = 5.58; // linea del tempo un po' più in alto, per lasciare spazio alla riga sulla vista
   freccia(s, { x: X0 + 0.3, y: yL, w: LARGH - 0.6, colore: C.accent5 });
   const tappe = [
     { t: "0 s", evento: "Spazio", effetto: "il timer parte" },
-    { t: "10 s", evento: "nessun evento", effetto: "restano 50 secondi" },
-    { t: "60 s", evento: "nessun evento", effetto: "completato" },
+    { t: "10 s", evento: "nessun tasto", effetto: "restano 50 secondi" },
+    { t: "60 s", evento: "nessun tasto", effetto: "completato" },
     { t: "61 s", evento: "q", effetto: "il ciclo termina" },
   ];
   tappe.forEach((p, i) => {
@@ -789,17 +796,17 @@ pres.addSection({ title: "Risultati" });
     sezione: "Risultati",
     etichetta: "// risultati",
     titolo: "Il confine: compilatore e test",
-    messaggio: "Il compilatore verifica ciò che i tipi esprimono; il resto è affidato ai test.",
+    messaggio: "La domanda iniziale: dove passa il confine?",
   });
   const w = 5.96;
   const lati = [
     {
       titolo: "Lo verifica il compilatore", sotto: "// ciò che i tipi esprimono", scuro: true,
-      voci: ["Stati incoerenti non rappresentabili: `enum`", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`", "Tutti i casi coperti: `match`"],
+      voci: ["`Running` senza istante: non rappresentabile", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`", "Ogni `match` copre tutti i casi"],
     },
     {
       titolo: "Resta alla logica e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
-      voci: ["Intervallo delle durate: da 1 a 180 minuti", "Calcolo del tempo residuo", "Correttezza delle transizioni", "Contenuto dei messaggi di errore"],
+      voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo", "Transizioni", "Messaggi di errore"],
     },
   ];
   lati.forEach((l, i) => {
@@ -809,7 +816,7 @@ pres.addSection({ title: "Risultati" });
     s.addText(l.sotto, { x: x + 0.32, y: Y0 + 0.76, w: w - 0.64, h: 0.28, fontFace: MONO, fontSize: 12, color: l.scuro ? C.accent2 : ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     elenco(s, l.voci, { x: x + 0.32, y: Y0 + 1.25, w: w - 0.64, h: 2.2, fontSize: 17, color: l.scuro ? C.accent6 : TESTO, spazio: 8 });
   });
-  scrivi(s, "Compilatore e test non sono alternativi: coprono parti diverse del programma.", {
+  scrivi(s, "Restano al programmatore anche le decisioni di progetto.", {
     x: X0, y: 6.0, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
   });
 }
@@ -822,23 +829,28 @@ pres.addSection({ title: "Risultati" });
     sezione: "Risultati",
     etichetta: "// conclusioni",
     titolo: "Conclusioni e sviluppi futuri",
-    messaggio: "Garanzie in cambio di esplicitezza, entro i limiti di un programma piccolo.",
+    messaggio: "Tre osservazioni.",
   });
   const blocchi = [
-    { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti si scrivono nei tipi, prima di comporre le operazioni.", "Cambiare un tipo richiede di adeguare il codice che lo usa."] },
-    { titolo: "Progettazione e testing", testo: ["Sono legati: le scelte che rendono il timer verificabile sono visibili nelle firme.", "Il tempo è un argomento; le operazioni del ciclo sono parametri."] },
-    { titolo: "Limiti e sviluppi futuri", testo: ["Il programma è piccolo e sequenziale.", "Il codice unsafe resta fuori dall'analisi.", "Sviluppo naturale: una variante concorrente."] },
+    { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti vanno scritti nei tipi: che cosa può mancare, che cosa può fallire, chi può modificare un valore.", "Cambiare un tipo richiede di adeguare il codice che lo usa."] },
+    { titolo: "Progettazione e testing", testo: ["Strettamente legati: le scelte che rendono il timer verificabile sono visibili nelle firme delle funzioni."] },
+    { titolo: "Limiti e sviluppi futuri", testo: ["Piccolo e sequenziale: le regole di prestito non hanno richiesto accorgimenti.", "Nel codice unsafe il confine si sposta.", "Sviluppo naturale: una variante concorrente."] },
   ];
   const w = 3.91;
+  const hScheda = 3.2;
   blocchi.forEach((b, i) => {
     const x = X0 + i * (w + 0.2);
-    scheda(s, { x, y: Y0, w, h: 3.45, nome: `Scheda ${b.titolo}` });
+    scheda(s, { x, y: Y0, w, h: hScheda, nome: `Scheda ${b.titolo}` });
     s.addText(String(i + 1), { x: x + 0.28, y: Y0 + 0.2, w: 0.4, h: 0.45, bold: true, fontSize: 24, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     scrivi(s, b.titolo, { x: x + 0.28, y: Y0 + 0.68, w: w - 0.56, h: 0.42, fontFace: TITOLI, fontSize: 18.5, valign: "middle" });
-    scrivi(s, b.testo, { x: x + 0.28, y: Y0 + 1.22, w: w - 0.56, h: 2.08, fontSize: 16, para: { paraSpaceAfter: 7 } });
+    scrivi(s, b.testo, { x: x + 0.28, y: Y0 + 1.22, w: w - 0.56, h: hScheda - 1.32, fontSize: 16, para: { paraSpaceAfter: 7 } });
   });
-  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 5.75, w: LARGH, h: 0.6, fontFace: TITOLI, fontSize: 28, color: ACCENTO, valign: "middle" });
-  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.37, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
+  // La frase che riassume la tesi, come l'ultimo paragrafo del discorso.
+  scrivi(s, "Rust offre molte garanzie già in compilazione, in cambio di esplicitezza, ma non sostituisce i test.", {
+    x: X0, y: Y0 + hScheda + 0.15, w: LARGH, h: 0.45, fontFace: TITOLI, fontSize: 19, valign: "middle",
+  });
+  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 6.05, w: LARGH, h: 0.52, fontFace: TITOLI, fontSize: 26, color: ACCENTO, valign: "middle" });
+  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.58, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
 }
 
 // ---------------------------------------------------------------------------

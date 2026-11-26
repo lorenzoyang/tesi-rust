@@ -26,7 +26,7 @@ Vi mostro che cosa cambia quando si progetta, si scrive e si verifica un program
 
 ## 2. Perché Rust: una terza strada per la memoria
 
-**Inizio:** 0:26 · **Parole chiave:** C a mano, Java garbage collector, Rust regole, compilazione
+**Inizio:** 0:26 · **Parole chiave:** C a mano, Java garbage collector, Rust regole, decisioni nei tipi
 
 Comincio dal motivo per cui Rust è interessante. Ogni programma usa memoria. La memoria allocata nello heap qualcuno deve liberarla quando non serve più.
 
@@ -78,7 +78,7 @@ Infine, ogni prestito ha una durata, detta lifetime. Il compilatore controlla ch
 
 ## 6. Option e Result: assenza ed errori nelle firme
 
-**Inizio:** 5:38 · **Parole chiave:** null, Option, Result, configurazione non valida
+**Inizio:** 5:38 · **Parole chiave:** null, Option, Result, panic, zero minuti
 
 Passo a due situazioni comuni: un valore che manca e un'operazione che fallisce.
 
@@ -92,7 +92,7 @@ Nel mio timer, per esempio, se imposto la concentrazione a zero minuti, questa f
 
 ## 7. Enum con dati: gli stati incoerenti non si possono scrivere
 
-**Inizio:** 7:00 · **Parole chiave:** costanti in Java, dati nella variante, alternativa fragile, non rappresentabile
+**Inizio:** 7:00 · **Parole chiave:** unico oggetto in Java, dati propri, alternativa a destra, non rappresentabile
 
 Option e Result sono due esempi di enum. Per rappresentare gli stati del timer ho definito un enum chiamato TimerState.
 
@@ -118,7 +118,7 @@ Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo 
 
 ## 9. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 9:29 · **Parole chiave:** tre ruoli, ciclo, scelta di progetto, prestiti di update e view
+**Inizio:** 9:29 · **Parole chiave:** tre ruoli, ciclo e Tick, modello esistente, prestito mutabile e condiviso
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -142,7 +142,7 @@ I test però verificano solo i casi che ho scritto: non dimostrano la correttezz
 
 ## 11. Progettare per il test: un minuto senza attese
 
-**Inizio:** 11:37 · **Parole chiave:** tempo come argomento, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 11:37 · **Parole chiave:** venticinque minuti, update non legge l'orologio, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -168,7 +168,7 @@ Restano al programmatore anche le decisioni di progetto, per esempio dove concen
 
 ## 13. Conclusioni e sviluppi futuri
 
-**Inizio:** 14:06 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente
+**Inizio:** 14:06 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 
