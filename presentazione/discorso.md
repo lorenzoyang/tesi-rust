@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 13
-- **Parole:** 1872 (circa 144 per slide)
-- **Durata:** 15:36 a 120 parole al minuto, 17:01 a 110 parole al minuto
+- **Parole:** 1847 (circa 142 per slide)
+- **Durata:** 15:24 a 120 parole al minuto, 16:47 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -176,9 +176,9 @@ La prima riguarda il prezzo di queste garanzie, che è l'esplicitezza. I contrat
 
 La seconda: progettazione e testing si sono rivelati strettamente legati. Le scelte che rendono il timer verificabile sono visibili nelle firme delle funzioni.
 
-La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari. Nel codice unsafe il confine si sposta: alcune garanzie passano dal compilatore al programmatore. Il timer non richiede codice unsafe, quindi la tesi ne parla solo brevemente. Infine, non ho misurato le prestazioni.
+La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari. Nel codice unsafe il confine si sposta: alcune garanzie passano dal compilatore al programmatore. Il timer non richiede codice unsafe, quindi la tesi ne parla solo brevemente.
 
-Uno sviluppo naturale è una variante concorrente del timer, per esempio con la lettura degli eventi in un thread separato. Lì i vincoli dell'ownership incidono di più sulla progettazione. Resta anche da misurare la copertura dei test.
+Uno sviluppo naturale è una variante concorrente del timer. Lì i vincoli dell'ownership incidono di più sulla progettazione.
 
 In una frase: Rust offre molte garanzie già in compilazione, in cambio di esplicitezza, ma non sostituisce i test.
 

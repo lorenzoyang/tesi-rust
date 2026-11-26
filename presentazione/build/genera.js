@@ -827,7 +827,7 @@ pres.addSection({ title: "Risultati" });
   const blocchi = [
     { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti si scrivono nei tipi, prima di comporre le operazioni.", "Cambiare un tipo richiede di adeguare il codice che lo usa."] },
     { titolo: "Progettazione e testing", testo: ["Sono legati: le scelte che rendono il timer verificabile sono visibili nelle firme.", "Il tempo è un argomento; le operazioni del ciclo sono parametri."] },
-    { titolo: "Limiti e sviluppi futuri", testo: ["Il programma è piccolo e sequenziale.", "Il codice unsafe resta fuori dall'analisi.", "Sviluppo naturale: una variante concorrente; misurare la copertura dei test."] },
+    { titolo: "Limiti e sviluppi futuri", testo: ["Il programma è piccolo e sequenziale.", "Il codice unsafe resta fuori dall'analisi.", "Sviluppo naturale: una variante concorrente."] },
   ];
   const w = 3.91;
   blocchi.forEach((b, i) => {
