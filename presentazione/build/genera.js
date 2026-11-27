@@ -336,7 +336,7 @@ pres.addSection({ title: "Apertura" });
   const colonne = [
     { nome: "C", come: "Rilascio a mano", righe: ["Errore facile: liberata due volte, oppure usata dopo il rilascio."] },
     { nome: "Java", come: "Garbage collector", righe: ["Durante l'esecuzione.", "Può introdurre pause."] },
-    { nome: "Rust", come: "Ownership", righe: ["Regole che il compilatore verifica.", "Regola non rispettata: non viene compilato.", "Nessun costo durante l'esecuzione."], scuro: true },
+    { nome: "Rust", come: "Ownership", righe: ["Regole che il compilatore verifica.", "Regola non rispettata: il programma non viene compilato.", "Nessun costo durante l'esecuzione."], scuro: true },
   ];
   const w = 3.91;
   const hScheda = 3.3;
@@ -399,7 +399,8 @@ pres.addSection({ title: "Il linguaggio" });
   concetto(s, { voci: [
     { titolo: "Un solo proprietario", testo: "di solito una variabile" },
     { titolo: "Rilascio a fine blocco", testo: "rilasciato automaticamente" },
-    { titolo: "Assegnazione = move", testo: "la proprietà passa a `s2`" },
+    // Non «Assegnazione = move»: un tipo Copy, come un intero, viene copiato.
+    { titolo: "Move con l'assegnazione", testo: "la proprietà passa a `s2`" },
   ] });
   confronto(s, [
     {
@@ -427,7 +428,7 @@ pres.addSection({ title: "Il linguaggio" });
   scrivi(s, "Il rilascio spetta a un solo proprietario.", {
     x: X0, y: Y_FONDO, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
   });
-  scrivi(s, "Non può essere liberata due volte; il rilascio è prevedibile.", {
+  scrivi(s, "La memoria non può essere liberata due volte; il rilascio è prevedibile.", {
     x: X0, y: Y_FONDO + 0.5, w: LARGH, h: 0.4, fontSize: 17, color: GRIGIO, valign: "middle",
   });
 }
@@ -464,7 +465,7 @@ pres.addSection({ title: "Il linguaggio" });
 
   const xM = X0 + W_COLONNA + 0.21;
   scheda(s, { x: xM, y: Y_CONFRONTO, w: W_COLONNA, h: hCodice, nome: "Scheda memoria" });
-  s.addText("// se compilasse: il vettore cresce e sposta gli elementi", { x: xM + 0.25, y: Y_CONFRONTO + 0.14, w: W_COLONNA - 0.5, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
+  s.addText("// se compilasse: quando cresce, può spostare gli elementi", { x: xM + 0.25, y: Y_CONFRONTO + 0.14, w: W_COLONNA - 0.5, h: 0.25, fontFace: MONO, fontSize: 11.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
   const hCella = 0.38;
   const wCella = 0.45;
   const xCelle = xM + 1.65;
@@ -515,7 +516,7 @@ pres.addSection({ title: "Il linguaggio" });
     },
     {
       titolo: "Un'operazione può fallire",
-      java: "In Java: un'eccezione unchecked non compare nella firma.",
+      java: "In Java: un'eccezione unchecked può non comparire nella firma.",
       righe: ["enum Result<T, E> {", "    Ok(T),    // successo", "    Err(E),   // errore", "}", "// non recuperabili: panic, non nella firma"],
       provenienza: "// src/config.rs, blocco impl Config",
       firma: ["fn new(focus_minutes: i64, break_minutes: i64)", "    -> Result<Self, ConfigError>"],
@@ -562,7 +563,9 @@ pres.addSection({ title: "Il linguaggio" });
         "let s = TimerState::Running { remaining };",
       ],
       tipo: "errore",
-      testo: "`error[E0063]`: manca `last_update`",
+      // Il commento nel codice dice già che manca last_update; qui l'appiglio
+      // per l'ultima frase del discorso, specchio di «lo stato è incoerente».
+      testo: "`error[E0063]`: stato non rappresentabile",
     },
     {
       etichetta: "Rust · alternativa",
@@ -686,7 +689,7 @@ pres.addSection({ title: "Il caso di studio" });
     s.addText(t.dove, { x: x + 0.28, y: yC + 0.66, w: w - 0.56, h: 0.28, fontFace: MONO, fontSize: 12.5, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
     scrivi(s, t.testo, { x: x + 0.28, y: yC + 1.1, w: w - 0.56, h: hScheda - 1.2, fontSize: 16, para: { paraSpaceAfter: 7 } });
   });
-  scrivi(s, "Solo i casi scritti: non dimostrano la correttezza generale.", {
+  scrivi(s, "I test verificano solo i casi scritti: non dimostrano la correttezza generale.", {
     x: X0, y: yC + hScheda + 0.25, w: LARGH, h: 0.4, fontSize: 16, color: GRIGIO, valign: "middle",
   });
 }
@@ -747,7 +750,7 @@ pres.addSection({ title: "Il caso di studio" });
     s.addText(p.evento, { x: cx - 1.3, y: yL + 0.17, w: 2.6, h: 0.28, fontFace: MONO, fontSize: 13, color: ACCENTO, margin: 0, align: "center", valign: "middle", isTextBox: true });
     s.addText(p.effetto, { x: cx - 1.3, y: yL + 0.46, w: 2.6, h: 0.32, fontSize: 16, color: TESTO, margin: 0, align: "center", valign: "middle", isTextBox: true, lang: "it-IT" });
   });
-  scrivi(s, "Anche la vista, senza terminale: Ratatui disegna in un buffer in memoria.", {
+  scrivi(s, "Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.", {
     x: X0, y: 6.54, w: LARGH, h: 0.36, fontSize: 16, color: GRIGIO, valign: "middle",
   });
 }
@@ -770,7 +773,7 @@ pres.addSection({ title: "Risultati" });
       voci: ["`Running` senza istante: non rappresentabile", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`"],
     },
     {
-      titolo: "Resta alla logica e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
+      titolo: "Resta alla logica applicativa e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
       // Due voci, come le due frasi del discorso.
       voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo, transizioni, messaggi di errore: possono essere sbagliati anche se il programma compila"],
     },
@@ -799,12 +802,12 @@ pres.addSection({ title: "Risultati" });
     messaggio: "Tre osservazioni.",
   });
   const blocchi = [
-    { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti nei tipi: che cosa può mancare, fallire, chi può modificare.", "Se cambio un tipo, devo adeguare il codice."] },
-    { titolo: "Progettazione e testing", testo: ["Strettamente legati: le scelte che rendono il timer verificabile, visibili nelle firme."] },
+    { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti nei tipi: che cosa può mancare, fallire, chi può modificare un valore.", "Se cambio un tipo, devo adeguare il codice."] },
+    { titolo: "Progettazione e testing", testo: ["Strettamente legati: le scelte che rendono il timer verificabile sono visibili nelle firme."] },
     { titolo: "Limiti e sviluppi futuri", testo: ["Piccolo e sequenziale.", "`unsafe`: il confine si sposta.", "Sviluppo naturale: una variante concorrente."] },
   ];
   const w = 3.91;
-  const hScheda = 2.6;
+  const hScheda = 2.85;
   blocchi.forEach((b, i) => {
     const x = X0 + i * (w + 0.2);
     scheda(s, { x, y: Y0, w, h: hScheda, nome: `Scheda ${b.titolo}` });
@@ -814,10 +817,10 @@ pres.addSection({ title: "Risultati" });
   });
   // La frase che riassume la tesi, come l'ultimo paragrafo del discorso.
   scrivi(s, "Rust offre molte garanzie già in compilazione, in cambio di esplicitezza, ma non sostituisce i test.", {
-    x: X0, y: Y0 + hScheda + 0.3, w: LARGH, h: 0.45, fontFace: TITOLI, fontSize: 19, valign: "middle",
+    x: X0, y: Y0 + hScheda + 0.2, w: LARGH, h: 0.45, fontFace: TITOLI, fontSize: 19, valign: "middle",
   });
-  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 5.85, w: LARGH, h: 0.52, fontFace: TITOLI, fontSize: 26, color: ACCENTO, valign: "middle" });
-  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.4, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
+  scrivi(s, "Grazie per l'attenzione", { x: X0, y: 5.95, w: LARGH, h: 0.52, fontFace: TITOLI, fontSize: 26, color: ACCENTO, valign: "middle" });
+  scrivi(s, "Lorenzo Yang · Progettazione, sviluppo e testing in Rust: un caso di studio", { x: X0, y: 6.5, w: LARGH, h: 0.3, fontSize: 13, color: GRIGIO, valign: "middle" });
 }
 
 // ---------------------------------------------------------------------------

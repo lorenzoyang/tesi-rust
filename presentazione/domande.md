@@ -38,7 +38,7 @@ Un trait descrive che cosa un tipo deve saper fare, come un'interfaccia Java. La
 
 *Tesi: 2.5 · nasce dalla slide 6*
 
-Sì, è vero: le eccezioni checked compaiono nella firma, con throws. Nella presentazione parlavo delle unchecked, che invece non compaiono. In Rust l'errore è un normale valore restituito. Se lo ignoro, il compilatore mi dà un avviso. Per propagarlo uso l'operatore punto interrogativo, che è visibile in ogni punto in cui l'errore risale. In Java, invece, la propagazione di un'eccezione è implicita.
+Sì, è vero: le eccezioni checked compaiono nella firma, con throws. Nella presentazione parlavo delle unchecked, che invece possono non comparire. In Rust l'errore è un normale valore restituito. Se lo ignoro, il compilatore mi dà un avviso. Per propagarlo uso l'operatore punto interrogativo, che è visibile in ogni punto in cui l'errore risale. In Java, invece, la propagazione di un'eccezione è implicita.
 
 ### A3. Java ventuno ha sealed, record e switch con controllo di esaustività. Allora gli enum di Rust non sono un vantaggio?
 
@@ -138,7 +138,7 @@ La libreria toml legge i numeri interi come i64, cioè con segno. Se l'utente sc
 
 Con il costrutto match. Il match confronta il valore con un pattern per ogni variante, e ne estrae i dati. Per esempio, quando premo Spazio e il timer è in esecuzione, il match estrae il tempo residuo e crea lo stato sospeso. Il match deve essere esaustivo: se aggiungo un quinto stato, il codice non compila finché non lo gestisco. Il compilatore però verifica solo che i casi ci siano tutti, non che ogni ramo faccia la cosa giusta: questo resta ai test.
 
-**Se chiede del ramo con il trattino basso:** Un ramo generico, scritto con il trattino basso, copre anche i casi futuri, e allora il compilatore non mi avvisa. Però è una scelta esplicita, visibile nel codice: senza il trattino basso, un caso mancante non compila. Nel progetto succede nel metodo source di ConfigError, come scrivo nella sezione 6.3.
+**Se chiede del ramo con il trattino basso:** Un ramo generico, scritto con il trattino basso, copre anche i casi futuri, e allora il compilatore non mi avvisa. Però è una scelta esplicita, visibile nel codice: se nessun ramo copre una variante, il match non compila. Nel progetto succede nel metodo source di ConfigError, come scrivo nella sezione 6.3.
 
 ## C. Progettazione e caso di studio
 

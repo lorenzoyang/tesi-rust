@@ -4,7 +4,7 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1697 (circa 141 per slide)
+- **Parole:** 1698 (circa 142 per slide)
 - **Durata:** 14:09 a 120 parole al minuto, 15:26 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
@@ -86,7 +86,7 @@ In Java un riferimento può essere null. Il tipo non lo dice, e l'errore arriva 
 
 Nel mio progetto, la funzione che traduce un tasto in un comando restituisce un Option, perché non tutti i tasti sono comandi.
 
-Passiamo agli errori. In Java un'eccezione unchecked non compare nella firma, anche quando l'errore è previsto. In Rust un errore previsto si rappresenta con un Result: successo, Ok, oppure errore, Err. L'errore è un valore normale e compare nella firma. Gli errori non recuperabili, invece, provocano un panic, che non compare nella firma.
+Passiamo agli errori. In Java un'eccezione unchecked può non comparire nella firma, anche quando l'errore è previsto. In Rust un errore previsto si rappresenta con un Result: successo, Ok, oppure errore, Err. L'errore è un valore normale e compare nella firma. Gli errori non recuperabili, invece, provocano un panic, che non compare nella firma.
 
 Nel mio timer, per esempio, se imposto la concentrazione a zero minuti, questa funzione restituisce Err.
 
@@ -116,7 +116,7 @@ Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel m
 
 ## 9. Test integrati nel linguaggio
 
-**Inizio:** 9:22 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 9:23 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -144,7 +144,7 @@ Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memo
 
 ## 11. Il confine: compilatore e test
 
-**Inizio:** 11:48 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
+**Inizio:** 11:49 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
