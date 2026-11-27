@@ -606,12 +606,10 @@ pres.addSection({ title: "Il linguaggio" });
     "    TimerState::Completed => /* avvia l'altra fase */,",
     "};",
   ] });
-  // Ipotesi, non esito del codice mostrato: un commento, non un'etichetta.
-  s.addText("// se aggiungo un quinto stato: error[E0004]", { x: X0, y: Y0 + h + 0.1, w: wSx, h: 0.3, fontFace: MONO, fontSize: 14, color: ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-
   const xDx = 8.35;
   const wDx = 4.38;
   // Punti distribuiti in modo uniforme dalla prima all'ultima riga del codice.
+  // La colonna di destra, letta dall'alto in basso, segue tutto il discorso.
   const voci = [
     "Un pattern per ogni variante: il `match` ne estrae i dati.",
     "Esaustivo: deve coprire tutti i casi.",
@@ -621,6 +619,11 @@ pres.addSection({ title: "Il linguaggio" });
   const yPrima = Y0 + 0.24;
   const passo = (h - 0.48 - hVoce) / (voci.length - 1);
   voci.forEach((voce, i) => elenco(s, [voce], { x: xDx, y: yPrima + i * passo, w: wDx, h: hVoce, fontSize: 18, spazio: 0 }));
+  // Sotto il punto 2, dove il discorso lo nomina: un'ipotesi, non l'esito del
+  // codice mostrato, quindi in color ruggine e senza etichetta.
+  scrivi(s, "se aggiungo un quinto stato: `error[E0004]`", {
+    x: xDx + 0.24, y: yPrima + passo + 0.42, w: wDx - 0.24, h: 0.3, fontSize: 16, color: ACCENTO, valign: "middle",
+  });
   scheda(s, { x: X0, y: 6.02, w: LARGH, h: 0.7, nome: "Scheda confine" });
   scrivi(s, "Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.", {
     x: X0 + 0.3, y: 6.02, w: LARGH - 0.6, h: 0.7, fontSize: 17, valign: "middle",
@@ -815,7 +818,8 @@ pres.addSection({ title: "Risultati" });
     },
     {
       titolo: "Resta alla logica e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
-      voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo", "Transizioni", "Messaggi di errore"],
+      // Due voci, come le due frasi del discorso.
+      voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo, transizioni, messaggi di errore: possono essere sbagliati anche se il programma compila"],
     },
   ];
   lati.forEach((l, i) => {
