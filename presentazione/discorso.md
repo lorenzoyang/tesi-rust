@@ -3,9 +3,9 @@
 **Progettazione, sviluppo e testing in Rust: un caso di studio**
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
-- **Slide:** 13
-- **Parole:** 1847 (circa 142 per slide)
-- **Durata:** 15:24 a 120 parole al minuto, 16:47 a 110 parole al minuto
+- **Slide:** 12
+- **Parole:** 1697 (circa 141 per slide)
+- **Durata:** 14:09 a 120 parole al minuto, 15:26 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -104,21 +104,9 @@ Guardiamo l’alternativa a destra. Se tengo lo stato e i dati in campi separati
 
 A sinistra, invece, i dati stanno dentro la variante Running. Se provo a crearla senza l’istante dell’ultimo aggiornamento, il compilatore rifiuta il codice. Quello stato incoerente non è rappresentabile.
 
-## 8. Pattern matching: il compilatore controlla tutti i casi
+## 8. L'architettura: modello, aggiornamento, vista
 
-**Inizio:** 8:18 · **Parole chiave:** match, estrae i dati, esaustivo, trattino basso
-
-Un enum si usa insieme al pattern matching, con il costrutto match. Il match confronta un valore con un pattern per ogni variante, e ne estrae i dati.
-
-Qui vedete che cosa succede quando l'utente preme Spazio. Se il timer è pronto, parte. Se è in esecuzione, viene sospeso, e il match estrae il tempo residuo per conservarlo. Se è sospeso, riprende. Se è completato, parte l'altra fase.
-
-Il match deve essere esaustivo, cioè deve coprire tutti i casi. Se domani aggiungo un quinto stato, questo codice non compila più. Il compilatore mi indica i punti da aggiornare. C'è un'eccezione: un ramo generico, scritto con il trattino basso, copre anche i casi futuri. In quel caso il compilatore non mi avvisa.
-
-Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.
-
-## 9. L'architettura: modello, aggiornamento, vista
-
-**Inizio:** 9:29 · **Parole chiave:** tre ruoli, ciclo e Tick, modello esistente, prestito mutabile e condiviso
+**Inizio:** 8:18 · **Parole chiave:** tre ruoli, ciclo e Tick, modello esistente, prestito mutabile e condiviso
 
 Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
 
@@ -126,9 +114,9 @@ Il ciclo è sempre lo stesso. Il programma aspetta un tasto, al massimo per cent
 
 Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel mio timer ho scelto di modificare il modello esistente. Per farlo, update lo riceve con un prestito mutabile. Poi view lo riceve con un prestito condiviso e legge lo stato aggiornato.
 
-## 10. Test integrati nel linguaggio
+## 9. Test integrati nel linguaggio
 
-**Inizio:** 10:34 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
+**Inizio:** 9:22 · **Parole chiave:** cargo test, unitari, documentazione, integrazione
 
 Il compilatore però non verifica la logica del timer: servono i test automatici. In Rust il supporto ai test è integrato nel linguaggio, senza un framework esterno. Un solo comando, cargo test, esegue tre tipi di test.
 
@@ -140,9 +128,9 @@ I test di integrazione verificano dall’esterno il comportamento della libreria
 
 I test però verificano solo i casi che ho scritto: non dimostrano la correttezza generale del programma.
 
-## 11. Progettare per il test: un minuto senza attese
+## 10. Progettare per il test: un minuto senza attese
 
-**Inizio:** 11:37 · **Parole chiave:** venticinque minuti, update non legge l'orologio, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 10:26 · **Parole chiave:** venticinque minuti, update non legge l'orologio, tre operazioni, linea del tempo, buffer di Ratatui
 
 Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
 
@@ -154,21 +142,21 @@ Guardiamo la linea del tempo del test. Qui la fase dura un minuto. All'istante z
 
 Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
 
-## 12. Il confine: compilatore e test
+## 11. Il confine: compilatore e test
 
-**Inizio:** 13:00 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
+**Inizio:** 11:48 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
-Da una parte c'è ciò che il compilatore verifica, cioè ciò che i tipi esprimono. Un timer in esecuzione senza l'istante dell'ultimo aggiornamento non è rappresentabile. L'assenza di un valore e gli errori previsti compaiono nelle firme. La modifica del modello richiede un accesso esclusivo. Ogni match deve coprire tutti i casi.
+Da una parte c'è ciò che il compilatore verifica, cioè ciò che i tipi esprimono. Un timer in esecuzione senza l'istante dell'ultimo aggiornamento non è rappresentabile. L'assenza di un valore e gli errori previsti compaiono nelle firme. La modifica del modello richiede un accesso esclusivo.
 
 Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, a runtime. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
 
 Restano al programmatore anche le decisioni di progetto, per esempio dove concentrare le transizioni.
 
-## 13. Conclusioni e sviluppi futuri
+## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 14:06 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:51 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 

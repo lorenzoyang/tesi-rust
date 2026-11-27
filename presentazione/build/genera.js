@@ -392,7 +392,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 1 di 5",
+    etichetta: "// il linguaggio · 1 di 4",
     titolo: "Ownership: ogni valore ha un solo proprietario",
     messaggio: "Per vedere che cosa controlla il compilatore, si parte dall'ownership.",
   });
@@ -438,7 +438,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 2 di 5",
+    etichetta: "// il linguaggio · 2 di 4",
     titolo: "Borrowing: molti lettori oppure un solo scrittore",
     messaggio: "Rust permette di prestare un valore, senza cederne la proprietà.",
   });
@@ -499,7 +499,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 3 di 5",
+    etichetta: "// il linguaggio · 3 di 4",
     titolo: "Option e Result: assenza ed errori nelle firme",
     messaggio: "Due situazioni comuni: un valore che manca e un'operazione che fallisce.",
   });
@@ -537,7 +537,7 @@ pres.addSection({ title: "Il linguaggio" });
 {
   const s = nuovaSlide({
     sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 4 di 5",
+    etichetta: "// il linguaggio · 4 di 4",
     titolo: "Enum con dati: gli stati incoerenti non si possono scrivere",
     messaggio: "Option e Result sono due esempi di enum. Gli stati del timer: TimerState.",
   });
@@ -584,54 +584,7 @@ pres.addSection({ title: "Il linguaggio" });
 }
 
 // ---------------------------------------------------------------------------
-// 8. Pattern matching
-// ---------------------------------------------------------------------------
-{
-  const s = nuovaSlide({
-    sezione: "Il linguaggio",
-    etichetta: "// il linguaggio · 5 di 5",
-    titolo: "Pattern matching: il compilatore controlla tutti i casi",
-    messaggio: "Un enum si usa insieme al pattern matching, con il costrutto match.",
-  });
-  const wSx = 7.5;
-  const h = codice(s, { x: X0, y: Y0, w: wSx, etichetta: "Rust · tasto Spazio", righe: [
-    "timer.state = match timer.state {",
-    "    TimerState::Ready => /* avvia la fase */,",
-    "    TimerState::Running { remaining, .. } => {",
-    "        TimerState::Paused { remaining }",
-    "    }",
-    "    TimerState::Paused { remaining } => {",
-    "        TimerState::Running { remaining, last_update: now }",
-    "    }",
-    "    TimerState::Completed => /* avvia l'altra fase */,",
-    "};",
-  ] });
-  const xDx = 8.35;
-  const wDx = 4.38;
-  // Punti distribuiti in modo uniforme dalla prima all'ultima riga del codice.
-  // La colonna di destra, letta dall'alto in basso, segue tutto il discorso.
-  const voci = [
-    "Un pattern per ogni variante: il `match` ne estrae i dati.",
-    "Esaustivo: deve coprire tutti i casi.",
-    "Un ramo `_` copre anche i casi futuri: il compilatore non avvisa.",
-  ];
-  const hVoce = 0.36;
-  const yPrima = Y0 + 0.24;
-  const passo = (h - 0.48 - hVoce) / (voci.length - 1);
-  voci.forEach((voce, i) => elenco(s, [voce], { x: xDx, y: yPrima + i * passo, w: wDx, h: hVoce, fontSize: 18, spazio: 0 }));
-  // Sotto il punto 2, dove il discorso lo nomina: un'ipotesi, non l'esito del
-  // codice mostrato, quindi in color ruggine e senza etichetta.
-  scrivi(s, "se aggiungo un quinto stato: `error[E0004]`", {
-    x: xDx + 0.24, y: yPrima + passo + 0.42, w: wDx - 0.24, h: 0.3, fontSize: 16, color: ACCENTO, valign: "middle",
-  });
-  scheda(s, { x: X0, y: 6.02, w: LARGH, h: 0.7, nome: "Scheda confine" });
-  scrivi(s, "Il compilatore verifica la presenza di tutti i casi. Non verifica che ogni ramo faccia la cosa giusta: questo resta ai test.", {
-    x: X0 + 0.3, y: 6.02, w: LARGH - 0.6, h: 0.7, fontSize: 17, valign: "middle",
-  });
-}
-
-// ---------------------------------------------------------------------------
-// 9. L'architettura
+// 8. L'architettura
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Il caso di studio" });
 {
@@ -703,7 +656,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 10. Test integrati nel linguaggio
+// 9. Test integrati nel linguaggio
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -739,7 +692,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 11. Progettare per il test
+// 10. Progettare per il test
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({
@@ -800,7 +753,7 @@ pres.addSection({ title: "Il caso di studio" });
 }
 
 // ---------------------------------------------------------------------------
-// 12. Il confine
+// 11. Il confine
 // ---------------------------------------------------------------------------
 pres.addSection({ title: "Risultati" });
 {
@@ -814,7 +767,7 @@ pres.addSection({ title: "Risultati" });
   const lati = [
     {
       titolo: "Lo verifica il compilatore", sotto: "// ciò che i tipi esprimono", scuro: true,
-      voci: ["`Running` senza istante: non rappresentabile", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`", "Ogni `match` copre tutti i casi"],
+      voci: ["`Running` senza istante: non rappresentabile", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`"],
     },
     {
       titolo: "Resta alla logica e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
@@ -822,20 +775,21 @@ pres.addSection({ title: "Risultati" });
       voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo, transizioni, messaggi di errore: possono essere sbagliati anche se il programma compila"],
     },
   ];
+  const hScheda = 3.0;
   lati.forEach((l, i) => {
     const x = X0 + i * (w + 0.21);
-    scheda(s, { x, y: Y0, w, h: 3.6, colore: l.scuro ? SCURO : CHIARO, nome: `Scheda ${l.titolo}` });
+    scheda(s, { x, y: Y0, w, h: hScheda, colore: l.scuro ? SCURO : CHIARO, nome: `Scheda ${l.titolo}` });
     scrivi(s, l.titolo, { x: x + 0.32, y: Y0 + 0.25, w: w - 0.64, h: 0.48, fontFace: TITOLI, fontSize: 22, color: l.scuro ? BIANCO : TESTO, valign: "middle" });
     s.addText(l.sotto, { x: x + 0.32, y: Y0 + 0.76, w: w - 0.64, h: 0.28, fontFace: MONO, fontSize: 12, color: l.scuro ? C.accent2 : ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-    elenco(s, l.voci, { x: x + 0.32, y: Y0 + 1.25, w: w - 0.64, h: 2.2, fontSize: 17, color: l.scuro ? C.accent6 : TESTO, spazio: 8 });
+    elenco(s, l.voci, { x: x + 0.32, y: Y0 + 1.25, w: w - 0.64, h: hScheda - 1.4, fontSize: 17, color: l.scuro ? C.accent6 : TESTO, spazio: 8 });
   });
   scrivi(s, "Restano al programmatore anche le decisioni di progetto.", {
-    x: X0, y: 6.0, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
+    x: X0, y: Y0 + hScheda + 0.3, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
   });
 }
 
 // ---------------------------------------------------------------------------
-// 13. Conclusioni
+// 12. Conclusioni
 // ---------------------------------------------------------------------------
 {
   const s = nuovaSlide({

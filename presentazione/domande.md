@@ -2,7 +2,7 @@
 
 **Progettazione, sviluppo e testing in Rust: un caso di studio**
 
-- **Domande:** 38, in sei gruppi
+- **Domande:** 39, in sei gruppi
 - **Durata di una risposta:** da 20 a 40 secondi
 - **Da sapere bene:** il gruppo A. Degli altri gruppi ricorda almeno la prima frase di ogni risposta.
 
@@ -42,7 +42,7 @@ Sì, è vero: le eccezioni checked compaiono nella firma, con throws. Nella pres
 
 ### A3. Java ventuno ha sealed, record e switch con controllo di esaustività. Allora gli enum di Rust non sono un vantaggio?
 
-*Tesi: 2.4 e 6.3 · nasce dalle slide 7 e 8*
+*Tesi: 2.4 e 6.3 · nasce dalla slide 7*
 
 Sì, è vero: con interfacce sealed, record e switch anche Java rappresenta alternative chiuse con dati diversi, e controlla l'esaustività. Nella tesi lo scrivo: la differenza riguarda più l'organizzazione delle operazioni che il linguaggio. Nella presentazione ho confrontato Rust con gli enum di Java, dove ogni costante è un unico oggetto. In Rust, invece, gli enum con dati sono la forma abituale: anche Option e Result sono enum.
 
@@ -54,13 +54,13 @@ No, non l'ho misurata: è uno degli sviluppi indicati nelle conclusioni. Il prog
 
 ### A5. Come ha sostituito il terminale e l'orologio nei test, senza un framework di mock come Mockito?
 
-*Tesi: 4.3.1 e 5.2.1 · nasce dalla slide 11*
+*Tesi: 4.3.1 e 5.2.1 · nasce dalla slide 10*
 
 Non ho usato una libreria di mock. Il ciclo applicativo riceve come parametri tre operazioni: leggere un evento, leggere l'orologio e disegnare. È una forma di iniezione delle dipendenze. Nel programma reale passo le funzioni vere. Nel test passo closure che restituiscono eventi e istanti preparati prima. Il disegno, invece, salva una copia del modello, che alla fine controllo. Il compilatore verifica che le closure del test rispettino la stessa firma.
 
 ### A6. Perché update modifica il modello, invece di restituirne uno nuovo come nella Elm Architecture?
 
-*Tesi: 4.3 e 6.1 · nasce dalla slide 9*
+*Tesi: 4.3 e 6.1 · nasce dalla slide 8*
 
 È una scelta di progetto, presentata anche nella documentazione di Ratatui. Il ciclo è sequenziale, quindi modificare il modello esistente è semplice. Il prestito mutabile dà a update un accesso esclusivo: mentre update lavora, nessun altro usa il timer. Se update ricevesse il timer per valore, ne prenderebbe la proprietà e dovrebbe restituirlo. La firma somiglierebbe a quella di Elm, ma la funzione potrebbe comunque modificare il timer prima di restituirlo.
 
@@ -131,6 +131,14 @@ unwrap provoca un panic se trova un errore o un None. È adatto quando un fallim
 *Tesi: 2.2 e 6.4 · il motivo dell'i64 è nel codice, in config.rs*
 
 La libreria toml legge i numeri interi come i64, cioè con segno. Se l'utente scrive un numero negativo, voglio segnalare «valore fuori intervallo», con il valore scritto, e non un errore di tipo. Quindi new riceve un i64 e controlla l'intervallo da uno a centottanta. Dopo il controllo salvo il valore come u64, senza segno, perché una durata non può essere negativa.
+
+### B9. Come si usa un enum? Che cosa controlla il compilatore nel match?
+
+*Tesi: 2.4, 4.3.2 e 6.3 · nasce dalla slide 7*
+
+Con il costrutto match. Il match confronta il valore con un pattern per ogni variante, e ne estrae i dati. Per esempio, quando premo Spazio e il timer è in esecuzione, il match estrae il tempo residuo e crea lo stato sospeso. Il match deve essere esaustivo: se aggiungo un quinto stato, il codice non compila finché non lo gestisco. Il compilatore però verifica solo che i casi ci siano tutti, non che ogni ramo faccia la cosa giusta: questo resta ai test.
+
+**Se chiede del ramo con il trattino basso:** Un ramo generico, scritto con il trattino basso, copre anche i casi futuri, e allora il compilatore non mi avvisa. Però è una scelta esplicita, visibile nel codice: senza il trattino basso, un caso mancante non compila. Nel progetto succede nel metodo source di ConfigError, come scrivo nella sezione 6.3.
 
 ## C. Progettazione e caso di studio
 
