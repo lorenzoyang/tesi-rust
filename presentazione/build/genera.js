@@ -25,18 +25,18 @@ const TEMA = {
   headFontFace: "Rockwell",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "2B2623", // testo
+    dk1: "222222", // testo
     lt1: "FFFFFF", // fondo
-    dk2: "26211F", // riquadri di codice
-    lt2: "F5F2EF", // riquadri chiari
+    dk2: "1E1E1E", // riquadri di codice
+    lt2: "F2F2F2", // riquadri chiari
     accent1: "B7410E", // ruggine: l'unico accento
     accent2: "E8A27C", // ruggine chiaro: parole chiave nel codice
-    accent3: "6B6460", // testo secondario
-    accent4: "A8A099", // commenti nel codice
-    accent5: "DDD6D0", // linee sottili
-    accent6: "F3EEE9", // testo del codice
+    accent3: "636363", // testo secondario
+    accent4: "A0A0A0", // commenti nel codice
+    accent5: "D6D6D6", // linee sottili
+    accent6: "EEEEEE", // testo del codice
     hlink: "B7410E",
-    folHlink: "6B6460",
+    folHlink: "636363",
   },
 };
 const MONO = "Consolas";
