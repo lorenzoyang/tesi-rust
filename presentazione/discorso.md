@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1653 (circa 138 per slide)
-- **Durata:** 13:47 a 120 parole al minuto, 15:02 a 110 parole al minuto
+- **Parole:** 1648 (circa 137 per slide)
+- **Durata:** 13:44 a 120 parole al minuto, 14:59 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -152,11 +152,11 @@ Da una parte c'è ciò che il compilatore verifica, cioè ciò che i tipi esprim
 
 Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, a runtime. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
 
-Restano al programmatore anche le decisioni di progetto, per esempio dove concentrare le transizioni.
+Restano al programmatore anche le decisioni di progetto.
 
 ## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 12:42 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:40 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 
