@@ -804,7 +804,7 @@ pres.addSection({ title: "Risultati" });
   const blocchi = [
     { titolo: "Il prezzo: l'esplicitezza", testo: ["I contratti nei tipi: che cosa può mancare, fallire, chi può modificare un valore.", "Se cambio un tipo, devo adeguare il codice."] },
     { titolo: "Progettazione e testing", testo: ["Strettamente legati: le scelte che rendono il timer verificabile sono visibili nelle firme."] },
-    { titolo: "Limiti e sviluppi futuri", testo: ["Piccolo e sequenziale.", "`unsafe`: il confine si sposta.", "Sviluppo naturale: una variante concorrente."] },
+    { titolo: "Limiti e sviluppi futuri", testo: ["Piccolo e sequenziale.", "Sviluppo naturale: una variante concorrente."] },
   ];
   const w = 3.91;
   const hScheda = 2.85;

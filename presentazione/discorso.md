@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1680 (circa 140 per slide)
-- **Durata:** 14:00 a 120 parole al minuto, 15:16 a 110 parole al minuto
+- **Parole:** 1653 (circa 138 per slide)
+- **Durata:** 13:47 a 120 parole al minuto, 15:02 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -164,7 +164,7 @@ La prima riguarda il prezzo di queste garanzie, che è l'esplicitezza. I contrat
 
 La seconda: progettazione e testing si sono rivelati strettamente legati. Le scelte che rendono il timer verificabile sono visibili nelle firme delle funzioni.
 
-La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari. Nel codice unsafe il confine si sposta: alcune garanzie passano dal compilatore al programmatore. Il timer non richiede codice unsafe, quindi la tesi ne parla solo brevemente.
+La terza riguarda i limiti. Il programma è piccolo e sequenziale, e le regole di prestito non hanno richiesto accorgimenti particolari.
 
 Uno sviluppo naturale è una variante concorrente del timer. Lì i vincoli dell'ownership incidono di più sulla progettazione.
 
