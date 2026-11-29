@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1698 (circa 142 per slide)
-- **Durata:** 14:09 a 120 parole al minuto, 15:26 a 110 parole al minuto
+- **Parole:** 1680 (circa 140 per slide)
+- **Durata:** 14:00 a 120 parole al minuto, 15:16 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -138,13 +138,13 @@ Prima scelta: la funzione update non legge l'orologio. Riceve l'istante corrente
 
 Seconda scelta: il ciclo applicativo riceve come parametri tre operazioni: leggere un evento, leggere l'orologio e disegnare. Sono funzioni passate come valori, per esempio closure. Nel test le sostituisco con eventi e istanti già pronti, e il disegno salva una copia del modello da controllare.
 
-Guardiamo la linea del tempo del test. Qui la fase dura un minuto. All'istante zero premo Spazio e il timer parte. A dieci secondi, senza nessun tasto, restano cinquanta secondi. A sessanta secondi il timer è completato. A sessantuno premo q e il ciclo termina. Il test simula un minuto intero senza nessuna attesa reale.
+Guardiamo la linea del tempo del test. La fase dura un minuto. Il timer parte con Spazio e arriva a zero. Poi il ciclo termina con q. Il test simula un minuto intero senza nessuna attesa reale.
 
 Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
 
 ## 11. Il confine: compilatore e test
 
-**Inizio:** 11:49 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
+**Inizio:** 11:40 · **Parole chiave:** ciò che i tipi esprimono, intervallo, logica applicativa, decisioni di progetto
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -156,7 +156,7 @@ Restano al programmatore anche le decisioni di progetto, per esempio dove concen
 
 ## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 12:51 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:42 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 
