@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1648 (circa 137 per slide)
-- **Durata:** 13:44 a 120 parole al minuto, 14:59 a 110 parole al minuto
+- **Parole:** 1644 (circa 137 per slide)
+- **Durata:** 13:42 a 120 parole al minuto, 14:57 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -148,15 +148,15 @@ Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memo
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
-Da una parte c'è ciò che il compilatore verifica, cioè ciò che i tipi esprimono. Un timer in esecuzione senza l'istante dell'ultimo aggiornamento non è rappresentabile. L'assenza di un valore e gli errori previsti compaiono nelle firme. La modifica del modello richiede un accesso esclusivo.
+Da una parte, il compilatore verifica ciò che i tipi esprimono. Un timer in esecuzione senza l'istante dell'ultimo aggiornamento non è rappresentabile. L'assenza di un valore e gli errori previsti compaiono nelle firme. La modifica del modello richiede un accesso esclusivo.
 
-Dall'altra parte c'è ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, a runtime. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
+Dall'altra parte resta ciò che i tipi non esprimono. Il tipo intero non impone l'intervallo da uno a centottanta minuti: lo controlla il codice, a runtime. Il calcolo del tempo residuo, le transizioni e i messaggi di errore possono essere sbagliati anche se il programma compila. Tutto questo dipende dalla logica applicativa, ed è affidato ai test.
 
 Restano al programmatore anche le decisioni di progetto.
 
 ## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 12:40 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:38 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 
