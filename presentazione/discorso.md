@@ -108,11 +108,11 @@ A sinistra, invece, i dati stanno dentro la variante Running. Se provo a crearla
 
 **Inizio:** 8:18 · **Parole chiave:** tre ruoli, ciclo e Tick, modello esistente, prestito mutabile e condiviso
 
-Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello contiene lo stato: è il tipo Timer. La funzione di aggiornamento, update, concentra tutte le transizioni dello stato. La vista, view, disegna l'interfaccia a partire dallo stato.
+Passo ora alla progettazione del timer. L'applicazione segue un adattamento della Elm Architecture, che distingue tre ruoli. Il modello è il tipo Timer: contiene lo stato. L'aggiornamento è la funzione update: concentra tutte le transizioni. La vista è la funzione view: disegna l'interfaccia a partire dallo stato.
 
 Il ciclo è sempre lo stesso. Il programma aspetta un tasto, al massimo per cento millisecondi. Traduce il tasto in un messaggio. Senza un comando, il messaggio è Tick, che aggiorna soltanto il tempo. Poi chiama update, e infine ridisegna la vista.
 
-Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel mio timer ho scelto di modificare il modello esistente. Per farlo, update lo riceve con un prestito mutabile. Poi view lo riceve con un prestito condiviso e legge lo stato aggiornato.
+Nella Elm Architecture originale l'aggiornamento produce un nuovo modello. Nel mio progetto ho scelto di modificare il modello esistente. Per farlo, update lo riceve con un prestito mutabile. Poi view lo riceve con un prestito condiviso e legge lo stato aggiornato.
 
 ## 9. Test integrati nel linguaggio
 

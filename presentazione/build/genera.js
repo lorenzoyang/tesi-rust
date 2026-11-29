@@ -600,7 +600,7 @@ pres.addSection({ title: "Il caso di studio" });
   // Nell'ordine del discorso: i tre ruoli, poi il ciclo, poi l'adattamento
   // (in basso a sinistra) e i due prestiti (in basso a destra).
   concetto(s, { voci: [
-    { titolo: "Modello", testo: "contiene lo stato: il tipo `Timer`" },
+    { titolo: "Modello", testo: "`Timer` contiene lo stato" },
     { titolo: "Aggiornamento", testo: "`update` concentra le transizioni" },
     { titolo: "Vista", testo: "`view` disegna l'interfaccia" },
   ] });
@@ -634,7 +634,7 @@ pres.addSection({ title: "Il caso di studio" });
   // In basso a sinistra: l'adattamento rispetto alla Elm Architecture originale.
   elenco(s, [
     "Elm Architecture originale: un nuovo modello.",
-    "Nel timer: modificare il modello esistente.",
+    "Nel progetto: modificare il modello esistente.",
   ], { x: X0, y: 5.05, w: 5.3, h: 1.5, fontSize: 17, spazio: 7 });
 
   // In basso a destra: il modello, ricevuto in prestito dalle due funzioni.
