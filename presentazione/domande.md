@@ -2,7 +2,7 @@
 
 **Progettazione, sviluppo e testing in Rust: un caso di studio**
 
-- **Domande:** 39, in sei gruppi
+- **Domande:** 40, in sei gruppi
 - **Durata di una risposta:** da 20 a 40 secondi
 - **Da sapere bene:** il gruppo A. Degli altri gruppi ricorda almeno la prima frase di ogni risposta.
 
@@ -234,7 +234,7 @@ No, non ho configurato un'integrazione continua: non era l'oggetto della tesi. I
 
 *Tesi: 7*
 
-Il compilatore verifica ciò che i tipi esprimono: stati coerenti, assenza ed errori nelle firme, accesso esclusivo al modello, match completi. La logica applicativa resta ai test: l'intervallo delle durate, il calcolo del tempo, le transizioni e i messaggi. La progettazione decide quanto il programma si può testare. Il prezzo di queste garanzie è l'esplicitezza.
+Il compilatore verifica ciò che i tipi esprimono: stati coerenti, assenza ed errori nelle firme, accesso esclusivo al modello, match completi. La logica applicativa resta al programmatore e ai test: l'intervallo delle durate, il calcolo del tempo, le transizioni e i messaggi. La progettazione decide quanto il programma si può testare. Il prezzo di queste garanzie è l'esplicitezza.
 
 ### E2. Quali svantaggi di Rust ha incontrato?
 
@@ -253,6 +253,12 @@ Non era la domanda della tesi: la tesi riguarda che cosa garantisce il compilato
 *Tesi: 7 · il canale è fuori dalla tesi*
 
 Un thread separato leggerebbe gli eventi della tastiera e li invierebbe al ciclo principale, per esempio con un canale. Il ciclo resterebbe l'unico proprietario del modello. Il compilatore controllerebbe che i dati passati tra i thread siano condivisi in modo sicuro. Lì i vincoli dell'ownership inciderebbero di più sulla progettazione: per questo la propongo come sviluppo.
+
+### E5. In concreto, che cosa resta al programmatore?
+
+*Tesi: 4.1, 4.2 e 7 · nasce dalla slide 11*
+
+Tre cose: scrivere la logica, scegliere i tipi e organizzare il programma. La logica è il calcolo del tempo, le transizioni e i messaggi di errore: i test la controllano, nei casi che ho scritto. Per i tipi, l'alternativa con i campi separati compilava, ma permetteva uno stato incoerente. Per l'organizzazione, ho scelto io di concentrare le transizioni in update.
 
 ## F. Domande personali (da adattare)
 

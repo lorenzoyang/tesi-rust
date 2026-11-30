@@ -773,21 +773,18 @@ pres.addSection({ title: "Risultati" });
       voci: ["`Running` senza istante: non rappresentabile", "Assenza ed errori nelle firme: `Option`, `Result`", "Modifica del modello con accesso esclusivo: `&mut`"],
     },
     {
-      titolo: "Resta alla logica applicativa e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
+      titolo: "Resta al programmatore e ai test", sotto: "// ciò che i tipi non esprimono", scuro: false,
       // Due voci, come le due frasi del discorso.
       voci: ["Intervallo da 1 a 180 minuti: controllato a runtime", "Calcolo del tempo residuo, transizioni, messaggi di errore: possono essere sbagliati anche se il programma compila"],
     },
   ];
-  const hScheda = 3.0;
+  const hScheda = 3.6;
   lati.forEach((l, i) => {
     const x = X0 + i * (w + 0.21);
     scheda(s, { x, y: Y0, w, h: hScheda, colore: l.scuro ? SCURO : CHIARO, nome: `Scheda ${l.titolo}` });
     scrivi(s, l.titolo, { x: x + 0.32, y: Y0 + 0.25, w: w - 0.64, h: 0.48, fontFace: TITOLI, fontSize: 22, color: l.scuro ? BIANCO : TESTO, valign: "middle" });
     s.addText(l.sotto, { x: x + 0.32, y: Y0 + 0.76, w: w - 0.64, h: 0.28, fontFace: MONO, fontSize: 12, color: l.scuro ? C.accent2 : ACCENTO, margin: 0, valign: "middle", isTextBox: true });
-    elenco(s, l.voci, { x: x + 0.32, y: Y0 + 1.25, w: w - 0.64, h: hScheda - 1.4, fontSize: 17, color: l.scuro ? C.accent6 : TESTO, spazio: 8 });
-  });
-  scrivi(s, "Restano al programmatore anche le decisioni di progetto.", {
-    x: X0, y: Y0 + hScheda + 0.3, w: LARGH, h: 0.5, fontFace: TITOLI, fontSize: 19, valign: "middle",
+    elenco(s, l.voci, { x: x + 0.32, y: Y0 + 1.35, w: w - 0.5, h: hScheda - 1.5, fontSize: 18, color: l.scuro ? C.accent6 : TESTO, spazio: 24 });
   });
 }
 
