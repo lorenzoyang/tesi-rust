@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1644 (circa 137 per slide)
-- **Durata:** 13:42 a 120 parole al minuto, 14:57 a 110 parole al minuto
+- **Parole:** 1643 (circa 137 per slide)
+- **Durata:** 13:42 a 120 parole al minuto, 14:56 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -130,9 +130,9 @@ I test però verificano solo i casi che ho scritto: non dimostrano la correttezz
 
 ## 10. Progettare per il test: un minuto senza attese
 
-**Inizio:** 10:26 · **Parole chiave:** venticinque minuti, update non legge l'orologio, tre operazioni, linea del tempo, buffer di Ratatui
+**Inizio:** 10:26 · **Parole chiave:** attese reali, update non legge l'orologio, tre operazioni, linea del tempo, buffer di Ratatui
 
-Un timer dipende dal tempo e dal terminale. Come si verifica senza aspettare venticinque minuti? La risposta sta nella progettazione.
+Un timer dipende dal tempo e dal terminale. Come si verifica senza attese reali? La risposta sta nella progettazione.
 
 Prima scelta: la funzione update non legge l'orologio. Riceve l'istante corrente come argomento: nel programma reale viene dall'orologio, nei test lo costruisco a mano.
 
@@ -156,7 +156,7 @@ Restano al programmatore anche le decisioni di progetto.
 
 ## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 12:38 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:37 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 

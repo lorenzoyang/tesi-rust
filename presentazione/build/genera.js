@@ -702,7 +702,7 @@ pres.addSection({ title: "Il caso di studio" });
     sezione: "Il caso di studio",
     etichetta: "// il caso di studio · testing",
     titolo: "Progettare per il test: un minuto senza attese",
-    messaggio: "Un timer dipende dal tempo e dal terminale: come si verifica senza aspettare venticinque minuti?",
+    messaggio: "Un timer dipende dal tempo e dal terminale: come si verifica senza attese reali?",
   });
   const wSx = 5.6;
   const intestazione = (n, testo, y) => {
