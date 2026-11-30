@@ -4,8 +4,8 @@
 Candidato: Lorenzo Yang · Relatore: Prof. Lorenzo Bettini
 
 - **Slide:** 12
-- **Parole:** 1632 (circa 136 per slide)
-- **Durata:** 13:36 a 120 parole al minuto, 14:50 a 110 parole al minuto
+- **Parole:** 1634 (circa 136 per slide)
+- **Durata:** 13:37 a 120 parole al minuto, 14:51 a 110 parole al minuto
 - **Punto di controllo:** all'inizio della slide 7 («Enum con dati: gli stati incoerenti non si possono scrivere») dovresti essere intorno al minuto 7:00
 
 Come leggere questo file: ogni sezione corrisponde a una slide. La riga
@@ -138,13 +138,13 @@ Prima scelta: la funzione update non legge l'orologio. Riceve l'istante corrente
 
 Seconda scelta: il ciclo applicativo riceve come parametri tre operazioni: leggere un evento, leggere l'orologio e disegnare. Sono funzioni passate come valori, per esempio closure. Nel test le sostituisco con eventi e istanti già pronti, e il disegno salva una copia del modello da controllare.
 
-Guardiamo la linea del tempo del test. La fase dura un minuto. Il timer parte con Spazio e arriva a zero. Poi il ciclo termina con q. Il test simula un minuto intero senza nessuna attesa reale.
+Guardiamo la linea del tempo del test. La fase dura un minuto. Il timer parte con Spazio e dopo sessanta secondi è completato. Poi il ciclo termina con q. Il test simula un minuto intero senza nessuna attesa reale.
 
 Anche la vista si verifica senza terminale: Ratatui disegna in un buffer in memoria, e il test ne controlla il contenuto.
 
 ## 11. Il confine: compilatore e test
 
-**Inizio:** 11:40 · **Parole chiave:** ciò che i tipi esprimono, intervallo, programmatore e test
+**Inizio:** 11:41 · **Parole chiave:** ciò che i tipi esprimono, intervallo, programmatore e test
 
 Torno ora alla domanda iniziale: dove passa il confine?
 
@@ -154,7 +154,7 @@ Dall'altra parte resta ciò che i tipi non esprimono. Il tipo intero non impone 
 
 ## 12. Conclusioni e sviluppi futuri
 
-**Inizio:** 12:32 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
+**Inizio:** 12:33 · **Parole chiave:** esplicitezza, firme, piccolo e sequenziale, variante concorrente, in una frase
 
 Concludo con tre osservazioni.
 
