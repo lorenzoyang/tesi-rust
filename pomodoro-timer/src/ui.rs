@@ -27,11 +27,12 @@ pub fn format_remaining(remaining: Duration) -> String {
     format!("{:02}:{:02}", seconds / 60, seconds % 60)
 }
 
-// TODO: (da rimuovere) la mia view dipende da un Frame, mentre una view che implementa
-// Widget dipende direttamente da un Rect e da un &mut Buffer.
-// questo permette di testarla renderizzandola direttamente su un Buffer creato nel test,
-// senza passare da un Frame. Nel mio caso, per ottenere un Frame nei test devo invece
-// usare Terminal::draw, quindi creare un Terminal con un backend (ad esempio `TestBackend`).
+// TODO (da rimuovere): la mia `view` dipende da un `Frame`, mentre il metodo `render`
+// di un `Widget` riceve direttamente un `Rect` e un `&mut Buffer`.
+// una vista che implementa `Widget` si può quindi disegnare nei test direttamente in un
+// `Buffer`, senza passare da un `Frame`. Nel mio caso, invece, il `Frame` si ottiene da un
+// `Terminal` (per esempio con `Terminal::draw`), che nei test richiede un backend
+// come `TestBackend`.
 /// Disegna esclusivamente a partire da una lettura condivisa del modello.
 pub fn view(timer: &Timer, frame: &mut Frame) {
     let area = frame.area();
