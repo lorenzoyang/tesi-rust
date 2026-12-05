@@ -1,0 +1,4 @@
+# Script per generare le slide: non fa parte del progetto.
+presentazione/build/** linguist-detectable=false
+# Stile del template, scritto da altri.
+ThesisGuide/classicthesis.sty linguist-vendored
