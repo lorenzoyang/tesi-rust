@@ -6,6 +6,7 @@
 - Unit tests live beside implementation code; `pomodoro-timer/tests/` contains integration and executable startup tests.
 - `markdown/` contains Italian thesis chapters (`4.capitolo-4.md`); `markdown/img/` stores illustrations.
 - `ThesisGuide/` contains LaTeX sources: `Thesis.tex`, `Chapters/`, `Figures/`, and `Bibliography.bib`.
+- `presentazione/` contains the defence slides (`.pptx` and `.pdf`), the speech in `discorso.md`, and the generator in `build/`.
 
 ## Build, Test, and Development Commands
 
@@ -19,6 +20,8 @@ Run Rust commands from `pomodoro-timer/` (there is no root Cargo workspace):
 - `cargo clippy --all-targets` checks library, binary, and test code for lint findings.
 
 From `ThesisGuide/`, run `latexmk -pdf -interaction=nonstopmode -halt-on-error Thesis.tex` to build the thesis. A complete LaTeX installation with `minted` and `latexminted` is required.
+
+From `presentazione/build/`, run `npm install` and `node genera.js` to regenerate the slides; the script copies `discorso.md` into the speaker notes and rewrites the `.pptx` from scratch, so manual PowerPoint edits are lost. Then `pwsh -File esporta.ps1`, which requires Microsoft PowerPoint, embeds the fonts and exports the PDF.
 
 ## Coding Style & Naming Conventions
 
